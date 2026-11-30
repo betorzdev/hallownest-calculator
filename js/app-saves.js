@@ -55,8 +55,11 @@
      and the active slot's watcher and what it says: '' (not linked), 'live', 'paused' or 'lost'. */
   const live = { links: {}, ready: false, n: 0, name: '', state: '', watcher: null };
   // The picker for the game's save: it remembers the folder (id) from one pick to the next.
-  const pickSave = () => showOpenFilePicker({ id: 'hk-save', multiple: false,
-    types: [{ description: 'Hollow Knight', accept: { 'application/octet-stream': ['.dat'], 'application/json': ['.json'] } }] });
+  /* Game Pass keeps a save as a file with a long name and no extension (see SYSTEMS below), which a
+     .dat/.json filter hides, so on that tab the picker takes any file. */
+  const pickSave = (any = false) => any ? showOpenFilePicker({ id: 'hk-gamepass', multiple: false })
+    : showOpenFilePicker({ id: 'hk-save', multiple: false,
+      types: [{ description: 'Hollow Knight', accept: { 'application/octet-stream': ['.dat'], 'application/json': ['.json'] } }] });
 
   const parse = (s, def) => { try { const v = JSON.parse(s); return v == null ? def : v; } catch (e) { return def; } };
   /* What a slot's card shows, read from its copy with the same defaults as the loaders: with no
@@ -168,6 +171,14 @@
       { label: 'impProton', path: '~/.local/share/Steam/steamapps/compatdata/367520/pfx/drive_c/users/steamuser/AppData/LocalLow/Team Cherry/Hollow Knight' },
       { label: 'impNative', path: '~/.config/unity3d/Team Cherry/Hollow Knight' },
     ], how: 'impHowLinux', keys: ['Ctrl+L'] },
+    /* Game Pass for PC (Microsoft Store build). From community reports, NOT checked here (no Game Pass
+       save to hand): the package TeamCherry.15373CD61C66B_y4jvztpgccj42 (r/HollowKnight, 2022; the
+       serial may differ) and, under wgs\<id>, container.index and one folder per save holding
+       container.1 plus a file with a long hex name and no extension (Steam thread 367520, Dec 2024);
+       copying that file renamed to user<n>.dat is said to work, so it is read as it is, with no change
+       to js/savefile.js. The Xbox GDK likely writes a new GUID-named file on each save, so it is
+       imported once and never followed (readFile). Chosen by hand: detectOs never returns it. */
+    gp:    { name: 'Game Pass', dirs: [{ path: '%LOCALAPPDATA%\\Packages\\TeamCherry.15373CD61C66B_y4jvztpgccj42\\SystemAppData\\wgs' }], how: 'impHowWin', keys: [], files: 'gp' },
   };
   // The system this browser runs on, for the first tab; a phone gets Windows and a note.
   const ua = () => { try { return ((navigator.userAgentData && navigator.userAgentData.platform) || '') + ' ' + navigator.userAgent; } catch (e) { return ''; } };
@@ -179,6 +190,7 @@
 
   const kbd = (k) => `<kbd translate="no">${esc(k)}</kbd>`;
   const FILE_ICON = '<svg class="imp-ficon" width="14" height="18" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M1 1 H9 L13 5 V17 H1 Z"/><path d="M9 1 V5 H13"/></svg>';
+  const DIR_ICON = '<svg class="imp-ficon" width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M1 2 H6 L7.5 3.5 H15 V13 H1 Z"/></svg>';
   const BACK = '<svg class="ic" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 L3.5 6 L8 10.5"/></svg>';
 
   /* The three steps of getting a file of the game's in: its folder on each system (with Copy),
@@ -191,7 +203,7 @@
     const how = esc(t(sys.how, { k1: '\u0001', k2: '\u0002' }))
       .replace('\u0001', keys[0] || kbd(t('impEnter'))).replace('\u0002', kbd(t('impEnter')));
     const tabs = Object.entries(cfg.systems).map(([id, x]) =>
-      `<button type="button" data-act="${cfg.actOs}" data-value="${id}" aria-pressed="${id === cfg.os}">${x.name}</button>`).join('');
+      `<button type="button"${NT} data-act="${cfg.actOs}" data-value="${id}" aria-pressed="${id === cfg.os}">${x.name}</button>`).join('');
     const paths = sys.dirs.map((d, i) => {
       const done = cfg.copied === i;
       return `<div class="imp-path-w">${d.label ? `<span class="imp-path-k">${esc(t(d.label))}</span>` : ''}<div class="imp-path">
@@ -226,9 +238,14 @@
     </ol>`;
   }
   function steps() {
-    const files = [1, 2, 3, 4].map((k) => `<li translate="no">${FILE_ICON}user${k}.dat</li>`).join('')
-      + `<li class="is-bak" translate="no">${FILE_ICON}user1.dat.bak1</li>`;
-    return importSteps({ systems: SYSTEMS, os: imp.os, files, step3: 'impStep3', note: 'impFiles', actOs: 'importOs', actCopy: 'importCopy',
+    // On Game Pass: the long-numbered folders, the save (a long name, no extension) and container.1, which isn't one.
+    const gp = SYSTEMS[imp.os].files === 'gp';
+    const files = gp
+      ? `<li translate="no">${DIR_ICON}000900000000…</li><li translate="no">${DIR_ICON}3E7A91C0D4B2…</li>`
+        + `<li translate="no" class="is-pick">${FILE_ICON}7F1C02A9E8D35B64…</li><li translate="no" class="is-bak">${FILE_ICON}container.1</li>`
+      : [1, 2, 3, 4].map((k) => `<li translate="no">${FILE_ICON}user${k}.dat</li>`).join('')
+        + `<li class="is-bak" translate="no">${FILE_ICON}user1.dat.bak1</li>`;
+    return importSteps({ systems: SYSTEMS, os: imp.os, files, step3: 'impStep3', note: gp ? 'impFilesGp' : 'impFiles', actOs: 'importOs', actCopy: 'importCopy',
       copied: imp.copied ? imp.copiedAt : -1 });
   }
 
@@ -287,6 +304,7 @@
       return `<div class="imp-still">
           <img class="imp-figure is-shade" src="${D.art('knight', 'shade')}" alt="" width="145" height="174">
           <p class="imp-err" role="alert">${esc(t('saveImportBad'))}</p>
+          <p class="imp-hint">${esc(t(SYSTEMS[imp.os].files === 'gp' ? 'saveImportHintGp' : 'saveImportHint'))}</p>
           ${choose('impOther', true)}
         </div>`;
     }
@@ -485,9 +503,11 @@
     /* With a handle where the browser gives one (the slot can then follow the file), with the
        hidden input where it doesn't. Cancelling the picker leaves things as they were. */
     async importPick() {
+      const any = SYSTEMS[imp.os].files === 'gp';
+      picker.accept = any ? '' : '.dat,.json';
       if (!L.canLive()) { picker.value = ''; picker.click(); return; }
       let h;
-      try { [h] = await pickSave(); } catch (e) {
+      try { [h] = await pickSave(any); } catch (e) {
         if (!e || e.name !== 'AbortError') { picker.value = ''; picker.click(); }
         return;
       }
@@ -635,9 +655,11 @@
   async function readHandle(h) {
     if (!imp.n || !h || h.kind !== 'file') return;
     let file;
-    try { file = await h.getFile(); } catch (e) { imp.state = 'error'; imp.file = null; paintDrop(); return; }
+    try { file = await h.getFile(); } catch (e) { imp.state = 'error'; imp.file = null; paintDrop(); track('import-bad', F.importProps('', 'io')); return; }
     readFile(file, h);
   }
+  // A Game Pass save is imported once, never followed: its file has no extension and, as far as is known, is replaced by a new one on each save.
+  const noFollow = (file) => SYSTEMS[imp.os].files === 'gp' || F.importProps(file.name, 'x').ext === 'none';
   function readFile(file, handle = null) {
     if (!imp.n) return;
     imp.state = 'reading'; imp.file = null; imp.sync = true;
@@ -645,14 +667,14 @@
     const reader = new FileReader();
     reader.onload = () => {
       const r = F.read(new Uint8Array(reader.result));
-      if (!r.ok) { imp.state = 'error'; paintDrop(); track('import-bad'); return; }
-      imp.file = { name: file.name, snap: F.toSnapshot(r.pd, r.sd, file.lastModified), meta: { ...F.meta(r.pd), mods: r.mods }, handle, stamp: L.stampOf(file) };
+      if (!r.ok) { imp.state = 'error'; paintDrop(); track('import-bad', F.importProps(file.name, r.error)); return; }
+      imp.file = { name: file.name, snap: F.toSnapshot(r.pd, r.sd, file.lastModified), meta: { ...F.meta(r.pd), mods: r.mods }, handle: noFollow(file) ? null : handle, stamp: L.stampOf(file) };
       imp.state = 'ready';
       paintDrop();
       track('import-read');
       showFound();
     };
-    reader.onerror = () => { imp.state = 'error'; paintDrop(); };
+    reader.onerror = () => { imp.state = 'error'; paintDrop(); track('import-bad', F.importProps(file.name, 'io')); };
     reader.readAsArrayBuffer(file);
   }
 
