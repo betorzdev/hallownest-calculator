@@ -134,6 +134,10 @@
     savesTitle:     { es: 'Partidas', en: 'Saves' },
     freeMode:       { es: 'Modo libre', en: 'Free mode' },
     freeModeNote:   { es: 'Todo desbloqueado, para probar builds: no es ninguna de tus partidas', en: 'Everything unlocked, to try builds: it isn\'t one of your saves' },
+    saveImportHint: { es: 'Elige una partida (user1.dat…), no shared.dat ni una copia .bak.',
+                      en: 'Pick a save (user1.dat…), not shared.dat or a .bak copy.' },   // no game text
+    saveImportHintGp: { es: 'Elige el archivo de nombre largo y sin extensión, no container.1.',
+                      en: 'Pick the file with a long name and no extension, not container.1.' },   // no game text
     saveClear:      { es: 'Borrar partida', en: 'Clear Save' },          // PROFILE_CLEAR_BUTTON
     saveClearAsk:   { es: '¿Borrar la partida?', en: 'Clear Save?' },    // PROFILE_CLEAR_PROMPT
     saveClearNote:  { es: 'Solo la copia de la web: el archivo del juego no se toca', en: 'Only the site\'s copy: the game\'s file isn\'t touched' },
@@ -168,6 +172,8 @@
                       en: 'Press "Choose file", then {k1}, paste the path and press {k2}.' },
     impEnter:       { es: 'Intro', en: 'Enter' },
     impStep3:       { es: 'Elige el archivo de tu partida', en: 'Pick your save\'s file' },
+    impFilesGp:     { es: 'Abre la carpeta con el número largo y, dentro, cada una hasta dar con un archivo de nombre largo y sin extensión: es una partida. container.1 no lo es.',
+                      en: 'Open the folder with the long number, then each one inside it until you find a file with a long name and no extension: that\'s a save. container.1 isn\'t.' },   // no game text
     impFiles:       { es: 'Cada partida del juego es un archivo: la primera es user1.dat, la segunda user2.dat, y así. Los que acaban en .bak son copias de seguridad: no hacen falta.',
                       en: 'Each of the game\'s saves is a file: the first is user1.dat, the second user2.dat, and so on. The ones ending in .bak are backups: you don\'t need them.' },
     impDrop:        { es: 'Suelta aquí tu partida', en: 'Drop your save here' },

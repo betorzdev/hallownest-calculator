@@ -607,7 +607,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   free mode, `save` for a slot), the simulators (`fight-foe` with the enemy picked in Combat,
   `pantheon-run` with the pantheon entered, `hall-fight` with the statue's boss and difficulty)
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
-  (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`), the game imported
+  (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
   (`save-sync`, once per visit). The hash with the build is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
@@ -2039,7 +2039,14 @@ masks, the nails and the buttons line up from one slot to the next.
   not, and the native version's below), **open the picker
   and paste it** (the keys each system's picker takes: the name box and Enter on Windows,
   ⇧⌘G on macOS, Ctrl+L on Linux) and **pick the file** (the game keeps save *n* as
-  `user<n>.dat`; the `.bak` ones are backups). Right, **the drop zone**: the Knight floating
+  `user<n>.dat`; the `.bak` ones are backups). **Game Pass** (the Microsoft Store build on PC) is a fourth
+  tab, chosen by hand (the site never guesses it): its path is
+  `%LOCALAPPDATA%\Packages\TeamCherry.15373CD61C66B_…\SystemAppData\wgs` and the save there is a file with a long
+  name and **no extension** (`container.1` isn't one), which the `.dat`/`.json` filter would hide, so on that
+  tab the picker takes any file; it's imported once and never followed (no sync switch: the game likely writes
+  a new file each time). Its folder structure comes from community reports and hasn't been checked on a real
+  Game Pass save. After a file the site can't read, the message adds a line that follows the tab shown: on Game
+  Pass it names `container.1`, on the others `shared.dat` and the `.bak` copies. Right, **the drop zone**: the Knight floating
   under a light that breathes, which brightens when a file is dragged over the view (it can be
   dropped anywhere on it), and *Choose file*. Once read, the zone says first that this is your
   game and what importing it shows (the 112%, the map, the Journal), and scrolls to that line;
