@@ -30,10 +30,10 @@
     shareHint:      { es: 'Copia el enlace a la web', en: 'Copy the link to the site' },
     // The donation link after Share (as the sister site, its design/03-redesign.md step 1d): the full
     // label on a wide screen, Ko-fi alone on a phone.
-    // Its words say what the money is for (ported from the Silksong sibling's design/121; Hollow
-    // Knight's text has no donation, so written for context).
-    support:        { es: 'Donar para mantener la web al día', en: 'Donate to keep the site up to date' },
-    supportHint:    { es: 'Donar en Ko-fi', en: 'Donate on Ko-fi' },
+    // Short; what the money is for goes in its hint (ported from the Silksong sibling's design/121;
+    // Hollow Knight's text has no donation, so written for context).
+    support:        { es: 'Donar', en: 'Donate' },
+    supportHint:    { es: 'Donar en Ko-fi para mantener la web al día', en: 'Donate on Ko-fi to keep the site up to date' },
     // The ask under Home's completion (js/app.js, askHtml): the word, then what it's for.
     supportAsk:     { es: 'Donar', en: 'Donate' },
     supportWhy:     { es: 'para mantener la web al día', en: 'to keep the site up to date' },

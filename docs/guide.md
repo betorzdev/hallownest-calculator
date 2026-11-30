@@ -2199,8 +2199,8 @@ The site says so too, with the wikis, their licence and the contact (the mail an
 linking to the repo), in the footer under every screen
 (`renderColophon` in `js/app.js`).
 
-- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev), "Donate to keep the site up
-  to date" in the header after Share ("Ko-fi" alone on a phone), a line in the footer and the end of
+- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev), "Donate" in the header after
+  Share (what for in its hover text) ("Ko-fi" alone on a phone), a line in the footer and the end of
   the About block's "Is it free?" answer (`KOFI` in `js/app.js`, `tools/pages-text.js`; as the
   sister site decided, its design/03-redesign.md step 1d). A grub (the game's own picture, out of
   its jar, `assets/effects/grub-free.png`) perches on every screen's frame by its top-right corner,
