@@ -614,16 +614,13 @@
     const sister = !!(App.sister && App.sister.on());
     el.masthead.classList.toggle('has-sister', sister);
     el.masthead.classList.toggle('is-lang-open', langOpen);
-    // The grub on the donation link hops once, when the page opens; repainted later, it stays still.
-    const hop = !grubSettled;
-    grubSettled = true;
     el.masthead.innerHTML = `
       <div class="mh-strip">
         ${sister ? App.sister.linkHtml(true) : ''}
         <div class="mh-tools">
           ${language}
           <button type="button" class="text-btn mh-link" data-act="share" title="${esc(t('shareHint'))}">${esc(t('share'))}</button>
-          <a class="text-btn mh-link mh-support" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}" aria-label="${esc(t('support'))}"><span class="support-long">${esc(t('support'))}</span><span class="support-short">Ko-fi</span><img class="support-grub${hop ? ' is-hop' : ''}" src="${GRUB}" alt="" width="26" height="27"></a>
+          <a class="text-btn mh-link mh-support" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}" aria-label="${esc(t('support'))}"><span class="support-long">${esc(t('support'))}</span><span class="support-short">Ko-fi</span></a>
         </div>
       </div>
       <div class="mh-brand">
@@ -709,18 +706,37 @@
 
   // Where donations go: a plain link, never Ko-fi's widget (it loads third-party scripts; docs/guide.md, "Privacy").
   const KOFI = 'https://ko-fi.com/betorzdev';
-  /* The grub out of its jar (assets/effects/grub-free.png, the Map's grubs): on the header's link, as Hornet on
-     the sister's, and on every screen's frame by its top-right corner, a plain link to Ko-fi as
-     well, sitting on the frame's line. Each hops once (the header's when the page opens, the
-     frame's when a screen is arrived at) and on hover; still otherwise (css/app.css, .support-perch).
-     The sister site's is its caravan flea. */
+  /* The grub out of its jar (assets/effects/grub-free.png, the Map's grubs): on every screen's
+     frame by its top-right corner, a plain link to Ko-fi, sitting on the frame's line. It hops once
+     when a screen is arrived at and on hover; still otherwise (css/app.css, .support-perch). The
+     sister site's is its caravan flea. The header's link has had no grub since the sister's
+     design/121 (its clicks were a sixth of the frame's). */
   const GRUB = 'assets/effects/grub-free.png';
-  let grubSettled = false, perchView = null, perchHopUntil = 0;
+  let perchView = null, perchHopUntil = 0;
+  /* The ask (ported from the sister's design/121): the grub comes down from the frame to a small
+     plaque under Home's completion, on the first visit to Home after a save is read (the import
+     sets FRESH_KEY, which the reload carries; leaving Home spends it) and on every visit from 85%
+     on, where those who click are (Albert's choice; Silksong's is Act 3 or 100%). Where it shows,
+     the frame has no grub: it came down. */
+  const FRESH_KEY = 'hollow.fresh';
+  const ASK_FROM = 85;
+  let fresh = false;
+  try { if (sessionStorage.getItem(FRESH_KEY)) { sessionStorage.removeItem(FRESH_KEY); fresh = true; } } catch (e) { /* no ask for the import */ }
+  // An import that enters without reloading (it follows the file) says so here instead.
+  App.freshSave = () => { fresh = true; };
+  function asking() {
+    if (prefs.view !== 'home' || !(App.activeSlot && App.activeSlot())) return false;
+    if (fresh) return true;
+    try { return HK.completion.count({ build: App.state, owned: App.owned, book: App.hjBook(), progress: App.progress }).total >= ASK_FROM; } catch (e) { return false; }
+  }
+  App.askHtml = () => (asking() ? `<a class="hm-ask" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}">
+      <img src="${GRUB}" alt="" width="44" height="46"><span class="hm-ask-t"><b>${esc(t('supportAsk'))}</b><span>${esc(t('supportWhy'))}</span></span></a>` : '');
   function renderPerch() {
     const sec = screenOf(prefs.view);
     const line = sec && sec.querySelector(':scope > .frame-line, :scope > * > .frame-line');   // the frame's own box: the section, or the body in it
     const body = line && line.parentElement;
     if (!body) return;
+    if (asking()) { const old = body.querySelector(':scope > .support-perch'); if (old) old.remove(); perchView = prefs.view; return; }
     const arrived = perchView !== prefs.view;   // a screen the paint left alone (the Journal's) keeps its grub: it hops again
     perchView = prefs.view;
     if (arrived) perchHopUntil = performance.now() + 1600;   // a repaint right after arriving (the Saves screen's) doesn't cut the hop short
@@ -1062,6 +1078,8 @@
     if (prefs.view !== was) App.hallTablet = false;
     // Nor is the Map's full screen: leaving the Map leaves it (js/app-map.js).
     if (prefs.view !== was && App.pgmFullOff) App.pgmFullOff();
+    // Leaving Home spends the ask that came with an import (renderPerch, above).
+    if (was === 'home' && prefs.view !== 'home') fresh = false;
     if (prefs.view === 'journal' && was !== 'journal') App.hjEnter = true;
     // Entering combat does what opening it used to: the fight, ready, and with no enemy the
     // Journal open, which is where you start.
@@ -1175,10 +1193,11 @@
   document.addEventListener('click', (ev) => {
     if (langOpen && !ev.target.closest('.langsel')) langMenu(false);
     /* The donation link, wherever it is: `at` says which (header, frame: the grub on the screen's
-       frame, footer, about: the About block's answer), and `other` one placed nowhere of those. */
+       frame, ask: the plaque under Home's completion, footer, about: the About block's answer),
+       and `other` one placed nowhere of those. */
     const kofi = ev.target.closest(`a[href="${KOFI}"]`);
     if (kofi) track('support', { at: kofi.closest('#masthead') ? 'header' : kofi.closest('.support-perch') ? 'frame'
-      : kofi.closest('#colophon') ? 'footer' : kofi.closest('#about') ? 'about' : 'other' });
+      : kofi.closest('.hm-ask') ? 'ask' : kofi.closest('#colophon') ? 'footer' : kofi.closest('#about') ? 'about' : 'other' });
     const node = ev.target.closest('[data-act]');
     if (!node) { heldClick(ev); return; }
     // A link with Ctrl, Shift or the middle button opens wherever the browser asks.
