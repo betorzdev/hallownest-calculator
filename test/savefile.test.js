@@ -126,3 +126,20 @@ test("the preview's extras: time, completion, geo, Steel Soul and the pantheons 
   assert.equal(F.meta({ ...BASE, version: '<b>' }).version, '');
   assert.deepEqual(F.meta(BASE).pantheons, []);
 });
+
+test('import-bad says why, the extension and the kind of name, never the name', () => {
+  const P = F.importProps;
+  assert.deepEqual(P('user1.dat', 'unreadable'), { why: 'unreadable', ext: 'dat', kind: 'user' });
+  assert.deepEqual(P('User3.DAT', 'notSave'), { why: 'notSave', ext: 'dat', kind: 'user' });
+  assert.deepEqual(P('restoreData12.dat', 'unreadable'), { why: 'unreadable', ext: 'dat', kind: 'restore' });
+  assert.deepEqual(P('shared.dat', 'notSave'), { why: 'notSave', ext: 'dat', kind: 'shared' });
+  assert.deepEqual(P('user1.dat.bak1', 'unreadable'), { why: 'unreadable', ext: 'bak1', kind: 'other' });
+  // Game Pass containers have no extension.
+  assert.deepEqual(P('A1B2C3D4E5F600112233445566778899', 'unreadable'), { why: 'unreadable', ext: 'none', kind: 'other' });
+  assert.deepEqual(P('', 'io'), { why: 'io', ext: 'none', kind: 'other' });
+  assert.deepEqual(P('my game (1).json', 'notSave'), { why: 'notSave', ext: 'json', kind: 'other' });
+  assert.equal(P('a.some weird ext!', 'io').ext, 'odd');
+  assert.equal(P('x.dat', 'whatever').why, 'unreadable');
+  // Nothing of the name travels.
+  for (const n of ['Albert Perez saves.dat', 'user1.dat']) assert.doesNotMatch(JSON.stringify(P(n, 'io')), /Albert|Perez|saves/);
+});

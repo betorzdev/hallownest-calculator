@@ -635,7 +635,7 @@
   async function readHandle(h) {
     if (!imp.n || !h || h.kind !== 'file') return;
     let file;
-    try { file = await h.getFile(); } catch (e) { imp.state = 'error'; imp.file = null; paintDrop(); return; }
+    try { file = await h.getFile(); } catch (e) { imp.state = 'error'; imp.file = null; paintDrop(); track('import-bad', F.importProps('', 'io')); return; }
     readFile(file, h);
   }
   function readFile(file, handle = null) {
@@ -645,14 +645,14 @@
     const reader = new FileReader();
     reader.onload = () => {
       const r = F.read(new Uint8Array(reader.result));
-      if (!r.ok) { imp.state = 'error'; paintDrop(); track('import-bad'); return; }
+      if (!r.ok) { imp.state = 'error'; paintDrop(); track('import-bad', F.importProps(file.name, r.error)); return; }
       imp.file = { name: file.name, snap: F.toSnapshot(r.pd, r.sd, file.lastModified), meta: { ...F.meta(r.pd), mods: r.mods }, handle, stamp: L.stampOf(file) };
       imp.state = 'ready';
       paintDrop();
       track('import-read');
       showFound();
     };
-    reader.onerror = () => { imp.state = 'error'; paintDrop(); };
+    reader.onerror = () => { imp.state = 'error'; paintDrop(); track('import-bad', F.importProps(file.name, 'io')); };
     reader.readAsArrayBuffer(file);
   }
 
