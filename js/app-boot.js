@@ -3,6 +3,45 @@
    (see there). */
 (() => {
   'use strict';
+  /* A script that fails to load (a network hiccup, an extension, a stale cache) leaves the page
+     half built. Before starting, check that each one registered what it should: PARTS is one entry
+     per script in index.html (test/boot.test.js fails if the page gains one this list lacks), with
+     a path under HK that its file defines. If something is missing, reload once (a sessionStorage
+     flag, so it never loops); if it's still missing, boot as before and tell the counter once. */
+  const PARTS = [
+    ['js/i18n.js', 'i18n'], ['js/data.js', 'data'], ['js/enemies.js', 'foes'], ['js/journal.js', 'journal'],
+    ['js/pantheons.js', 'pantheons'], ['js/hall.js', 'hall'], ['js/hunter.js', 'hunter'], ['js/rooms.js', 'rooms'],
+    ['js/collectibles.js', 'collectibles'], ['js/map.js', 'map'], ['js/map-fixes.js', 'mapFixes'],
+    ['js/benches.js', 'benches'], ['js/scene-objects.js', 'sceneObjects'], ['js/map-walk.js', 'mapWalk'],
+    ['js/walk.js', 'walk'], ['js/people.js', 'people'], ['js/hornet-moves.js', 'HORNET'],
+    ['js/progress.js', 'progress'], ['js/completion.js', 'completion'], ['js/achievements.js', 'achievements'],
+    ['js/steam.js', 'steam'], ['js/engine.js', 'engine'], ['js/fight.js', 'fight'], ['js/codec.js', 'codec'],
+    ['js/changes.js', 'changes'], ['js/saves.js', 'saves'], ['js/savefile.js', 'savefile'], ['js/live.js', 'live'],
+    ['js/app.js', 'app'], ['js/app-charms.js', 'app.pageCharms'], ['js/app-game.js', 'app.renderGear'],
+    ['js/app-arena.js', 'app.runRooms'], ['js/app-hall.js', 'app.renderHall'],
+    ['js/app-pantheons.js', 'app.renderPantheon'], ['js/app-journal.js', 'app.renderHunter'],
+    ['js/app-progress.js', 'app.renderProgress'], ['js/app-map.js', 'app.renderPgMap'],
+    ['js/app-saves.js', 'app.renderSaves'], ['js/app-home.js', 'app.renderHome'], ['js/app-knight.js', 'app.knight'],
+    ['js/app-sister.js', 'app.sister'],
+  ];
+  const missing = PARTS.filter(([, path]) => {
+    let o = globalThis.HK;
+    for (const k of path.split('.')) o = o == null ? undefined : o[k];
+    return o == null;
+  }).map(([file]) => file);
+  if (!missing.length) {
+    try { sessionStorage.removeItem('hollow.reloaded'); } catch (e) { /* no storage */ }
+  } else {
+    const FLAG = 'hollow.reloaded';
+    let again = false;
+    try { again = !!sessionStorage.getItem(FLAG); } catch (e) { again = true; }   // no storage: never reload
+    if (!again) {
+      try { sessionStorage.setItem(FLAG, '1'); location.reload(); return; } catch (e) { /* boot as it is */ }
+    } else {
+      const A = globalThis.HK && globalThis.HK.app;
+      if (A && A.track) A.track('error', { part: 'boot', msg: ('missing ' + missing.join(' ')).slice(0, 64), at: missing[0] });
+    }
+  }
   const HK = globalThis.HK;
   const C = HK.codec, I = HK.i18n;
   const App = HK.app;
