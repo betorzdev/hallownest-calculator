@@ -285,6 +285,7 @@
           ${fig(t('navJournal'), `${up('journal', hj.completed)}<span class="u">/ ${num(hj.total)}</span>`)}
         </div>
         ${pctBar(pctFrom, r.total, r.max)}
+        ${App.askHtml ? App.askHtml() : ''}
       </div>`;
     return `<div class="hmC-hero${map ? ' has-map' : ''}">
         ${area ? SCENE : ''}
