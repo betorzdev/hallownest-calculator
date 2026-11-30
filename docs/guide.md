@@ -2199,8 +2199,8 @@ The site says so too, with the wikis, their licence and the contact (the mail an
 linking to the repo), in the footer under every screen
 (`renderColophon` in `js/app.js`).
 
-- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev), "Donate to keep it up to
-  date" in the header after Share ("Ko-fi" alone on a phone), a line in the footer and the end of
+- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev), "Donate to keep the site up
+  to date" in the header after Share ("Ko-fi" alone on a phone), a line in the footer and the end of
   the About block's "Is it free?" answer (`KOFI` in `js/app.js`, `tools/pages-text.js`; as the
   sister site decided, its design/03-redesign.md step 1d). A grub (the game's own picture, out of
   its jar, `assets/effects/grub-free.png`) perches on every screen's frame by its top-right corner,
@@ -2208,7 +2208,7 @@ linking to the repo), in the footer under every screen
   hover, never with reduced motion; on hover it shows the link's name beside it, on the frame's
   line ("Ko-fi" under 1100 px, none on a phone) (`renderPerch` in `js/app.js`; the sister site's is
   its caravan flea). On Home the grub comes down to a small plaque under the completion's bar
-  ("Donate" and "to keep it up to date") on the first visit after a save is read (the import leaves
+  ("Donate" and "to keep the site up to date") on the first visit after a save is read (the import leaves
   `hollow.fresh` in the session; leaving Home spends it) and on every visit from 85% on; the frame
   has no grub there then (`askHtml` in `js/app.js`; ported from the sister's design/121). Never Ko-fi's widget: it loads third-party scripts, and the privacy
   notice says there are none.

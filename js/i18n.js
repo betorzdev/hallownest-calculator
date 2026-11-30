@@ -32,11 +32,11 @@
     // label on a wide screen, Ko-fi alone on a phone.
     // Its words say what the money is for (ported from the Silksong sibling's design/121; Hollow
     // Knight's text has no donation, so written for context).
-    support:        { es: 'Donar para mantenerla al día', en: 'Donate to keep it up to date' },
+    support:        { es: 'Donar para mantener la web al día', en: 'Donate to keep the site up to date' },
     supportHint:    { es: 'Donar en Ko-fi', en: 'Donate on Ko-fi' },
     // The ask under Home's completion (js/app.js, askHtml): the word, then what it's for.
     supportAsk:     { es: 'Donar', en: 'Donate' },
-    supportWhy:     { es: 'para mantenerla al día', en: 'to keep it up to date' },
+    supportWhy:     { es: 'para mantener la web al día', en: 'to keep the site up to date' },
     // The sister site's link (js/app-sister.js): the game's title, as it's sold in both languages; its
     // hint names the sister in each (Telalejana is Pharloom in the game's Spanish: HEART_OF_PHARLOOM_NAME).
     sister:         { es: 'Silksong', en: 'Silksong' },
@@ -52,7 +52,7 @@
     footWikiEs:     { es: 'wiki en español', en: 'Spanish wiki' },
     footMade:       { es: 'Hecho por Albert. ¿Un número mal, una traducción rara o un fallo? Escribe a {mail}.',
                       en: 'Made by Albert. A wrong number, an odd translation or a bug? Write to {mail}.' },
-    footSupport:    { es: '¿Te es útil? Dona en {kofi} para mantenerla al día.', en: 'Is it useful to you? Donate on {kofi} to keep it up to date.' },
+    footSupport:    { es: '¿Te es útil? Dona en {kofi} para mantener la web al día.', en: 'Is it useful to you? Donate on {kofi} to keep the site up to date.' },
     // The privacy notice under it, folded (docs/guide.md, "Privacy"). No game source: written for context.
     footPrivacy:    { es: 'Privacidad', en: 'Privacy' },
     // The legal notice, folded beside it (LSSI art. 10; docs/guide.md, "Privacy"): who runs the site, now that it takes donations.
