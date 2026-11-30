@@ -2206,7 +2206,7 @@ linking to the repo), in the footer under every screen
   its jar, `assets/effects/grub-free.png`) perches on every screen's frame by its top-right corner,
   sitting on the frame's line, a link to Ko-fi too: it hops once when a screen is arrived at and on
   hover, never with reduced motion; on hover it shows the link's name beside it, on the frame's
-  line ("Ko-fi" under 1100 px, none on a phone) (`renderPerch` in `js/app.js`; the sister site's is
+  line (none on a phone) (`renderPerch` in `js/app.js`; the sister site's is
   its caravan flea). On Home the grub comes down to a small plaque under the completion's bar
   ("Donate" and "to keep the site up to date") on the first visit after a save is read (the import leaves
   `hollow.fresh` in the session; leaving Home spends it) and on every visit from 85% on; the frame
