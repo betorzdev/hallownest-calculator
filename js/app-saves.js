@@ -109,7 +109,7 @@
         <button type="button" class="text-btn" data-act="liveUnlink" data-value="${n}">${esc(t('liveUnlink'))}</button>
       </span>` : '';
     const confirm = clearing === n ? ask('saveClearAsk', 'saveClear', n, 'saveClearNote')
-      : `${linked ? '' : followBtn(n)}${importBtn(n)}<button type="button" class="save-act is-clear" data-act="saveClear" data-value="${n}">
+      : `${App.handoffAct ? App.handoffAct(n, slot.snap) : ''}${linked ? '' : followBtn(n)}${importBtn(n)}<button type="button" class="save-act is-clear" data-act="saveClear" data-value="${n}">
           ${FLEURS}${ICON_CLEAR}
           <span class="save-act-t">${esc(t('saveClear'))}</span></button>`;
     // You're here: at the head of the card, over the masks (beside the name, in free mode).
@@ -130,7 +130,7 @@
         <span class="save-nail"><img src="${D.art('nails', s.st.nail)}" alt="" width="80" height="360"><span${NT}>${esc(pick(D.NAILS[s.st.nail]))}</span></span>
         <span class="save-facts">${where}${facts}${shade}</span>
       </button>
-      ${free ? `<span class="save-foot save-note">${esc(t('freeModeNote'))}</span>` : `<span class="save-foot">${linked}${confirm}</span>`}
+      ${free ? `<span class="save-foot save-note">${esc(t('freeModeNote'))}</span>` : `<span class="save-foot">${App.handoffFrom ? App.handoffFrom(slot.snap) : ''}${linked}${confirm}</span>`}
     </li>`;
   }
 
