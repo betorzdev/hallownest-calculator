@@ -4097,6 +4097,7 @@ kbd {
   .save-facts { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--sp-1) var(--sp-half); }
   .save-fact { display: contents; }
   .save-fact b { text-align: right; }
+  .save-where, .save-shade { grid-column: 1 / -1; }
   .save.is-free .save-n::before { width: var(--sp-16); }
   .save.is-free .save-n img { height: var(--sp-8); }
   .save-masks img { height: var(--sp-4); }

@@ -192,7 +192,7 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   - **The link to the game's file**: *Live*, *Paused* with its *Resume* button (after a reload the
     browser asks for a click; the notice above the screen says so too, here as on the rest), *File
     missing* with *Pick it again*, or, following no file, *Imported from the game, not following
-    it* with *Follow the game* (Chrome and Edge on a computer).
+    it* with *Follow the game* (Chrome and Edge on a computer; never on phones and tablets, an iPad posing as a Mac included, where any stored link is dropped silently). A copy that came by the QR hand-off says *A copy of your game from your PC* and never offers it.
     Under it, the save and **how long ago the game saved** (the file's `lastModified`,
     counting on while the screen is open).
   - **The figures** the game's profile screen shows —completion over 112, the time played, the
