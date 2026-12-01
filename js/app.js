@@ -252,16 +252,18 @@
   function splitHash(hash) {
     const text = String(hash || '').replace(/^#/, '');
     const keep = [];
-    let lang = null, view = null, admin = false, sister = false;
+    let lang = null, view = null, admin = false, sister = false, handoff = false;
     for (const pair of text.split('&')) {
       if (/^lang=/.test(pair)) lang = pair.slice(5);
       else if (/^view=/.test(pair)) view = pair.slice(5);
       else if (pair === 'admin=1') admin = true;   // the Map's admin mode (js/app-map.js)
       else if (pair === 'sister=1') sister = true; // the sister site's link, before it's published (js/app-sister.js)
+      // A game handed from the computer (js/handoff.js: #n= from its QR code, #g= from its link) is js/app-handoff.js's.
+      else if (/^[ng]=/.test(pair)) handoff = true;
       else if (pair) keep.push(pair);
     }
     view = OLD_VIEWS[view] || view;
-    return { build: keep.join('&'), lang: I.speaks(lang) ? lang : null, view: VIEWS.includes(view) ? view : null, admin, sister };
+    return { build: keep.join('&'), lang: I.speaks(lang) ? lang : null, view: VIEWS.includes(view) ? view : null, admin, sister, handoff };
   }
 
   function loadState() {
@@ -578,8 +580,10 @@
     const st = lv ? t('liveState_' + lv.state) : '';
     const live = lv ? `<span class="mh-live" aria-hidden="true"><i class="mh-live-dot"></i><span class="mh-live-t">${esc(st)}</span></span>` : '';
     const title = lv ? t('liveFollows', { file: lv.name }) + ' · ' + st : t('saveBtnHint');
+    // A copy handed over from the computer (js/app-handoff.js): a small phone by its name.
+    const phone = n && App.handoffMark ? App.handoffMark() : '';
     return `<a class="mh-save${lv ? ' is-' + lv.state : ''}" href="${here(hashFor('saves'))}" data-act="view" data-value="saves"${prefs.view === 'saves' ? ' aria-current="page"' : ''}
-          aria-label="${esc(label + (lv ? ', ' + st : ''))}" title="${esc(title)}"><span class="mh-save-fig"><span class="mh-save-light" aria-hidden="true"></span><img src="${D.art('hud', 'knight')}" alt=""></span><span class="mh-save-lbl">${FLEURS}${esc(label)}${live}</span><span class="mh-save-short" aria-hidden="true">${esc(n ? label : t('savesTitle'))}</span></a>`;
+          aria-label="${esc(label + (lv ? ', ' + st : ''))}" title="${esc(title)}"><span class="mh-save-fig"><span class="mh-save-light" aria-hidden="true"></span><img src="${D.art('hud', 'knight')}" alt="">${phone}</span><span class="mh-save-lbl">${FLEURS}${phone}${esc(label)}${live}</span><span class="mh-save-short" aria-hidden="true">${esc(n ? label : t('savesTitle'))}</span></a>`;
   }
   const VIEW_KEY = { home: 'navHome', inventory: 'navGame', charms: 'navCharms', fight: 'navFight', journal: 'navJournal', progress: 'navProgress',
     map: 'navMap', godhome: 'navGodhome', saves: 'savesTitle' };
@@ -629,7 +633,7 @@
           <img class="mh-hdr" src="assets/hall/tablet-hdr.png" alt="" width="862" height="111">
           <p class="title">${esc(t('title'))}</p>
         </a>
-        ${saveLink()}
+        ${App.handoffWrap ? App.handoffWrap(saveLink()) : saveLink()}
       </div>`;
   }
   /* The language's list, open or closed without repainting the header (the focus would be lost).
@@ -1294,6 +1298,8 @@
      back, popstate and hashchange fire at once: the second call finds nothing left to do. */
   function onHistory() {
     const h = splitHash(location.hash);
+    // A game handed from the computer, opened in this same tab: js/app-handoff.js takes it, and the screen stays.
+    if (h.handoff) return;
     if (history.state && history.state.hk) {
       const { viewChanged, changed } = applyNav(history.state.nav || { view: h.view || BARE_VIEW });
       writeUrl(false);

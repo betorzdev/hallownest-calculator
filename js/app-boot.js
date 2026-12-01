@@ -16,13 +16,13 @@
     ['js/walk.js', 'walk'], ['js/people.js', 'people'], ['js/hornet-moves.js', 'HORNET'],
     ['js/progress.js', 'progress'], ['js/completion.js', 'completion'], ['js/achievements.js', 'achievements'],
     ['js/steam.js', 'steam'], ['js/engine.js', 'engine'], ['js/fight.js', 'fight'], ['js/codec.js', 'codec'],
-    ['js/changes.js', 'changes'], ['js/saves.js', 'saves'], ['js/savefile.js', 'savefile'], ['js/live.js', 'live'],
+    ['js/changes.js', 'changes'], ['js/saves.js', 'saves'], ['js/savefile.js', 'savefile'], ['js/live.js', 'live'], ['js/handoff.js', 'handoff'],
     ['js/app.js', 'app'], ['js/app-charms.js', 'app.pageCharms'], ['js/app-game.js', 'app.renderGear'],
     ['js/app-arena.js', 'app.runRooms'], ['js/app-hall.js', 'app.renderHall'],
     ['js/app-pantheons.js', 'app.renderPantheon'], ['js/app-journal.js', 'app.renderHunter'],
     ['js/app-progress.js', 'app.renderProgress'], ['js/app-map.js', 'app.renderPgMap'],
     ['js/app-saves.js', 'app.renderSaves'], ['js/app-home.js', 'app.renderHome'], ['js/app-knight.js', 'app.knight'],
-    ['js/app-sister.js', 'app.sister'],
+    ['js/app-sister.js', 'app.sister'], ['js/app-handoff.js', 'app.handoffMark'],
   ];
   const missing = PARTS.filter(([, path]) => {
     let o = globalThis.HK;

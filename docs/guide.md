@@ -597,7 +597,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
 
 ## Files
 
-- `index.html` — the page; forty classic scripts (it works over `file://`) and Footworn's,
+- `index.html` — the page; forty-four classic scripts (it works over `file://`) and Footworn's,
   the visit counter: no cookies, one visit per page load and, as events, the screen switches
   (`screen`, with the view and the language as properties), the language (`lang`), a part that
   failed to render (`error`, with the part, `msg`: the first 64 characters of what went wrong, and `at`: the script and line), *Share*, a click on the Knight, who focuses soul (`knight`), the
@@ -609,7 +609,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
   (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
-  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `auto` when the permission came back with no click). The hash with the build is never sent, and it
+  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
   same (`track()` in `js/app.js`).
 - The other pages — the same page again at the addresses people search for, since search
@@ -839,6 +839,15 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   screen hides it; the browser spaces a hidden tab's timers out, and coming back checks at once). No DOM and no language;
   the plan and what was checked on Windows are in `design/08-live-sync.md`, and `debug-live.html`
   is the probe that checked it.
+- `js/handoff.js`: a save's game in one QR code (Saves, *Your game on your phone*): the slot's
+  keys packed against the site's own data (a bit per charm, collectible, room, opened thing, geo
+  rock, person met, statue; the Journal as short numbers; the rest as JSON), deflated behind a
+  fingerprint of those lists and the game's id; the bytes as digits for the code (`#n=`) and as
+  base64url for a link (`#g=`); and where the game goes on the phone (`arrive`, `pick`). No DOM.
+- `js/app-handoff.js`: the hand-off's page: the computer's button and plate, the phone reading
+  and clearing the hash before the boot, the question when all four saves are full.
+- `js/vendor/qrcodegen.js`: Project Nayuki's QR Code generator (MIT), vendored, loaded only when
+  the plate opens.
 - `js/app.js` — the core: state, `localStorage` and the link, the save lock (`saveLock`: a save is
   read, not changed), the header, the screen bar and
   the mini-bar, the HUD (`hudHtml`), the general render and the events. Each screen has its own
@@ -2110,6 +2119,42 @@ masks, the nails and the buttons line up from one slot to the next.
   Oblobbles needed three defeats).
 - A link with a build still lands where you are: in free mode its build replaces that one's; in
   a save it's left out (the lock, above), and a notice says so.
+- **Your game on your phone** (ported from the sister site, 1 Dec 2026; its design/03-redesign.md,
+  step 1f). A phone has no save file (it's on the computer, or a console), so the computer hands
+  it the game the site read, in one QR code (`js/handoff.js`, `js/app-handoff.js`). On a
+  computer, with a save imported from the game (not free mode, not a copy handed over), a square
+  button with a QR code's drawing sits left of the header's save selector on every screen, and the
+  save's row on Saves has **On your phone** too (above *Follow the game*). Either opens a plate
+  under it, with the screens' corner curls: the code on a bone plate, **Copy link** (the same game
+  as a link, to send yourself by mail or chat) and the save and when the game saved; Esc, the cross
+  or a click outside closes it. The code is drawn when the plate opens (Project Nayuki's QR Code
+  generator, vendored in `js/vendor/qrcodegen.js` and loaded only then), and drawn again when the
+  save changes while it's open (the link with the game read a new save).
+  What travels is the slot's keys (all but `hollow.prev`: *Since last time* is the computer's),
+  packed against the site's own data: the charms found, and of `hollow.progress` the items, the
+  collectibles, the rooms you know, what's opened and broken, the geo rocks, the people met and the
+  statues, as one bit per thing; the Journal's defeats left as short numbers; the rest (the build's
+  link, the Hall, the door, the counts, bench, shade, Dreamgate, markers, the profile, the pinned
+  build, the pantheon in progress, the achievements marked by hand) as JSON; deflated behind a
+  fingerprint of those lists and the game's id. On the author's 63 saves that's 217 to 958 bytes,
+  a code of version 10 to 23 at the lowest correction (3 px a module, about 300 px on screen); the
+  slot's keys as they are would be 0.9 to 4.8 KB deflated, more than one code holds. The rooms the
+  Map doesn't draw (cutscenes, dreams, Godhome's arenas, the White Palace's rooms) stay behind:
+  the site only looks rooms up by the Map's names. The code leads to the site online
+  (`https://hallownestcalculator.com/`, or `/es/` in Spanish), also when the computer opens it over
+  `file://`; the game goes in the address's hash (`#n=` and digits from the code, `#g=` and
+  base64url from a copied link), which the browser never sends to any server, and the phone takes
+  it and clears it before anything else reads the address.
+  On the phone the game goes back to the save it went to before (its id: four bytes kept in this
+  computer's `hollow.device` and the save's number), read again there as a followed save is (what
+  changed shows as *Since last time*); else into the first empty save; with four other games there,
+  it asks which one it replaces (each by its number, the area of its bench, its completion and
+  Steel Soul). The page then opens Your game and a notice says so. The save's row says it's a copy
+  (*From your PC* and when the game saved, and to scan the code again to bring it up to date) and
+  the header's save has a small phone. A code made by a page of another version of the site (its
+  data's fingerprint differs) asks to reload the site on the computer and scan again; a broken one,
+  to scan again; a browser without `DecompressionStream`, to update. On a phone the import view's
+  note says the same: import on the computer and scan its code.
 
 ## State and link
 
@@ -2247,6 +2292,8 @@ linking to the repo), in the footer under every screen
   The dump isn't in this repo: `npm run text` downloads it to `kb/data/all_text.json`.
 - **Fonts**: Cinzel, Spectral and Patrick Hand SC, under the
   [SIL Open Font License 1.1](../assets/fonts/OFL.txt).
+- **The QR code**: [Project Nayuki's QR Code generator](https://www.nayuki.io/page/qr-code-generator-library)
+  (MIT), vendored in `js/vendor/qrcodegen.js` with its licence at the top.
 - **Code**: MIT ([`LICENSE`](../LICENSE)). It covers only the code, not any of the above.
 
 If you hold rights over something here and want it removed, open an issue or write to
@@ -2259,9 +2306,13 @@ cookie banner: what it keeps on the device is strictly necessary for the service
 for (LSSI art. 22.2, ePrivacy art. 5.3), and never leaves it:
 
 - `localStorage`: the `hollow.*` keys (saves, charms, journal, progress, preferences).
-- `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions.
+- `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions, and
+  `hollow.handoff`, where a game handed to a phone went, through the reload.
 - IndexedDB: the save-file handle, only after "Follow the game" (`js/live.js`).
-- Save files are read in the browser; nothing is uploaded.
+- Save files are read in the browser; nothing is uploaded. The game handed to a phone travels in
+  the link's hash, which no server receives (GitHub Pages and Footworn see only the path).
+- `hollow.device`: four random bytes, this computer's half of a handed game's id, so the phone
+  puts the same game back in the same save; it never leaves the device but inside that code.
 
 The visit counter is [Footworn](https://github.com/betorzdev/footworn) (`track()` in `js/app.js`;
 `404.html` loads it too, to see which broken addresses people land on), Albert's own, on a
