@@ -249,6 +249,6 @@
   const hasFound = (p, id) => normalize(p).found.includes(id);
   const count = (p, id) => normalize(p).counts[id] || 0;
 
-  HK.progress = { MARKERS, ALTS, IDS, ID_LIST, COUNTS, COUNT_LIST, EMPTY, normalize, detect, fromSave, isEmpty, toggle, toggleFound, setCount, has, hasFound, count };
+  HK.progress = { MARKERS, ALTS, IDS, ID_LIST, COUNTS, COUNT_LIST, OPENED, ROCKS, EMPTY, normalize, detect, fromSave, isEmpty, toggle, toggleFound, setCount, has, hasFound, count };
   if (typeof module !== 'undefined' && module.exports) module.exports = HK.progress;
 })();
