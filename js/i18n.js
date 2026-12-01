@@ -85,6 +85,7 @@
     homeRestingAt:  { es: 'Descansas en', en: 'Resting at' },
     homeRespawnAt:  { es: 'Reaparecerás en', en: 'You\'ll wake up in' },   // the save's respawn isn't a bench
     homeImported:   { es: 'Importada del juego, sin seguirlo', en: 'Imported from the game, not following it' },
+    homeImportedOnly: { es: 'Importada del juego', en: 'Imported from the game' },   // where it can't be followed (a phone, Firefox, Linux): no «not following»
     homeHandedOver: { es: 'Copia de tu partida del PC', en: 'A copy of your game from your PC' },
     homeTime:       { es: 'Tiempo', en: 'Time' },
     homeSince:      { es: 'Desde la última vez', en: 'Since last time' },
