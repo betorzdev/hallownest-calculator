@@ -229,12 +229,14 @@
     liveFollowHint: { es: 'Elige el archivo de esta partida: se pone al día con él ahora y cada vez que descanses en un banco',
                       en: 'Pick this save\'s file: it catches up with it now and each time you rest on a bench' },
     liveUnlink:     { es: 'Dejar de seguir', en: 'Stop following' },
-    livePaused:     { es: 'Esta partida sigue a {file}, pero el navegador pide permiso otra vez para leerlo.',
-                      en: 'This save follows {file}, but the browser asks for permission again to read it.' },
+    /* The option quoted is the label of Chrome's own prompt (IDS_PERMISSION_ALLOW_EVERY_VISIT, its
+       es translation; es-419 says «Permitir en cada visita»). */
+    livePaused:     { es: 'Esta partida sigue a {file}, pero el navegador vuelve a pedir permiso para leerlo. Elige «Permitir en todas las visitas» y no lo pedirá más.',
+                      en: 'This save follows {file}, but the browser asks again for permission to read it. Choose "Allow on every visit" and it won\'t ask again.' },
     liveResume:     { es: 'Reanudar', en: 'Resume' },
     liveResumeNo:   { es: 'Sin permiso, la partida no sigue al juego', en: 'Without permission, the save doesn\'t follow the game' },
-    liveLost:       { es: 'No se encuentra {file}: la partida conserva lo que tenía, pero ya no sigue al juego.',
-                      en: '{file} can\'t be found: the save keeps what it had, but no longer follows the game.' },
+    liveLost:       { es: 'No se encuentra {file}: la partida conserva lo que tenía y vuelve a seguir al juego en cuanto el archivo aparezca.',
+                      en: '{file} can\'t be found: the save keeps what it had and follows the game again as soon as the file is back.' },
     liveRelink:     { es: 'Volver a elegirlo', en: 'Pick it again' },
     liveUpdated:    { es: 'Tu partida se ha puesto al día con el juego', en: 'Your save caught up with the game' },
     savesNoStorage: { es: 'Este navegador no deja guardar datos: solo hay una partida', en: 'This browser doesn\'t let the site save data: there\'s only one save' },

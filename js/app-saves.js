@@ -476,10 +476,13 @@
       if (S.read(store).active === n) { App.go('home', true); return; }
       if (S.select(store, n)) leave(n);
     },
-    saveImport(node) {
+    async saveImport(node) {
       if (!store) { toast(t('savesNoStorage')); return; }
+      const n = Number(node.dataset.value);
+      // The slot follows the file and only lost the permission: this click asks for it and the slot catches up; refused, the import as ever.
+      if (n === live.n && live.state === 'paused' && await tryResume('import')) return;
       track('import-open');
-      Object.assign(imp, { n: Number(node.dataset.value), state: 'idle', file: null, fresh: true, copied: 0, follow: false });
+      Object.assign(imp, { n, state: 'idle', file: null, fresh: true, copied: 0, follow: false });
       if (!imp.chosen) imp.os = detectOs();
       clearing = 0;
       render();
@@ -780,7 +783,34 @@
   function stopLive() {
     if (live.watcher) live.watcher.stop();
     Object.assign(live, { n: 0, name: '', state: '', watcher: null });
+    held = false;
   }
+  /* What changed is told to whoever is looking: a save that comes in while the page is hidden
+     (the player is in the game) keeps its notice until the page shows again. It's the latest
+     save's, as App.gainedLine reads it then (hollow.prev is the save before that one). */
+  let held = false;
+  const gainedToast = () => toast(App.gainedLine() || t('liveUpdated'));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !held) return;
+    held = false;
+    if (live.n && activeSlot() === live.n) gainedToast();
+  });
+  /* Another tab of the site writes the same localStorage (the same game followed twice: the
+     first tab to read the file takes it in, and this one's S.sync then finds nothing new). Its
+     game's keys (HK.saves KEYS, and the saves themselves) are read again here and every screen
+     repaints, as when the game saves (App.reloadGame); its preferences (screen, language) and
+     the rest stay this page's own. If the other tab entered another save (or cleared this one),
+     the page reloads, as entering a save does: every screen reads the new slot from scratch,
+     never a mix of two. pharloom.* is the sister site's and isn't looked at. */
+  let repaint = 0;
+  const activeIn = (v) => S.read({ getItem: () => v }).active;
+  window.addEventListener('storage', (e) => {
+    if (!store || e.storageArea !== store) return;
+    if (e.key != null && e.key !== S.SAVES_KEY && !S.KEYS.includes(e.key)) return;
+    if (e.key == null || (e.key === S.SAVES_KEY && activeIn(e.oldValue) !== activeIn(e.newValue))) { location.reload(); return; }
+    clearTimeout(repaint);
+    repaint = setTimeout(() => App.reloadGame(), 50);
+  });
   let synced = false;
   /* For the live-pause and live-resume events: when this watcher went live (0 until it does,
      so a page that starts paused never reports a drop), whether it ever has, the state before
@@ -832,7 +862,8 @@
         if (!changed || activeSlot() !== n) return;
         App.reloadGame();
         // The notice says what you got, as the Your game screen's "Since last time" (js/app-home.js).
-        if (changed === 'game') toast(App.gainedLine() || t('liveUpdated'));
+        // Held while the page is hidden (you're in the game): told when you come back.
+        if (changed === 'game') { if (document.hidden) held = true; else gainedToast(); }
         // Once per visit: that the link works, not how many benches.
         if (!synced) { synced = true; track('save-sync'); }
       },
