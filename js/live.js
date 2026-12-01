@@ -11,17 +11,28 @@
                            (playing full screen hides it: the site is up to date when you come back)
                            (and at once on coming back to it) and reports what it finds. The file
                            is the first source (fileSource); our own mod's socket will be a second
-                           one with the same shape.
-   The permission to read the file doesn't survive a reload (checked on Windows, Chrome 154:
-   'prompt' after a reload, 'granted' after a click): the watcher starts paused, and resume()
-   asks again, which only works from a click. Nor does the picker's grant reach the copy read
-   back from IndexedDB, even on the same page: whoever stores a handle asks on the stored copy,
-   in the click, and hands that copy to the watcher (js/app-saves.js, link()). */
+                           one with the same shape. A missing file isn't 'lost' at once: the game
+                           (or Steam Cloud) may be replacing it as it saves, so it's 'lost' only
+                           once the misses in a row span LOST_AFTER, and then it's still looked
+                           for every SLOW (and on coming back to the tab), 'live' again when found.
+   The permission to read the file is short-lived: Chrome takes it back once the page has been
+   5 minutes in the background (another tab or the window minimised, which is how one plays) or
+   its site's last tab closes, and after 16 h at most; after a reload it's 'prompt' (checked on
+   Windows, Chrome 154). The next request on a kept handle offers "Allow on every visit", and once
+   chosen the grant stays: queryPermission says 'granted' on later visits (Chrome's blog, "Persistent
+   permissions for the File System Access API"). So the watcher starts from queryPermission, paused
+   without it; resume() asks again, which only works from a click; and while paused, coming back to
+   the tab or the window asks queryPermission again (no prompt without a click) and goes on if it's
+   'granted' (given in another tab, or for every visit). Nor does the picker's grant reach the copy
+   read back from IndexedDB, even on the same page: whoever stores a handle asks on the stored
+   copy, in the click, and hands that copy to the watcher (js/app-saves.js, link()). Ported from
+   the sister site (its #235 and #236, 1 Dec 2026). */
 (() => {
   'use strict';
   const HK = globalThis.HK || (globalThis.HK = {});
 
   const MS = 2000;
+  const LOST_AFTER = 10000, SLOW = 12000;
   const DB = 'hollow-live', STORE = 'links';
 
   function topLevel() {
@@ -116,23 +127,35 @@
 
   /* ── The watcher ──────────────────────────────────────────────────────
      watch({ source, since, onData(data, stamp), onState(state) }) → { resume(), stop(), check() }.
-     state: 'live' | 'paused' | 'lost'. onData is awaited before the next check, and whatever it
-     does with the stamp is its business: the watcher only remembers it to compare. */
-  function watch({ source, since = null, onData, onState }) {
-    let state = '', timer = 0, busy = false, stopped = false;
+     state: 'live' | 'paused' | 'lost'; paused goes back to live by itself when the permission
+     comes back (wake). onData is awaited before the next check, and whatever it
+     does with the stamp is its business: the watcher only remembers it to compare. A miss (the
+     file not there) turns 'lost' only once the misses in a row span lostAfter; while lost it
+     checks every slow, and the file found again is 'live' and taken in. ms, slow, lostAfter and
+     now are there for the tests. */
+  function watch({ source, since = null, onData, onState, ms = MS, slow = SLOW, lostAfter = LOST_AFTER, now = () => Date.now() }) {
+    let state = '', timer = 0, busy = false, stopped = false, missedAt = null;
+    const every = (gap) => { clearInterval(timer); timer = gap ? setInterval(check, gap) : 0; };
     const set = (s) => {
       if (s === state) return;
       state = s;
-      if (s !== 'live') { clearInterval(timer); timer = 0; }
+      every(s === 'live' ? ms : s === 'lost' ? slow : 0);
       try { onState(s); } catch (e) { /* the page's problem */ }
     };
     async function check() {
-      if (stopped || busy || state !== 'live') return;
+      if (stopped || busy || (state !== 'live' && state !== 'lost')) return;
       busy = true;
       try {
         const r = await source.read(since);
         if (stopped) return;
-        if (r.state !== 'live') { set(r.state); return; }
+        if (r.state === 'lost') {
+          if (missedAt == null) missedAt = now();
+          if (now() - missedAt >= lostAfter) set('lost');
+          return;
+        }
+        missedAt = null;
+        set(r.state);
+        if (r.state !== 'live') return;
         if (r.stamp) {
           since = r.stamp;
           try { await onData(r.data, r.stamp); } catch (e) { /* the next change will try again */ }
@@ -140,12 +163,16 @@
       } finally { busy = false; }
     }
     function run() {
-      set('live');
-      clearInterval(timer);
-      timer = setInterval(check, MS);
+      missedAt = null;
+      if (state === 'live') every(ms); else set('live');
       check();
     }
-    const wake = () => { if (state === 'live') check(); };
+    // Back on the tab: a read at once if live or lost; if paused, a look at the permission (asking needs a click).
+    const wake = () => {
+      if (state === 'live' || state === 'lost') { check(); return; }
+      if (state !== 'paused' || document.visibilityState === 'hidden') return;
+      source.permission().then((p) => { if (!stopped && state === 'paused' && p === 'granted') run(); });
+    };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('focus', wake);
     source.permission().then((p) => { if (!stopped) { if (p === 'granted') run(); else set('paused'); } });
@@ -159,7 +186,7 @@
       },
       stop() {
         stopped = true;
-        clearInterval(timer);
+        every(0);
         document.removeEventListener('visibilitychange', wake);
         window.removeEventListener('focus', wake);
       },
@@ -168,5 +195,6 @@
     };
   }
 
-  HK.live = { MS, canLive, links, fileSource, watch, stampOf, sameStamp };
+  HK.live = { MS, LOST_AFTER, SLOW, canLive, links, fileSource, watch, stampOf, sameStamp };
+  if (typeof module !== 'undefined' && module.exports) module.exports = HK.live;
 })();

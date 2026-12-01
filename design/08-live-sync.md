@@ -60,6 +60,21 @@ If (1) fails, stop and rethink.
    only ever watched the picker's own handle, which is why step 0 didn't see it.
 Not checked: GitHub Pages and Edge (same Chromium code), and whether Chrome's prompt offers
 "Allow on every visit" (persistent permission), which would skip the paused state.
+5. **(1 Dec 2026, ported from the sister site's #235 and #236)** Chrome takes the read permission
+   back after 5 minutes with the page in the background, when the site's last tab closes, and after
+   16 h at most; the next request on a kept handle does offer «Permitir en todas las visitas»
+   ("Allow on every visit"; es-419 «Permitir en cada visita»), which then lasts (Chrome's blog,
+   "Persistent permissions for the File System Access API"). On the sister site Footworn showed
+   linked players coming back and re-importing instead of pressing *Resume*. So the paused notice
+   names that option, Import on the paused save asks for the permission from its click (refused:
+   the import as before; `live-resume` with `via: import`), and the watcher re-queries the
+   permission on coming back to the tab and goes on when it's granted. A missing file is 'lost'
+   only after 10 s of misses in a row (the game or Steam Cloud replacing it as it saves), still
+   looked for every 12 s and on coming back, and 'live' again when it's back (`test/live.test.js`,
+   fake source and timers). Two tabs: the other repaints on the `storage` event of the game's
+   `hollow.*` keys (App.reloadGame) and reloads if the active slot changed; a save taken in while
+   the page is hidden keeps its notice until it shows. The real Chrome prompt and its revocation
+   can't be shown headless: those rest on Chrome's own posts.
 
 ## Design
 
