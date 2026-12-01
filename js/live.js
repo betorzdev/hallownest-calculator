@@ -27,8 +27,11 @@
   function topLevel() {
     try { return window.top === window || !!window.top.location.href; } catch (e) { return false; }
   }
+  /* Phones and tablets (Chrome Android has the picker since M132, iPad says Mac but has touch) never
+     follow: the copy a phone imports never changes, so a link would only ask for permission again. */
+  const handheld = () => { try { const u = navigator.userAgent + ' ' + ((navigator.userAgentData && navigator.userAgentData.platform) || ''); return /Android|iPhone|iPad|iPod|Mobile/i.test(u) || (/Mac/i.test(u) && navigator.maxTouchPoints > 1); } catch (e) { return false; } };
   function canLive() {
-    try { return 'showOpenFilePicker' in window && 'indexedDB' in window && topLevel(); } catch (e) { return false; }
+    try { return 'showOpenFilePicker' in window && 'indexedDB' in window && topLevel() && !handheld(); } catch (e) { return false; }
   }
 
   /* ── The handles, in IndexedDB ────────────────────────────────────────
@@ -80,6 +83,12 @@
       }, ko);
     }), {}),
   };
+  // dropHandheld(): on a phone or tablet, forget any link stored before (silently).
+  async function dropHandheld() {
+    if (!handheld() || !('indexedDB' in window)) return;
+    const all = await links.all();
+    for (const n of Object.keys(all)) await links.drop(isNaN(+n) ? n : +n);
+  }
 
   const stampOf = (file) => ({ lastModified: file.lastModified, size: file.size });
   const sameStamp = (a, b) => !!a && !!b && a.lastModified === b.lastModified && a.size === b.size;
@@ -168,5 +177,5 @@
     };
   }
 
-  HK.live = { MS, canLive, links, fileSource, watch, stampOf, sameStamp };
+  HK.live = { MS, canLive, dropHandheld, links, fileSource, watch, stampOf, sameStamp };
 })();

@@ -145,7 +145,7 @@
      menu item, with two arrows chasing each other round, which turn on hover. Hidden until the
      links are read, so that a linked slot doesn't flash it. */
   const ICON_FOLLOW = '<svg class="save-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="save-ico-turn"><path d="M16 8.5 A6.2 6.2 0 0 0 4.6 6.4"/><path d="M4.2 3.2 V6.8 H7.8"/><path d="M4 11.5 A6.2 6.2 0 0 0 15.4 13.6"/><path d="M15.8 16.8 V13.2 H12.2"/></g></svg>';
-  const followBtn = (n) => (live.ready && L.canLive() ? `<button type="button" class="save-act is-follow" data-act="liveFollow" data-value="${n}"
+  const followBtn = (n) => (live.ready && L.canLive() && !(App.handoffIs && App.handoffIs(n)) ? `<button type="button" class="save-act is-follow" data-act="liveFollow" data-value="${n}"
     aria-label="${esc(t('saveSlot', { n }) + ': ' + t('liveFollow'))}" title="${esc(t('liveFollowHint'))}">${FLEURS}${ICON_FOLLOW}<span class="save-act-t"><span class="save-act-long">${esc(t('liveFollow'))}</span><span class="save-act-short">${esc(t('liveFollowShort'))}</span></span></button>` : '');
   const importBtn = (n) => `<button type="button" class="save-act is-import" data-act="saveImport" data-value="${n}"
     aria-label="${esc(t('saveSlot', { n }) + ': ' + t('saveImport'))}">${FLEURS}${ICON_IMPORT}<span class="save-act-t"><span class="save-act-long">${esc(t('saveImport'))}</span><span class="save-act-short">${esc(t('saveImportShort'))}</span></span></button>`;
@@ -811,7 +811,8 @@
     return ok;
   }
   async function liveStart(given = null) {
-    if (!store || !L.canLive()) return;
+    if (!store) return;
+    if (!L.canLive()) { L.dropHandheld(); return; }
     live.links = await L.links.all();
     live.ready = true;
     const n = activeSlot();
