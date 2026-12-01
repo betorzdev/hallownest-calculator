@@ -2042,13 +2042,17 @@ masks, the nails and the buttons line up from one slot to the next.
   the row shrinks to its empty height and its *Import from the game* fades in (without motion, it's cleared at once).
 - **Import from the game**, on each of the four, opens **the import view** in the list's place
   (*Saves* at its top, or Esc, goes back). It reads the game's own save file and puts that game in
-  the slot. Left, three steps on medallions joined by a thread: **copy the saves folder** (tabs
+  the slot. In few words (no lead; `design/44`, ported from the sister's design/121, Albert's
+  choices 1A, 2A, 3A on 1 Dec 2026). Left, three steps on medallions joined by a thread: **Copy the folder** (tabs
   for Windows, macOS and Linux, the one you're on chosen by itself, and *Copy*; Linux shows two
   folders, *Steam with Proton* first, since Steam runs the game through Proton more often than
-  not, and the native version's below), **open the picker
-  and paste it** (the keys each system's picker takes: the name box and Enter on Windows,
-  ⇧⌘G on macOS, Ctrl+L on Linux) and **pick the file** (the game keeps save *n* as
-  `user<n>.dat`; the `.bak` ones are backups). **Game Pass** (the Microsoft Store build on PC) is a fourth
+  not, and the native version's below; where the browser can follow the file, each has its own
+  *Choose file* on its label's line: Proton's opens the picker, which can follow it, the native
+  one's the plain file input, since Chrome's picker refuses `~/.config`, so that file is read
+  once and not followed), **Paste it in the picker** (as keys in a row: a small *Choose file*
+  plate, then Ctrl+V on Windows, ⇧⌘G ⌘V on macOS, Ctrl+L Ctrl+V on Linux, then Enter; the
+  achievements' Steam file view shares the same row) and **Pick your save's file** (the game
+  keeps save *n* as `user<n>.dat`, *One file per save*; the `.bak` ones are crossed out). **Game Pass** (the Microsoft Store build on PC) is a fourth
   tab, chosen by hand (the site never guesses it): its path is
   `%LOCALAPPDATA%\Packages\TeamCherry.15373CD61C66B_…\SystemAppData\wgs` and the save there is a file with a long
   name and **no extension** (`container.1` isn't one), which the `.dat`/`.json` filter would hide, so on that
@@ -2057,7 +2061,13 @@ masks, the nails and the buttons line up from one slot to the next.
   Game Pass save. After a file the site can't read, the message adds a line that follows the tab shown: on Game
   Pass it names `container.1`, on the others `shared.dat` and the `.bak` copies. Right, **the drop zone**: the Knight floating
   under a light that breathes, which brightens when a file is dragged over the view (it can be
-  dropped anywhere on it), and *Choose file*. Once read, the zone says first that this is your
+  dropped anywhere on it), and *Choose file*. Under it, before a file and only on a computer (not
+  on the Game Pass tab), a small picture of what following the file gives: the Knight resting at
+  Dirtmouth's bench, the two turning arrows, *Save n*, and one line, *Save n updates itself every
+  time you rest at a bench* (the game's words, `CHARM_REMINDER`). Where the browser can't follow
+  the file (Firefox, Safari), the picture is greyed and tags say where it can: *Only in* Chrome,
+  Edge, Opera. A line under the zone says the file is read in the browser, never sent or
+  changed. Once read, the zone says first that this is your
   game and what importing it shows (the 112%, the map, the Journal), and scrolls to that line;
   then it shows the save as the game's profile screen would —masks appearing one by one, soul vessels, nail, time played, completion,
   geo, Steel Soul if it is— with the charms, Journal and Hall counts and the pantheons
@@ -2088,8 +2098,7 @@ masks, the nails and the buttons line up from one slot to the next.
 - **Keep in sync with the game**: where the browser can hand the page the file itself (Chrome
   and Edge on a computer, over `file://` or the web; not Firefox, Safari, a phone or inside an
   embedded frame), *Choose file* and dropping keep a handle to it, and the preview carries, under
-  the Import, an option like a row of the game's options menu: *Keep in sync with the game* and its value on a
-  button, **On** (the rule's diamond lit) or **Off** (hollow), the game's own `MOH_ON`/`MOH_OFF`;
+  the Import, one line on the site's on/off box: *Update it at every bench*, lit when on;
   **on by default**. On, the slot follows that file. The game writes it on resting at
   a bench and on quitting, so the slot catches up then (checked every 2 s while the tab is
   visible, and at once on coming back to it): every screen repaints in place, what arrived lights

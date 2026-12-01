@@ -12,7 +12,7 @@
   'use strict';
   const HK = globalThis.HK;
   const D = HK.data, C = HK.codec, S = HK.saves, HJ = HK.hunter, HG = HK.hall, F = HK.savefile, PN = HK.pantheons, L = HK.live;
-  const P = HK.progress, R = HK.rooms;
+  const P = HK.progress, R = HK.rooms, BE = HK.benches;
   const App = HK.app;
   const { t, pick, el, NT, esc, FLEURS, prefs, savePrefs, brackets, screenHead, render, actions, here, PAGE_LANG, toast, track, pctSpace } = App;
 
@@ -160,17 +160,21 @@
   /* ── The import view ──────────────────────────────────────────────────
      Where each system keeps the game's saves, and how its file picker takes a pasted folder:
      Windows expands %USERPROFILE% in the name box, macOS opens "Go to folder" with ⇧⌘G and
-     GTK/KDE the location bar with Ctrl+L. Folders and keys aren't translated: they're what's on
-     the disk and on the keyboard (Enter is, in Spanish: «Intro»). Linux has two: Steam runs the
-     game through Proton more often than not (367520 is its Steam id), and then the saves live in
-     the Windows folder inside Proton's prefix; the native build's folder goes second. */
+     GTK/KDE the location bar with Ctrl+L. keys: what to press after «Choose file», the paste among
+     them, shown in a row (design/44: the steps say it with keys, not sentences). Folders and keys
+     aren't translated: they're what's on the disk and on the keyboard (Enter is, in Spanish: «Intro»).
+     Linux has two: Steam runs the game through Proton more often than not (367520 is its Steam id),
+     and then the saves live in the Windows folder inside Proton's prefix; the native build's folder
+     goes second. Each has its own «Choose file» (pick): Chrome's picker refuses ~/.config ("it
+     contains system files"), so the native one opens the plain file input, read once and not
+     followed ('once'), while Proton's opens the picker, which can follow it ('live'). */
   const SYSTEMS = {
-    win:   { name: 'Windows', dirs: [{ path: '%USERPROFILE%\\AppData\\LocalLow\\Team Cherry\\Hollow Knight' }], how: 'impHowWin', keys: [] },
-    mac:   { name: 'macOS', dirs: [{ path: '~/Library/Application Support/unity.Team Cherry.Hollow Knight' }], how: 'impHowMac', keys: ['⇧⌘G'] },
+    win:   { name: 'Windows', dirs: [{ path: '%USERPROFILE%\\AppData\\LocalLow\\Team Cherry\\Hollow Knight' }], keys: ['Ctrl+V'] },
+    mac:   { name: 'macOS', dirs: [{ path: '~/Library/Application Support/unity.Team Cherry.Hollow Knight' }], keys: ['⇧⌘G', '⌘V'] },
     linux: { name: 'Linux', dirs: [
-      { label: 'impProton', path: '~/.local/share/Steam/steamapps/compatdata/367520/pfx/drive_c/users/steamuser/AppData/LocalLow/Team Cherry/Hollow Knight' },
-      { label: 'impNative', path: '~/.config/unity3d/Team Cherry/Hollow Knight' },
-    ], how: 'impHowLinux', keys: ['Ctrl+L'] },
+      { label: 'impProton', path: '~/.local/share/Steam/steamapps/compatdata/367520/pfx/drive_c/users/steamuser/AppData/LocalLow/Team Cherry/Hollow Knight', pick: 'live' },
+      { label: 'impNative', path: '~/.config/unity3d/Team Cherry/Hollow Knight', pick: 'once' },
+    ], keys: ['Ctrl+L', 'Ctrl+V'] },
     /* Game Pass for PC (Microsoft Store build). From community reports, NOT checked here (no Game Pass
        save to hand): the package TeamCherry.15373CD61C66B_y4jvztpgccj42 (r/HollowKnight, 2022; the
        serial may differ) and, under wgs\<id>, container.index and one folder per save holding
@@ -178,7 +182,7 @@
        copying that file renamed to user<n>.dat is said to work, so it is read as it is, with no change
        to js/savefile.js. The Xbox GDK likely writes a new GUID-named file on each save, so it is
        imported once and never followed (readFile). Chosen by hand: detectOs never returns it. */
-    gp:    { name: 'Game Pass', dirs: [{ path: '%LOCALAPPDATA%\\Packages\\TeamCherry.15373CD61C66B_y4jvztpgccj42\\SystemAppData\\wgs' }], how: 'impHowWin', keys: [], files: 'gp' },
+    gp:    { name: 'Game Pass', dirs: [{ path: '%LOCALAPPDATA%\\Packages\\TeamCherry.15373CD61C66B_y4jvztpgccj42\\SystemAppData\\wgs' }], keys: ['Ctrl+V'], files: 'gp' },
   };
   // The system this browser runs on, for the first tab; a phone gets Windows and a note.
   const ua = () => { try { return ((navigator.userAgentData && navigator.userAgentData.platform) || '') + ' ' + navigator.userAgent; } catch (e) { return ''; } };
@@ -189,6 +193,7 @@
 
 
   const kbd = (k) => `<kbd translate="no">${esc(k)}</kbd>`;
+  const NEXT = '<svg class="imp-next" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.5 L6.5 5 L3 8.5"/></svg>';
   const FILE_ICON = '<svg class="imp-ficon" width="14" height="18" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M1 1 H9 L13 5 V17 H1 Z"/><path d="M9 1 V5 H13"/></svg>';
   const DIR_ICON = '<svg class="imp-ficon" width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M1 2 H6 L7.5 3.5 H15 V13 H1 Z"/></svg>';
   const BACK = '<svg class="ic" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 L3.5 6 L8 10.5"/></svg>';
@@ -196,17 +201,21 @@
   /* The three steps of getting a file of the game's in: its folder on each system (with Copy),
      how to paste it in the picker, and which file. Shared with the achievements' Steam file
      (js/app-progress.js): cfg = { systems, os, files (the chips' html), step1 and step3 (the
-     titles' keys), note (the text's key), actOs, actCopy, copied (the index copied just now, or -1) }. */
+     titles' keys), note (the text's key), actOs, actCopy, copied (the index copied just now, or -1),
+     pick (the choose button's key, for step 2's plate), actPick (a folder's own «Choose file», where
+     its dir says pick and this browser can follow: otherwise both would open the same input) }. */
   function importSteps(cfg) {
     const sys = cfg.systems[cfg.os];
-    const keys = sys.keys.map(kbd);
-    const how = esc(t(sys.how, { k1: '\u0001', k2: '\u0002' }))
-      .replace('\u0001', keys[0] || kbd(t('impEnter'))).replace('\u0002', kbd(t('impEnter')));
+    // «Choose file» as a small plate of the button, then the keys and Enter.
+    const how = [`<span class="imp-plate">${esc(t(cfg.pick || 'impChoose'))}</span>`, ...sys.keys.map(kbd), kbd(t('impEnter'))].join(NEXT);
     const tabs = Object.entries(cfg.systems).map(([id, x]) =>
       `<button type="button"${NT} data-act="${cfg.actOs}" data-value="${id}" aria-pressed="${id === cfg.os}">${x.name}</button>`).join('');
     const paths = sys.dirs.map((d, i) => {
       const done = cfg.copied === i;
-      return `<div class="imp-path-w">${d.label ? `<span class="imp-path-k">${esc(t(d.label))}</span>` : ''}<div class="imp-path">
+      const own = d.pick && cfg.actPick && L.canLive()
+        ? `<button type="button" class="text-btn imp-pick" data-act="${cfg.actPick}" data-value="${d.pick}">${esc(t(cfg.pick || 'impChoose'))}</button>` : '';
+      const head = d.label || own ? `<span class="imp-path-k">${d.label ? `<span>${esc(t(d.label))}</span>` : ''}${own}</span>` : '';
+      return `<div class="imp-path-w">${head}<div class="imp-path">
             <code translate="no">${esc(d.path)}</code>
             <button type="button" class="text-btn imp-copy${done ? ' is-done' : ''}" data-act="${cfg.actCopy}" data-value="${i}">${esc(t(done ? 'impCopied' : 'impCopy'))}</button>
           </div></div>`;
@@ -224,7 +233,7 @@
         <span class="imp-num" aria-hidden="true">2</span>
         <div class="imp-step-body">
           <h3 class="imp-step-title">${esc(t('impStep2'))}</h3>
-          <p class="imp-text">${how}</p>
+          <p class="imp-keys">${how}</p>
         </div>
       </li>
       <li class="imp-step" style="--i:2">
@@ -245,7 +254,7 @@
         + `<li translate="no" class="is-pick">${FILE_ICON}7F1C02A9E8D35B64…</li><li translate="no" class="is-bak">${FILE_ICON}container.1</li>`
       : [1, 2, 3, 4].map((k) => `<li translate="no">${FILE_ICON}user${k}.dat</li>`).join('')
         + `<li class="is-bak" translate="no">${FILE_ICON}user1.dat.bak1</li>`;
-    return importSteps({ systems: SYSTEMS, os: imp.os, files, step3: 'impStep3', note: gp ? 'impFilesGp' : 'impFiles', actOs: 'importOs', actCopy: 'importCopy',
+    return importSteps({ systems: SYSTEMS, os: imp.os, files, step3: 'impStep3', note: gp ? 'impFilesGp' : 'impFiles', actOs: 'importOs', actCopy: 'importCopy', actPick: 'importPick',
       copied: imp.copied ? imp.copiedAt : -1 });
   }
 
@@ -312,16 +321,33 @@
         <img class="imp-figure" src="${D.art('knight', 'knight')}" alt="" width="240" height="328">
         <p class="imp-drop-title">${esc(t(imp.state === 'reading' ? 'impReading' : 'impDrop'))}</p>
         <p class="imp-drop-drag" aria-hidden="true">${esc(t('impDropping'))}</p>
-        ${imp.state === 'reading' ? '' : `<p class="imp-or">${esc(t('impOr'))}</p>${choose('impChoose', true)}`}
+        ${imp.state === 'reading' ? '' : `<p class="imp-or">${esc(t('impOr'))}</p>${choose('impChoose', true)}${bench()}`}
       </div>`;
   }
   /* Following the game: what it is, and its value (Activado / Desactivado) on the site's on/off
      box (.check), which reads as something to press. A press switches it. */
+  /* Following the game, shown before a file (design/44, from the sister's design/121): the Knight
+     resting at Dirtmouth's bench, the turning arrows, the save, and one line. Where this browser
+     can't follow the file (js/live.js canLive(): Firefox, Safari), the picture greyed and where it
+     can, as tags. Not on a phone, nor on the Game Pass tab (its file is never followed). */
+  function bench() {
+    if (!isDesktop() || SYSTEMS[imp.os].files === 'gp') return '';
+    const off = !L.canLive();
+    const [key, y] = BE.SCENES.Town;
+    const [w, h, x] = BE.ART[key];
+    const tag = (s) => `<span class="tag" translate="no">${s}</span>`;
+    const prof = esc(t('saveSlot', { n: '\u0001' })).replace('\u0001', `<b>${imp.n}</b>`);
+    const where = off ? `<div class="imp-where"><span class="imp-where-row"><span class="save-k">${esc(t('impOnlyIn'))}</span>${tag('Chrome')}${tag('Edge')}${tag('Opera')}</span></div>` : '';
+    return `<div class="imp-bench${off ? ' is-off' : ''}">
+        <div class="imp-bench-pic"><span class="imp-rest" aria-hidden="true" style="--bw: ${w}; --bh: ${h}; --bx: ${x}; --by: ${y};"><img class="imp-rest-seat" src="assets/benches/${key}.png" alt="" width="${w}" height="${h}"><span class="imp-rest-kn"></span></span><span class="imp-bench-flow" aria-hidden="true">${ICON_FOLLOW}</span><span class="imp-bench-prof" aria-hidden="true">${prof}</span></div>
+        <p class="imp-bench-t">${esc(t('impBench', { n: imp.n }))}</p>
+        ${where}
+      </div>`;
+  }
+  // Following the game: one line on the site's on/off box (what it gives is drawn before the file, bench()). A press switches it.
   const syncOpt = () => `<div class="imp-sync">
-      <span class="imp-sync-k" id="imp-sync-k">${esc(t('impSync'))}</span>
-      <button type="button" class="check imp-sync-v" role="switch" aria-checked="${imp.sync}" aria-labelledby="imp-sync-k"
-        data-act="importSync"><span class="check-box" aria-hidden="true">${App.tick}</span><span class="imp-sync-t">${esc(t(imp.sync ? 'impSyncOn' : 'impSyncOff'))}</span></button>
-      <p class="imp-sync-note">${esc(t('impSyncNote'))}</p>
+      <button type="button" class="check imp-sync-v" role="switch" aria-checked="${imp.sync}"
+        data-act="importSync"><span class="check-box" aria-hidden="true">${App.tick}</span><span class="imp-sync-t">${esc(t('impSync'))}</span></button>
     </div>`;
   const drop = () => `<div class="imp-drop" data-state="${imp.state}">
       <div class="imp-light" aria-hidden="true"></div>
@@ -341,7 +367,7 @@
     imp.fresh = false;
     return `<div class="saves-body imp${fresh ? ' is-fresh' : ''}">${brackets}
       <div class="imp-bar"><button type="button" class="text-btn imp-back" data-act="importClose">${BACK}${esc(t('savesTitle'))}</button></div>
-      ${screenHead(esc(t('impTitle', { n: imp.n })), `<p class="saves-note">${esc(t('impLead'))}</p>`)}
+      ${screenHead(esc(t('impTitle', { n: imp.n })))}
       ${isMobile() ? `<p class="imp-mobile">${esc(t('impMobile'))}</p>` : ''}
       <div class="imp-grid">${steps()}${drop()}</div>
     </div>`;
@@ -504,11 +530,13 @@
     },
     importCopy(node) { copyPath(+node.dataset.value || 0); },
     /* With a handle where the browser gives one (the slot can then follow the file), with the
-       hidden input where it doesn't. Cancelling the picker leaves things as they were. */
-    async importPick() {
+       hidden input where it doesn't, or where the folder's picker would refuse it (Linux's native
+       folder: data-value 'once'). Cancelling the picker leaves things as they were. */
+    async importPick(node) {
       const any = SYSTEMS[imp.os].files === 'gp';
       picker.accept = any ? '' : '.dat,.json';
-      if (!L.canLive()) { picker.value = ''; picker.click(); return; }
+      const once = !!(node && node.dataset && node.dataset.value === 'once');
+      if (!L.canLive() || once) { picker.value = ''; picker.click(); return; }
       let h;
       try { [h] = await pickSave(any); } catch (e) {
         if (!e || e.name !== 'AbortError') { picker.value = ''; picker.click(); }
@@ -520,7 +548,6 @@
     importSync(node) {
       imp.sync = !imp.sync;
       node.setAttribute('aria-checked', String(imp.sync));
-      node.querySelector('.imp-sync-t').textContent = t(imp.sync ? 'impSyncOn' : 'impSyncOff');
     },
     async importDo() {
       const n = imp.n, f = imp.file;
