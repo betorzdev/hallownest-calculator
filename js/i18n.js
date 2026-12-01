@@ -85,6 +85,8 @@
     homeRestingAt:  { es: 'Descansas en', en: 'Resting at' },
     homeRespawnAt:  { es: 'Reaparecerás en', en: 'You\'ll wake up in' },   // the save's respawn isn't a bench
     homeImported:   { es: 'Importada del juego, sin seguirlo', en: 'Imported from the game, not following it' },
+    homeImportedOnly: { es: 'Importada del juego', en: 'Imported from the game' },   // where it can't be followed (a phone, Firefox, Linux): no «not following»
+    homeHandedOver: { es: 'Copia de tu partida del PC', en: 'A copy of your game from your PC' },
     homeTime:       { es: 'Tiempo', en: 'Time' },
     homeSince:      { es: 'Desde la última vez', en: 'Since last time' },
     homeSinceNote:  { es: 'desde el guardado de {when}', en: 'since the save {when}' },
@@ -173,36 +175,27 @@
     saveImportBad:  { es: 'Ese archivo no es una partida del juego: busca user1.dat, user2.dat…', en: 'That file isn\'t a save from the game: look for user1.dat, user2.dat…' },
     /* The import view: how to get the game's file, and the file itself */
     impTitle:       { es: 'Importar a la Partida {n}', en: 'Import into Save {n}' },
-    impLead:        { es: 'Trae tu partida real: la web lee el archivo que guarda el juego y te enseña tu 112 %, el mapa con lo que te falta, el Diario y el Hogar de Dioses.',
-                      en: 'Bring in your real game: the site reads the file the game saves and shows your 112%, the map with what\'s missing, the Journal and Godhome.' },
     impMobile:      { es: 'Tus partidas están en el ordenador donde juegas: abre esta web allí, importa tu partida y escanea su código con el móvil, o pásate el archivo a este dispositivo.',
                       en: 'Your saves are on the computer you play on: open this site there, import your game and scan its code with your phone, or send the file to this device.' },
     impOs:          { es: 'Tu sistema', en: 'Your system' },
-    impStep1:       { es: 'Copia la carpeta de las partidas', en: 'Copy the saves folder' },
+    impStep1:       { es: 'Copia la carpeta', en: 'Copy the folder' },
     impCopy:        { es: 'Copiar', en: 'Copy' },
     impCopied:      { es: 'Copiada', en: 'Copied' },
     // No source: the game doesn't name its builds
     impProton:      { es: 'Steam con Proton', en: 'Steam with Proton' },
     impNative:      { es: 'Versión nativa', en: 'Native version' },
-    impStep2:       { es: 'Abre el selector y pega la carpeta', en: 'Open the picker and paste the folder' },
-    impHowWin:      { es: 'Pulsa «Seleccionar archivo», pega la ruta en la casilla del nombre y pulsa {k1}.',
-                      en: 'Press "Choose file", paste the path into the file name box and press {k1}.' },
-    impHowMac:      { es: 'Pulsa «Seleccionar archivo», luego {k1}, pega la ruta y pulsa {k2}.',
-                      en: 'Press "Choose file", then {k1}, paste the path and press {k2}.' },
-    impHowLinux:    { es: 'Pulsa «Seleccionar archivo», luego {k1}, pega la ruta y pulsa {k2}.',
-                      en: 'Press "Choose file", then {k1}, paste the path and press {k2}.' },
+    /* The steps say it in few words (design/44, from the sister's design/121): the keys go in a row, not in a sentence. */
+    impStep2:       { es: 'Pégala en el selector', en: 'Paste it in the picker' },
     impEnter:       { es: 'Intro', en: 'Enter' },
     impStep3:       { es: 'Elige el archivo de tu partida', en: 'Pick your save\'s file' },
     impFilesGp:     { es: 'Abre la carpeta con el número largo y, dentro, cada una hasta dar con un archivo de nombre largo y sin extensión: es una partida. container.1 no lo es.',
                       en: 'Open the folder with the long number, then each one inside it until you find a file with a long name and no extension: that\'s a save. container.1 isn\'t.' },   // no game text
-    impFiles:       { es: 'Cada partida del juego es un archivo: la primera es user1.dat, la segunda user2.dat, y así. Los que acaban en .bak son copias de seguridad: no hacen falta.',
-                      en: 'Each of the game\'s saves is a file: the first is user1.dat, the second user2.dat, and so on. The ones ending in .bak are backups: you don\'t need them.' },
+    impFiles:       { es: 'Un archivo por partida.', en: 'One file per save.' },
     impDrop:        { es: 'Suelta aquí tu partida', en: 'Drop your save here' },
     impDropping:    { es: 'Suéltala', en: 'Let go' },
     impOr:          { es: 'o', en: 'or' },
     impChoose:      { es: 'Seleccionar archivo', en: 'Choose file' },
-    impPrivate:     { es: 'Se lee aquí, en tu navegador: no se envía a ningún sitio y tu partida del juego no cambia.',
-                      en: 'It\'s read right here, in your browser: it isn\'t sent anywhere and your game doesn\'t change.' },
+    impPrivate:     { es: 'Se lee en tu navegador: no se envía ni se cambia.', en: 'Read in your browser: never sent, never changed.' },
     impReading:     { es: 'Leyendo la partida…', en: 'Reading the save…' },
     impReplace:     { es: 'Sustituirá lo que tiene ahora la Partida {n}.', en: 'It will replace what Save {n} holds now.' },
     impOther:       { es: 'Elegir otro archivo', en: 'Choose another file' },
@@ -212,11 +205,12 @@
     impSteel:       { es: 'Alma de Acero', en: 'Steel Soul' },          // MODE_STEEL
     impCompletion:  { es: 'Finalización', en: 'Completion' },          // COMPLETION
     impGeo:         { es: 'Geo', en: 'Geo' },                          // INV_NAME_GEO
-    impSync:        { es: 'Mantener sincronizada con el juego', en: 'Keep in sync with the game' },
-    impSyncOn:      { es: 'Activado', en: 'On' },                      // MOH_ON
-    impSyncOff:     { es: 'Desactivado', en: 'Off' },                  // MOH_OFF
-    impSyncNote:    { es: 'Se pone al día cada vez que descansas en un banco, mientras la web esté abierta en este navegador. Lo que cambies aquí vale hasta que el juego vuelva a guardar.',
-                      en: 'It catches up each time you rest on a bench, while the site is open in this browser. What you change here holds until the game saves again.' },
+    /* Following the game, said by what it gives: «rest at a bench» is the game's (CHARM_REMINDER:
+       «while resting at a bench» / «mientras descansas en un banco»); the rest written for context.
+       Browsers are names, not translated. */
+    impSync:        { es: 'Ponerla al día en cada banco', en: 'Update it at every bench' },
+    impBench:       { es: 'La Partida {n} se pone al día sola cada vez que descansas en un banco', en: 'Save {n} updates itself every time you rest at a bench' },   // its «rest at a bench» is CHARM_REMINDER's
+    impOnlyIn:      { es: 'Solo en', en: 'Only in' },
     /* Following the game (js/live.js): the slot's line, the notice and the toast */
     liveFollows:    { es: 'Sigue a {file}', en: 'Follows {file}' },
     liveState_live: { es: 'en vivo', en: 'live' },
@@ -227,12 +221,14 @@
     liveFollowHint: { es: 'Elige el archivo de esta partida: se pone al día con él ahora y cada vez que descanses en un banco',
                       en: 'Pick this save\'s file: it catches up with it now and each time you rest on a bench' },
     liveUnlink:     { es: 'Dejar de seguir', en: 'Stop following' },
-    livePaused:     { es: 'Esta partida sigue a {file}, pero el navegador pide permiso otra vez para leerlo.',
-                      en: 'This save follows {file}, but the browser asks for permission again to read it.' },
+    /* The option quoted is the label of Chrome's own prompt (IDS_PERMISSION_ALLOW_EVERY_VISIT, its
+       es translation; es-419 says «Permitir en cada visita»). */
+    livePaused:     { es: 'Esta partida sigue a {file}, pero el navegador vuelve a pedir permiso para leerlo. Elige «Permitir en todas las visitas» y no lo pedirá más.',
+                      en: 'This save follows {file}, but the browser asks again for permission to read it. Choose "Allow on every visit" and it won\'t ask again.' },
     liveResume:     { es: 'Reanudar', en: 'Resume' },
     liveResumeNo:   { es: 'Sin permiso, la partida no sigue al juego', en: 'Without permission, the save doesn\'t follow the game' },
-    liveLost:       { es: 'No se encuentra {file}: la partida conserva lo que tenía, pero ya no sigue al juego.',
-                      en: '{file} can\'t be found: the save keeps what it had, but no longer follows the game.' },
+    liveLost:       { es: 'No se encuentra {file}: la partida conserva lo que tenía y vuelve a seguir al juego en cuanto el archivo aparezca.',
+                      en: '{file} can\'t be found: the save keeps what it had and follows the game again as soon as the file is back.' },
     liveRelink:     { es: 'Volver a elegirlo', en: 'Pick it again' },
     liveUpdated:    { es: 'Tu partida se ha puesto al día con el juego', en: 'Your save caught up with the game' },
     savesNoStorage: { es: 'Este navegador no deja guardar datos: solo hay una partida', en: 'This browser doesn\'t let the site save data: there\'s only one save' },

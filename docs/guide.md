@@ -192,7 +192,7 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   - **The link to the game's file**: *Live*, *Paused* with its *Resume* button (after a reload the
     browser asks for a click; the notice above the screen says so too, here as on the rest), *File
     missing* with *Pick it again*, or, following no file, *Imported from the game, not following
-    it* with *Follow the game* (Chrome and Edge on a computer).
+    it* with *Follow the game* (Chrome and Edge on a computer; never on phones and tablets, an iPad posing as a Mac included, where any stored link is dropped silently). A copy that came by the QR hand-off says *A copy of your game from your PC* and never offers it.
     Under it, the save and **how long ago the game saved** (the file's `lastModified`,
     counting on while the screen is open).
   - **The figures** the game's profile screen shows —completion over 112, the time played, the
@@ -609,7 +609,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
   (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
-  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
+  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
   same (`track()` in `js/app.js`).
 - The other pages — the same page again at the addresses people search for, since search
@@ -2042,13 +2042,17 @@ masks, the nails and the buttons line up from one slot to the next.
   the row shrinks to its empty height and its *Import from the game* fades in (without motion, it's cleared at once).
 - **Import from the game**, on each of the four, opens **the import view** in the list's place
   (*Saves* at its top, or Esc, goes back). It reads the game's own save file and puts that game in
-  the slot. Left, three steps on medallions joined by a thread: **copy the saves folder** (tabs
+  the slot. In few words (no lead; `design/44`, ported from the sister's design/121, Albert's
+  choices 1A, 2A, 3A on 1 Dec 2026). Left, three steps on medallions joined by a thread: **Copy the folder** (tabs
   for Windows, macOS and Linux, the one you're on chosen by itself, and *Copy*; Linux shows two
   folders, *Steam with Proton* first, since Steam runs the game through Proton more often than
-  not, and the native version's below), **open the picker
-  and paste it** (the keys each system's picker takes: the name box and Enter on Windows,
-  ⇧⌘G on macOS, Ctrl+L on Linux) and **pick the file** (the game keeps save *n* as
-  `user<n>.dat`; the `.bak` ones are backups). **Game Pass** (the Microsoft Store build on PC) is a fourth
+  not, and the native version's below; where the browser can follow the file, each has its own
+  *Choose file* on its label's line: Proton's opens the picker, which can follow it, the native
+  one's the plain file input, since Chrome's picker refuses `~/.config`, so that file is read
+  once and not followed), **Paste it in the picker** (as keys in a row: a small *Choose file*
+  plate, then Ctrl+V on Windows, ⇧⌘G ⌘V on macOS, Ctrl+L Ctrl+V on Linux, then Enter; the
+  achievements' Steam file view shares the same row) and **Pick your save's file** (the game
+  keeps save *n* as `user<n>.dat`, *One file per save*; the `.bak` ones are crossed out). **Game Pass** (the Microsoft Store build on PC) is a fourth
   tab, chosen by hand (the site never guesses it): its path is
   `%LOCALAPPDATA%\Packages\TeamCherry.15373CD61C66B_…\SystemAppData\wgs` and the save there is a file with a long
   name and **no extension** (`container.1` isn't one), which the `.dat`/`.json` filter would hide, so on that
@@ -2057,7 +2061,13 @@ masks, the nails and the buttons line up from one slot to the next.
   Game Pass save. After a file the site can't read, the message adds a line that follows the tab shown: on Game
   Pass it names `container.1`, on the others `shared.dat` and the `.bak` copies. Right, **the drop zone**: the Knight floating
   under a light that breathes, which brightens when a file is dragged over the view (it can be
-  dropped anywhere on it), and *Choose file*. Once read, the zone says first that this is your
+  dropped anywhere on it), and *Choose file*. Under it, before a file and only on a computer (not
+  on the Game Pass tab), a small picture of what following the file gives: the Knight resting at
+  Dirtmouth's bench, the two turning arrows, *Save n*, and one line, *Save n updates itself every
+  time you rest at a bench* (the game's words, `CHARM_REMINDER`). Where the browser can't follow
+  the file (Firefox, Safari), the picture is greyed and tags say where it can: *Only in* Chrome,
+  Edge, Opera. A line under the zone says the file is read in the browser, never sent or
+  changed. Once read, the zone says first that this is your
   game and what importing it shows (the 112%, the map, the Journal), and scrolls to that line;
   then it shows the save as the game's profile screen would —masks appearing one by one, soul vessels, nail, time played, completion,
   geo, Steel Soul if it is— with the charms, Journal and Hall counts and the pantheons
@@ -2088,8 +2098,7 @@ masks, the nails and the buttons line up from one slot to the next.
 - **Keep in sync with the game**: where the browser can hand the page the file itself (Chrome
   and Edge on a computer, over `file://` or the web; not Firefox, Safari, a phone or inside an
   embedded frame), *Choose file* and dropping keep a handle to it, and the preview carries, under
-  the Import, an option like a row of the game's options menu: *Keep in sync with the game* and its value on a
-  button, **On** (the rule's diamond lit) or **Off** (hollow), the game's own `MOH_ON`/`MOH_OFF`;
+  the Import, one line on the site's on/off box: *Update it at every bench*, lit when on;
   **on by default**. On, the slot follows that file. The game writes it on resting at
   a bench and on quitting, so the slot catches up then (checked every 2 s while the tab is
   visible, and at once on coming back to it): every screen repaints in place, what arrived lights
@@ -2102,12 +2111,24 @@ masks, the nails and the buttons line up from one slot to the next.
   **file missing**, with *Stop following*. The header's save selector says it on every screen:
   under *Save n*, the rule's diamond and the state, lit in bone and breathing while live,
   hollow in the notice's tint when paused or missing (on a phone, the diamond before *Save n*,
-  under the Knight); its tooltip names the file. The browser's permission doesn't outlive the page:
-  after a reload (or a new visit) the link is **paused**, and a notice above the screen says so
+  under the Knight); its tooltip names the file. Chrome takes the permission to read the file back
+  after a reload (or a new visit), 5 minutes with the page in the background or the site's last tab
+  closed, and after 16 h at most: the link is **paused**, and a notice above the screen says so
   —with the rule of the information level on its left, in bone, since nothing's wrong— with
-  *Resume*, which asks the browser again (it needs the click). If the file is gone, the
-  notice says the save keeps what it had and offers *Pick it again* (the import view for that
-  slot). Clearing the slot, or importing into it with the option off, ends the link.
+  *Resume*, which asks the browser again (it needs the click); so does **Import from the game** on
+  that save (refused, the import view opens as usual). The notice tells the player to choose
+  «Permitir en todas las visitas» ("Allow on every visit"), after which the browser stops asking;
+  and when the permission is back without a click (chosen so before, or given in another tab),
+  coming back to the tab resumes the link by itself. A file missing for a moment (the game, or
+  Steam Cloud, replacing it as it saves) changes nothing: only after about 10 s of misses in a row
+  is it **file missing**, with a notice that the save keeps what it had and *Pick it again* (the
+  import view for that slot), and the site still looks for it every 12 s and on coming back to
+  the tab, following it again (and taking it in) once it's there. Two tabs on the same save stay
+  in step: one takes the new save in and the other repaints; if another tab enters another save
+  (or clears this one), this one reloads into it, as entering a save does. A save that comes in
+  while the page is hidden (you're in the game) keeps its notice until you come back to it.
+  Clearing the slot, or importing into it with the option off, ends the link. (Ported from the
+  sister site, 1 Dec 2026.)
   A full slot that follows no file (imported with the option off, made on the site, or after
   *Stop following*) carries **Follow the game** (*Follow* on a narrow screen) above *Import from
   the game*, its icon two arrows chasing each other that turn on hover: it opens the import view

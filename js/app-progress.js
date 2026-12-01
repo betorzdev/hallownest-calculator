@@ -347,9 +347,9 @@
      watch, under 'steam' in IndexedDB). Or «o márcalos a mano»: the account kept by hand, each
      plate a mark, until Steam's file comes in (the marks wait for when it's removed). */
   const STEAM_SYSTEMS = {
-    win: { name: 'Windows', dirs: [{ path: 'C:\\Program Files (x86)\\Steam\\appcache\\stats' }], how: 'impHowWin', keys: [] },
-    mac: { name: 'macOS', dirs: [{ path: '~/Library/Application Support/Steam/appcache/stats' }], how: 'impHowMac', keys: ['⇧⌘G'] },
-    linux: { name: 'Linux', dirs: [{ path: '~/.local/share/Steam/appcache/stats' }, { label: 'steamFlatpak', path: '~/.var/app/com.valvesoftware.Steam/.local/share/Steam/appcache/stats' }], how: 'impHowLinux', keys: ['Ctrl+L'] },
+    win: { name: 'Windows', dirs: [{ path: 'C:\\Program Files (x86)\\Steam\\appcache\\stats' }], keys: ['Ctrl+V'] },
+    mac: { name: 'macOS', dirs: [{ path: '~/Library/Application Support/Steam/appcache/stats' }], keys: ['⇧⌘G', '⌘V'] },
+    linux: { name: 'Linux', dirs: [{ path: '~/.local/share/Steam/appcache/stats' }, { label: 'steamFlatpak', path: '~/.var/app/com.valvesoftware.Steam/.local/share/Steam/appcache/stats' }], keys: ['Ctrl+L', 'Ctrl+V'] },
   };
   // view: '' or 'import' (the steps view; #…&steamview=1 opens it, for debug.html's screenshots).
   // os is picked at the first paint: js/app-saves.js, which knows the system, loads after this script.
@@ -373,7 +373,7 @@
   function importHtml() {
     if (!steam.os) steam.os = App.detectOs();
     const files = `<li translate="no">${App.FILE_ICON}UserGameStats_<i>${esc(t('steamAccountId'))}</i>_367520.bin</li>`;
-    const steps = App.importSteps({ systems: STEAM_SYSTEMS, os: steam.os, files, step1: 'steamStep1', step3: 'steamStep3', note: 'steamFileNote', actOs: 'steamOs', actCopy: 'steamCopy', copied: steam.copied });
+    const steps = App.importSteps({ systems: STEAM_SYSTEMS, os: steam.os, files, step1: 'steamStep1', step3: 'steamStep3', note: 'steamFileNote', pick: 'steamPick', actOs: 'steamOs', actCopy: 'steamCopy', copied: steam.copied });
     const inner = steam.state === 'error' ? `<div class="imp-still">
           <img class="imp-figure is-shade" src="${D.art('knight', 'shade')}" alt="" width="145" height="174">
           <p class="imp-err" role="alert">${esc(t('steamBad'))}</p>
