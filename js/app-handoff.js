@@ -138,6 +138,8 @@
     return `<span class="save-link ho-from"><span class="save-link-t">${PHONE}<b>${esc(t('handoffFrom'))}</b>${at ? ' · ' + esc(whenOf(at)) : ''}</span>
       <span class="save-link-t ho-from-how">${esc(t('handoffUpdate'))}</span></span>`;
   };
+  // Whether slot n holds a copy that arrived by the hand-off.
+  App.handoffIs = (n) => { const snap = n ? slotSnap(n) : null; return !!(snap && H.handoffOf(snap).id); };
   // And the header's save, a small phone by its name.
   App.handoffMark = () => {
     const n = App.activeSlot ? App.activeSlot() : 0, snap = n ? slotSnap(n) : null;

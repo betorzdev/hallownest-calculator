@@ -120,6 +120,8 @@
       return `<span class="hm-live is-${lv.state}"><i class="nav-live is-${lv.state}"></i>${esc(t('liveState_' + lv.state))}</span>
         ${btn ? `<button type="button" class="btn btn-primary" data-act="${btn}">${esc(t(btn))}</button>` : ''}`;
     }
+    // A copy that came by the QR hand-off is a copy from the computer, never followed.
+    if (App.handoffIs && App.handoffIs(n)) return `<span class="hm-live">${esc(t('homeHandedOver'))}</span>`;
     return `<span class="hm-live">${esc(t('homeImported'))}</span>
       ${L.canLive() ? `<button type="button" class="text-btn" data-act="liveFollow" data-value="${n}">${esc(t('liveFollow'))}</button>` : ''}`;
   }
