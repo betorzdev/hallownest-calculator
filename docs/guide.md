@@ -609,7 +609,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
   (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
-  (`save-sync`, once per visit). The hash with the build is never sent, and it
+  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `auto` when the permission came back with no click). The hash with the build is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
   same (`track()` in `js/app.js`).
 - The other pages — the same page again at the addresses people search for, since search
