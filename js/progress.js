@@ -31,9 +31,14 @@
   const SO = HK.sceneObjects || require('./scene-objects.js');
   const PE = HK.people || require('./people.js');
   /* What the Map follows of the rooms (js/scene-objects.js), as "scene|name": what breaks and
-     stays broken and the geo chests (opened), and the geo rocks (rocks). */
+     stays broken and the geo chests (opened), and the geo rocks (rocks). Not a mask the save
+     forgets (its keep is 0: it covers again once you step out); a passage broken from its other
+     room is opened by its playerData bool (its keep), as its own bool never turns true. */
   const keysOf = (list, at) => Object.entries(list).flatMap(([sc, rows]) => rows.map((r) => sc + '|' + r[at]));
-  const OPENED = [...keysOf(SO.SECRETS, 1), ...keysOf(SO.CHESTS, 0)], OPENED_SET = new Set(OPENED);
+  const SECRETS_KEPT = Object.fromEntries(Object.entries(SO.SECRETS).map(([sc, rows]) => [sc, rows.filter((r) => r[4] !== 0)]));
+  const OPENED = [...keysOf(SECRETS_KEPT, 1), ...keysOf(SO.CHESTS, 0)], OPENED_SET = new Set(OPENED);
+  const OPENED_BY = Object.fromEntries(Object.entries(SO.SECRETS).flatMap(([sc, rows]) => rows
+    .filter((r) => typeof r[4] === 'string').map((r) => [sc + '|' + r[1], r[4]])));
   const ROCKS = keysOf(SO.ROCKS, 0), ROCKS_SET = new Set(ROCKS);
   const FOUND = CO.ITEMS.map((it) => it.id);
 
@@ -204,7 +209,7 @@
     const picked = pickedOf(sd);
     const alts = Object.keys(ALTS).filter((k) => ALTS[k](pd, picked));
     // What's broken or opened, of what the Map follows; a geo rock with no hits left; the meetings had.
-    const opened = OPENED.filter((k) => picked.has(k));
+    const opened = OPENED.filter((k) => picked.has(k) || (OPENED_BY[k] && pd[OPENED_BY[k]] === true));
     const rocks = (sd && Array.isArray(sd.geoRocks) ? sd.geoRocks : [])
       .filter((r) => r && typeof r.sceneName === 'string' && typeof r.id === 'string' && int(r.hitsLeft) <= 0)
       .map((r) => r.sceneName + '|' + r.id);

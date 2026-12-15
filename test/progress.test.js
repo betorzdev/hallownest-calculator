@@ -41,6 +41,10 @@ test('what the Map follows of the rooms and the characters: broken, opened, met'
   assert.deepEqual(p.opened.sort(), ['Crossroads_10|Chest', 'Tutorial_01|Secret Mask']);
   assert.deepEqual(p.rocks, ['Tutorial_01|Geo Rock 4']);
   assert.deepEqual(p.met, ['quirrelSlugShrine']);
+  // A passage broken from its other room: the wall here goes by the bool its FSM names. A mask
+  // that covers again once you step out isn't followed, whatever its bool says.
+  const sd2 = { persistentBoolItems: [{ sceneName: 'Fungus1_04', id: 'secret mask 2', activated: true }] };
+  assert.deepEqual(P.fromSave({ ...BASE, deepnestWall: true }, sd2).opened.sort(), ['Deepnest_01|Breakable Wall', 'Fungus2_20|Breakable Wall Waterways']);
   // What it doesn't know isn't kept.
   assert.deepEqual(P.normalize({ opened: ['x|y'], rocks: ['Tutorial_01|Geo Rock 4', 'Tutorial_01|Geo Rock 4'], met: ['nope'] }).rocks, ['Tutorial_01|Geo Rock 4']);
 });

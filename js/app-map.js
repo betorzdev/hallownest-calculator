@@ -328,10 +328,11 @@
     const drawn = (scene) => !!M.ROOMS[scene] && !ALIAS[scene];
     for (const [scene, rows] of Object.entries(SO.SECRETS)) {
       if (!drawn(scene)) continue;
-      for (const [kind, name, x, y] of rows) {
+      for (const [kind, name, x, y, keep] of rows) {
         const p = scenePoint(scene, x, y);
+        // A mask the save forgets (keep 0) can't say whether you found it: no state, as a totem.
         if (p) out.push({ id: `s:${scene}|${name}`, layer: SECRET_LAYER[kind], sub: kind, p, scene, art: { glyph: kind === 'hidden' ? 'hidden' : 'wall' },
-          name: t('pgmS_' + kind), where: where(scene), on: opened.has(scene + '|' + name), act: { state: true } });
+          name: t('pgmS_' + kind), where: where(scene), ...(keep === 0 ? { on: null, note: t('pgmS_forgot') } : { on: opened.has(scene + '|' + name), act: { state: true } }) });
       }
     }
     for (const [scene, rows] of Object.entries(SO.CHESTS)) {

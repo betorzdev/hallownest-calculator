@@ -35,6 +35,20 @@ test("what the Map puts in a drawn room has its room's size, to be placed in it"
   assert.equal(Object.values(SO.TABLETS).flat().length, 33);
 });
 
+test("the secrets: none the scene ships switched off; a wall's playerData bool, a mask the save forgets", () => {
+  const row = (scene, name) => (SO.SECRETS[scene] || []).find((r) => r[1] === name);
+  // Switched off in their scenes, and never in a save: not there.
+  for (const [scene, name] of [['Crossroads_27', 'Break Wall 2'], ['Fungus1_12', 'Breakable Wall'], ['Fungus1_24', 'Secret Mask'], ['Fungus3_23', 'Secret Mask']]) {
+    assert.equal(row(scene, name), undefined, `${scene} ${name}`);
+  }
+  assert.equal(row('Fungus2_20', 'Breakable Wall Waterways')[4], 'deepnestWall');
+  assert.equal(row('Mines_05', 'Breakable Wall')[4], 'brokeMinersWall');
+  assert.equal(row('Fungus1_04', 'secret mask 2')[4], 0);
+  for (const rows of Object.values(SO.SECRETS)) {
+    for (const r of rows) assert.ok(r.length === 4 || r[4] === 0 || (r[0] !== 'hidden' && /^[a-zA-Z]\w+$/.test(r[4])), r[1]);
+  }
+});
+
 test('every lore tablet carries its text in both languages', () => {
   for (const rows of Object.values(SO.TABLETS)) for (const [name, , , , text] of rows) assert.ok(text.es && text.en, name);
 });
