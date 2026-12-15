@@ -1879,7 +1879,12 @@ on Cornifer's map). It's the tablet chosen among three variants in
     through or that give way, one-way walls), **hidden places** (the masks over them lift once
     found), **geo chests** and **geo rocks**, each where it is and marked by the save's own record
     (`sceneData`: `persistentBoolItems`, `geoRocks` with no hits left). Those in a room the map
-    doesn't draw (the White Palace, Godhome, a house) aren't shown: they'd pile on its door.
+    doesn't draw (the White Palace, Godhome, a house) aren't shown: they'd pile on its door. Nor
+    those the scene ships switched off (never in the game, never kept). A passage broken from its
+    other room is opened by the playerData bool its wall names (Fungal Wastes' floor down to
+    Deepnest, `deepnestWall`): its own bool never turns true. A hidden place whose mask covers
+    again once you step out has no state (its card says the save doesn't keep it): the game sets
+    its bool back to false as you leave.
     Their pictures (`design/25`, 1 Oct 2026): a geo chest is the game's own (`assets/world/chest.png`,
     from its tk2d sprite, `tools/extract-scenes.py --art`); a wall that breaks, a brick wall with a
     hole knocked through, and a hidden place, an archway half veiled with a glint, are drawn (the

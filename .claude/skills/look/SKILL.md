@@ -70,4 +70,6 @@ the same `--user-data-dir` on the run after show what moved),
 `kb/data/all_text.json` is git-ignored, so a new worktree hasn't got it and `npm test` fails
 (`test/savefile.test.js`, `test/achievements.test.js`): symlink it from the main tree. The
 game extractors run in a `uv venv` with UnityPy; `tools/extract-scenes.py` also needs
-`TypeTreeGeneratorAPI` (`ImportError: TypeTreeGeneratorAPI isn't installed!` otherwise).
+`TypeTreeGeneratorAPI` (`ImportError: TypeTreeGeneratorAPI isn't installed!` otherwise). A PlayMakerFSM's
+typetree doesn't parse (`read_str out of bounds`): read its raw data's length-prefixed strings
+(`tools/extract-scenes.py pd_bool`), and its GameObject's path id from bytes 4–12.
