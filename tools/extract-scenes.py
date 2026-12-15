@@ -20,7 +20,14 @@ What it reads, per scene (level<N>, in BuildSettings' order):
     tilemap);
   · what breaks and stays broken, by the name the save keeps it under (sceneData's
     persistentBoolItems: the object's name): breakable walls, floors you break or that give way,
-    one-way walls, and the masks over hidden places (they lift once you've found them);
+    one-way walls, and the masks over hidden places (they lift once you've found them). Not one
+    the scene ships switched off (it, or a parent, inactive): it's never there, and the save never
+    keeps it (Crossroads_27's "Break Wall 2", Fungus1_24's mask). A wall whose FSM
+    (breakable_wall_v2) names a "PlayerData Bool" is opened by it too: breaking the same passage
+    from its other room sets it (Deepnest_01 and Fungus2_20 share deepnestWall), and that room's
+    wall then goes away without its own bool ever turning true. A mask whose FSM (unmasker) covers
+    again on HERO LEAVE sets its bool back to false once you step out (Fungus1_04's under Hornet's
+    floor): the save can't say you found it;
   · its geo rocks (sceneData's geoRocks, by name);
   · and, placed by the community's ItemChanger (its locations.json, the same pinned commit as
     tools/fetch-collectibles.js), the geo chests, the soul totems and the lore tablets, whose
@@ -75,6 +82,20 @@ SECRET = [
 # patch 1.5.12620). So the entry they count for is named by their scene.
 JOURNAL_BY_SCENE = {'Grimm_Main_Tent_boss': 'Grimm', 'GG_Grimm': 'Grimm',
                     'Grimm_Nightmare': 'NightmareGrimm', 'GG_Grimm_Nightmare': 'NightmareGrimm'}
+
+def pd_bool(raw):
+    """A breakable_wall_v2 FSM's "PlayerData Bool" string variable, or None. Read from its raw
+    data (UnityPy's typetree doesn't fit the game's PlayMaker): the variable's last mention is its
+    declaration, an FsmString laid out as name, tooltip, showInInspector, networkSync, value."""
+    key = struct.pack('<i', 15) + b'PlayerData Bool'
+    at = raw.rfind(key)
+    if at < 0:
+        return None
+    p = (at + len(key) + 3) & ~3
+    p += 4 + 4 + 4                       # an empty tooltip, then the two flags, 4 bytes each
+    n = struct.unpack_from('<i', raw, p)[0]
+    v = raw[p + 4:p + 4 + n].decode('ascii', 'replace') if 0 < n < 64 else ''
+    return v if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', v) else None
 
 def comps(go):
     return [c.component if hasattr(c, 'component') else c for c in go.m_Components]
@@ -173,17 +194,30 @@ def main():
             t = next((c for c in comps(go) if c.type.name in ('Transform', 'RectTransform')), None)
             return world(trs.get(t.path_id) or t.read()) if t else None
         # Every object's position by name (the first of that name), for ItemChanger's places.
-        named = {}
+        named, active = {}, {}
         for o in env.objects:
             if o.type.name == 'GameObject':
                 try:
                     g = o.read()
                 except Exception:
                     continue
+                active[o.path_id] = bool(g.m_IsActive)
                 if g.m_Name not in named:
                     named[g.m_Name] = g
+        def live(go_id):
+            """The object and every parent switched on in the scene as shipped."""
+            if not active.get(go_id, True):
+                return False
+            t = next((x for x in trs.values() if x.m_GameObject.path_id == go_id), None)
+            while t is not None and t.m_Father.path_id:
+                t = trs.get(t.m_Father.path_id)
+                if t is not None and not active.get(t.m_GameObject.path_id, True):
+                    return False
+            return True
         foes, inspect, tiled = [], [], []
         seen_secret, seen_rock = set(), set()
+        found_secrets = []                 # (kind, name, [x, y], its object's path id)
+        fsms = defaultdict(list)           # object's path id → its FSMs' raw data
         for o in env.objects:
             if o.type.name != 'MonoBehaviour':
                 continue
@@ -215,15 +249,22 @@ def main():
             elif cls == 'PersistentBoolItem' and name not in seen_secret:
                 base = re.sub(r' ?\(\d+\)$', '', name)
                 kind = next((k for k, rx in SECRET if rx.match(base)), None)
-                if kind:
+                if kind and live(mb.m_GameObject.path_id):
                     seen_secret.add(name)
-                    secrets.setdefault(scene, []).append([kind, name, *where(g)])
-            elif cls == 'PlayMakerFSM' and re.search(r'inspect|tablet', name, re.I):
+                    found_secrets.append((kind, name, where(g), mb.m_GameObject.path_id))
+            elif cls == 'PlayMakerFSM':
+                fsms[mb.m_GameObject.path_id].append(o.get_raw_data())
+            if cls == 'PlayMakerFSM' and re.search(r'inspect|tablet', name, re.I):
                 # Its text: a key of the game's text (with an underscore: the bare ones are the
                 # FSM's events, ENTER, INSPECT…).
                 keys = {k for k in (m.decode() for m in re.findall(rb'[A-Z][A-Z0-9_]{3,40}', o.get_raw_data())) if '_' in k} & text
                 if keys:
                     inspect.append((where(g), sorted(keys)))
+        for kind, name, p, go_id in found_secrets:
+            raws = fsms.get(go_id, [])
+            pd = next((v for v in (pd_bool(r) for r in raws if b'breakable_wall_v2' in r[:400]) if v), None)
+            again = kind == 'hidden' and any(b'unmasker' in r[:400] and b'HERO LEAVE' in r for r in raws)
+            secrets.setdefault(scene, []).append([kind, name, *p] + ([pd] if pd else [0] if again else []))
         # The tilemap the game reads (GameManager.RefreshTilemapInfo, Assembly-CSharp, read on
         # 14-Oct-2026): a root object's tagged TileMap, else any object's so tagged, else the one
         # named TileMap.
@@ -311,8 +352,10 @@ def main():
         "   What each room holds, in its scene's own units (x rightwards, y upwards from its bottom-left):",
         "     SIZES    scene → [width, height] of the tile map the game reads (a point → the map: js/walk.js mapPoint)",
         "     ENEMIES  scene → [[playerDataName, how many, x, y]]: the Hunter's Journal entry (killed<X>), at their middle",
-        "     SECRETS  scene → [[kind, name, x, y]]: wall, floor, oneway, hidden (a hidden place's mask); by the",
-        "              name the save keeps it under (sceneData.persistentBoolItems)",
+        "     SECRETS  scene → [[kind, name, x, y, keep?]]: wall, floor, oneway, hidden (a hidden place's mask); by the",
+        "              name the save keeps it under (sceneData.persistentBoolItems). keep, when there: the playerData",
+        "              bool that opens it too (a passage broken from its other room), or 0 for a mask the save",
+        "              forgets (it covers again once you step out)",
         "     ROCKS    scene → [[name, x, y]]: geo rocks (sceneData.geoRocks)",
         "     CHESTS, TOTEMS  scene → [[name, x, y]]: ItemChanger's geo chests and soul totems",
         "     TABLETS  scene → [[ItemChanger's name, text key, x, y, { es, en }]]: the lore tablets and their text",

@@ -532,6 +532,8 @@
     pgmS_floor:     { es: 'Suelo que se rompe', en: 'Breakable floor' },
     pgmS_oneway:    { es: 'Muro de un solo lado', en: 'One-way wall' },
     pgmS_hidden:    { es: 'Zona oculta', en: 'Hidden place' },
+    // A hidden place whose mask covers again once you step out: the save never keeps it found.
+    pgmS_forgot:    { es: 'Tu partida no guarda si la has encontrado', en: "Your save doesn't keep whether you found it" },
     pgmFoeHere:     { es: '{n} en la sala', en: '{n} in the room' },
     pgmFoeLeft:     { es: 'Te faltan {n}', en: '{n} left' },
     pgmInJournal:   { es: 'Ver en el Diario', en: 'See in the Journal' },
