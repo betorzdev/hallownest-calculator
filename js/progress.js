@@ -183,8 +183,8 @@
        it's banished (grimmChildLevel 5): the flames left then were never taken. */
     const ritualDone = int(pd.grimmChildLevel) === 4 || !!pd.killedNightmareGrimm;
     const has = (it) => {
-      const [t, a] = it.how;
-      if (t === 'o') return picked.has(it.scene + '|' + a);
+      const [t, a, b] = it.how;
+      if (t === 'o') return picked.has((b || it.scene) + '|' + a);   // b: the room the save keeps it under
       if (t === 'pd') return !!pd[a];
       if (t === 'seer') return !!pd['dreamReward' + a];
       if (t === 'grubs') return picked.has('Crossroads_38|Reward ' + a) || int(pd.grubRewards) >= a;

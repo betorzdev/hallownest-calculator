@@ -172,6 +172,9 @@ test('a save says which collectibles you have', () => {
   assert.equal(flames.length, 9);
   assert.ok(!flames.includes('grimmkin-flame-brumm'));
   assert.deepEqual(P.fromSave({ ...pd, respawnScene: '', shadeScene: 'None' }, sd).found, P.detect(pd, sd));
+  // City of Tears' left egg lies in Ruins1_05c, but its object keeps it under Ruins1_05.
+  const egg = (scene) => P.detect(BASE, { persistentBoolItems: [room(scene, 'Shiny Item')] }).includes('rancid-egg-city-of-tears-left');
+  assert.deepEqual([egg('Ruins1_05'), egg('Ruins1_05c')], [true, false]);
 });
 
 test('a collectible marked by hand', () => {
