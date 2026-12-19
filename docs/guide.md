@@ -1814,6 +1814,9 @@ on Cornifer's map). It's the tablet chosen among three variants in
     Charm Notch 8, Simple Key 4, Rancid Egg 21, the four relics (14, 17, 8, 4), Whispering Root
     15, the Grimmkin flames 10, Map 13 and Stag Station 11—, each with **how many of it you have**
     («Captive Grubs 23/46», in green when complete); each thing's card names it as the game does.
+    What's picked up from the floor is yours once the save keeps its object, under the room the
+    object names: City of Tears' left Rancid Egg lies in `Ruins1_05c` but is kept as
+    `Ruins1_05|Shiny Item` (its `PersistentBoolItem` names that room; the only collectible that does).
     And the **key items** (Lumafly Lantern, City Crest, Shopkeeper's Key, Elegant Key, Love Key,
     Tram Pass, Godtuner, and two the Inventory doesn't list: Collector's Map and Hunter's Journal),
     where you pick them up or buy them (ItemChanger's place; Sly's for the lantern, 1800 geo, and
