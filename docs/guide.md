@@ -131,16 +131,14 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   language, in a new tab; on a phone (below 600 px) it's in the strip under the title, on the
   left, with room above it for her (and the brand row hangs from its top, so a title that takes two lines still leaves it). Instead of an underline it carries a silk thread, drawn in a
   layer under the masthead's letters (`.sis-lay.is-back`, z-index 0 under the masthead's 1).
-  Hornet comes **once per visit** (sessionStorage `hollow.sisterShown`), and only with the masthead
-  in view: she floats down on her Drifter's Cloak onto the word, closes it, sweeps her needle
-  (Challenge Strong), and the thread weaves through the letters and cinches into that underline,
-  which glints while the word breathes in bone three times (`--dur-sister-call`). Then she stays
+  Hornet is already on the word from the first paint, standing, with the thread drawn as its
+  underline (there's no arrival: she used to float down once per visit and weave it, removed on
+  Albert's word on 21 Dec 2026). She stays
   on the link, breathing (the game's Idle at a third of its speed, there and back: at 12 frames a
   second it read as a fidget at her size): every 15–25 s (masthead in view, tab visible) she shakes out her cloak, looks up, plays
   the Needolin or sits; she watches the mouse over the masthead and spins into guard while it's on
   the link. Clicking it (`track('sister', { to: 'pharloom' })`: `to` is the sister's Footworn id, drawn as a crossing to its quarter) opens the sister and she
-  stays, as the sister's Knight does on its link to here. Reloading in
-  the same visit, she's just standing there. With `prefers-reduced-motion` there's no arrival and no
+  stays, as the sister's Knight does on its link to here. With `prefers-reduced-motion` there's no
   life: she stands on the link. Her moves are the game's own
   (`js/hornet-moves.js`, `assets/hornet/`, by `tools/extract-hornet.py`): strips at a third of the
   game's size shown at half that (~36 px standing), each placed by her pivot; one-shot moves step on
