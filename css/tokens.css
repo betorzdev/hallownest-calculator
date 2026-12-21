@@ -262,7 +262,6 @@
   --dur-step: 100ms;
   --dur-run: 500ms;
   --kn-bar: 26px;      /* sitting under a tab's title without touching its letters */
-  --dur-sister-call: 1.6s;  /* the sister's link breathing after Hornet's thread (js/app-sister.js), three times */
   --kn-bench: 96px;    /* sitting on his bench on Your game (the bench at the game's scale to him) */
   --kn-bench-max: 180px; /* the tallest a bench is drawn there (a bigger one shrinks, him with it) */
 
