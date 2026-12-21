@@ -225,13 +225,18 @@ f.addEventListener('load', async () => {
     await click('[data-act="lang"][data-value="es"]');
     ok('back to Spanish', txt('.title').startsWith('Calculadora'));
 
+    /* Only the screen that shows is drawn (js/app.js showScreen): what's on the Inventory is pressed
+       and read there, and Charms read once back on it. */
+    await goto('inventory');
     await click('[data-act="preset"][data-value="base"]');
+    const baseMissing = d.querySelectorAll('#gear .quick-owned .qc.is-missing').length;
+    await goto('charms');
     ok('base preset', txt('.hero-num') === '5', 'hero=' + txt('.hero-num'));
     ok('with no charms there is no Effects block', !q('#panel .inv-effects'));
     ok('with nothing learnt, the six plates as silhouettes', d.querySelectorAll('#panel .plate').length === 6 && !q('#panel .plate.is-on'));
     // The base Knight is a new game: no charms found, and the ones you don't have
     // can be looked at but not equipped. They're all marked on the Inventory to keep testing.
-    ok('the base Knight has no charms found', d.querySelectorAll('#gear .quick-owned .qc.is-missing').length === 40);
+    ok('the base Knight has no charms found', baseMissing === 40, baseMissing);
     await click('#panel .qc[data-id="fheart"]');
     ok("one not found can't be equipped", !isOn('fheart') && txt('#charm-detail .insp-state').indexOf('Sin conseguir') >= 0, txt('#charm-detail .insp-state'));
     // It can be marked found right there, in the detail, and then the grid equips it.
@@ -239,32 +244,43 @@ f.addEventListener('load', async () => {
     await click('#charm-detail [data-act="ownHere"]');
     ok('and marks it found without leaving Charms', visible() === 'panel' && !q('#panel .qc[data-id="fheart"].is-missing')
        && !q('#charm-detail [data-act="ownHere"]') && txt('#charm-detail .insp-name') === 'Corazón frágil', txt('#charm-detail .insp-name'));
+    await goto('inventory');
     await click('#gear [data-act="ownAll"][data-value="1"]');
     // All is the end of the game: from each double slot, one version, and the slot shows it lit.
     ok('All marks them found', !q('#gear .quick-owned .qc.is-missing')
        && d.querySelectorAll('#gear .quick-owned .qc-dual .qc-pip.is-on').length === 5);
+    // The double slots: one whole slot on the Inventory that switches none → first → second → none.
+    ok('Inventory: five whole double slots', d.querySelectorAll('#gear .quick-owned .qc-dual').length === 5 && !q('#gear .qslot-pair'));
+    await goto('charms');
     // All is the end of the game, with Void Heart, which is always equipped and can't be removed.
     ok('with Void Heart, equipped by itself', isOn('voidheart'), onIds());
     await equip('voidheart');
     ok("and it can't be removed", isOn('voidheart') && txt('#charm-detail .insp-state').indexOf('No se puede quitar') >= 0, txt('#charm-detail .insp-state'));
     await click('[data-act="clear"]'); await wait(1000);   // the charms leave one by one first
     ok('not even with Clear', isOn('voidheart'), onIds());
-    // The double slots: one whole slot on the Inventory that switches none → first → second → none.
-    ok('Inventory: five whole double slots', d.querySelectorAll('#gear .quick-owned .qc-dual').length === 5 && !q('#gear .qslot-pair'));
     ok('on Charms, the version you have shows alone', !q('#panel .qslot-pair') && !!q('#panel .qc[data-id="uheart"]') && !q('#panel .qc[data-id="fheart"]'));
+    await goto('inventory');
     await click('#gear .quick-owned .qc-dual[data-value="king"]');
-    ok('without it in the collection, it is removed', !isOn('voidheart'), onIds());
-    ok('with no version, the two halves shadowed', d.querySelectorAll('#panel .qslot-pair .qc.is-missing').length === 2);
     ok('with none, the slot shadowed and both dots empty', !!q('#gear .qc-dual.is-missing[data-value="king"][data-token="kingsoul"]')
        && !q('#gear .qc-dual[data-value="king"] .qc-pip.is-on'));
+    await goto('charms');
+    ok('without it in the collection, it is removed', !isOn('voidheart'), onIds());
+    ok('with no version, the two halves shadowed', d.querySelectorAll('#panel .qslot-pair .qc.is-missing').length === 2);
+    await goto('inventory');
     await click('#gear .quick-owned .qc-dual[data-value="king"]');
+    await goto('charms');
     ok('marking one version leaves it alone on Charms', !!q('#panel .qc[data-id="kingsoul"]:not(.is-missing)') && !q('#panel .qslot-pair'));
+    await goto('inventory');
     await click('#gear .quick-owned .qc-dual[data-value="heart"]');
     await click('#gear .quick-owned .qc-dual[data-value="heart"]');
-    ok('switching to the other version removes the previous one', !!q('#gear .quick-owned .qc-dual[data-value="heart"][data-token="uheart"]') && !q('#panel .qc[data-id="uheart"]'));
+    const heartGear = !!q('#gear .quick-owned .qc-dual[data-value="heart"][data-token="uheart"]');
+    await goto('charms');
+    ok('switching to the other version removes the previous one', heartGear && !q('#panel .qc[data-id="uheart"]'));
     await equip('fheart');
     ok('Fragile Heart equipped', isOn('fheart'), onIds());
+    await goto('inventory');
     await click('#gear .quick-owned .qc-dual[data-value="heart"]');
+    await goto('charms');
     ok('on swapping it for the unbreakable one, the fragile one is removed', !isOn('fheart'), onIds());
     await equip('uheart');
     ok('Divine makes it unbreakable', onCount() === 1 && isOn('uheart'), onIds());
@@ -789,11 +805,13 @@ f.addEventListener('load', async () => {
     w.location.hash = '#v=1&nail=4&masks=9&vessels=3&notches=11&spells=222&arts=111&view=fight';
     await wait(140);
 
-    // The sheet's soul with vessels: the orb and the three drawn full.
+    // The sheet's soul with vessels: the orb and the three drawn full (read on Charms, the screen that draws it).
+    await goto('charms');
     const cutDe = (n) => n.style.getPropertyValue('--cut');
     const vessels = () => [...d.querySelectorAll('#panel .hud-vessel')].map((n) => (cutDe(n) === '0.0%' ? 'O' : cutDe(n) === '100.0%' ? '.' : '~')).join('');
     ok('with 198 soul, the orb and the three vessels full', cutDe(q('#panel .hud-orb')) === '0.0%' && vessels() === 'OOO' && soulTxt() === '198',
        cutDe(q('#panel .hud-orb')) + ' ' + vessels() + ' · ' + soulTxt());
+    await goto('fight');
     await pick('soul-master');
     await click('[data-act="fightReset"]');
     ok("Soul Master's card counts the stagger: 9 hits, or 7 in a row", txt('.foecard-stagger').indexOf('0/9') >= 0

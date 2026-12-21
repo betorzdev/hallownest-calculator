@@ -7,7 +7,7 @@
   const App = HK.app;
   const { t, pick, el, SPELL_KEYS, ART_KEYS, ART_STAT, NT, esc, fmtStatRich, spellArt, badgeText, compute,
     commit, brackets, screenHead, QUICK_PER_ROW, QUICK_SLOTS, render, actions, isMaxOwned, saveOwned,
-    isOwned, isBroken, charmArt, setOwned, justFound, setProgress } = App;
+    isOwned, isBroken, charmArt, setOwned, justFound, setProgress, prefs } = App;
 
   /* Right after a change (App.was): what you just got lights up from the dark, and what you just
      lost goes out from its light. "was" reads the value before; with nothing to compare, the current one. */
@@ -313,6 +313,7 @@
      the title two starting points: the base Knight (which also clears the charms) and
      everything maxed out (which keeps them). */
   function renderGear() {
+    if (prefs.view !== 'inventory') return;   // only drawn while it shows (js/app.js showScreen)
     /* In a save from the game (App.saveLock, js/app.js) the screen is read, not changed: the same
        pieces and plates, since they say what you have, but every control inert and without the
        two starting points (css: .is-held; a click on a piece brings the notice). */

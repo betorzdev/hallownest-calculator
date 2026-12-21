@@ -211,3 +211,17 @@ test('the achievements marked by hand are the site\'s: a sync from the game keep
   S.select(s, 1);
   assert.equal(s.getItem('hollow.feats'), '["speedrun-1"]');
 });
+
+// read() parses the text only when it changes (the screens ask many times a render): never an old answer, nor one a caller changed.
+test('what is read follows the storage, and each reading is its own copy', () => {
+  const four = (active, build) => JSON.stringify({ active, slots: { 3: { 'hollow.build': build } } });
+  const s = fakeStore({ 'hollow.saves': four(1, 'v=1&nail=1') });
+  const a = S.read(s);
+  a.active = 4; a.slots[3]['hollow.build'] = 'changed'; a.slots[2] = {}; delete a.slots[3];
+  assert.deepEqual(S.read(s), { active: 1, slots: { 3: { 'hollow.build': 'v=1&nail=1' } } }, 'a caller\'s changes stay its own');
+  s.setItem('hollow.saves', four(2, 'v=1&nail=2'));   // another tab of the site
+  assert.deepEqual(S.read(s), { active: 2, slots: { 3: { 'hollow.build': 'v=1&nail=2' } } });
+  assert.deepEqual(S.read(fakeStore()), { active: S.FREE, slots: {} }, 'nor another storage\'s');
+  s.removeItem('hollow.saves');
+  assert.deepEqual(S.read(s), { active: S.FREE, slots: {} });
+});

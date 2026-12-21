@@ -295,6 +295,16 @@
     const [who, n] = it.src, num = App.NF[0].format(n);
     return who === 'sly' || who === 'salubra' ? `${num} geo` : who === 'seer' ? t('pgmEssence', { n: num }) : who === 'grubs' ? t('pgmGrubs', { n: num }) : '';
   };
+  /* Your game's ids and collectibles found as sets, made once per progress (P.has and P.hasFound
+     normalize the whole of it at every call, and the Map asks for some two thousand things a
+     render). App.progress is never changed in place, only replaced, so the object says which. */
+  let progSets = { of: null, ids: null, found: null };
+  const progSet = (k) => {
+    if (progSets.of !== App.progress) { const n = P.normalize(App.progress); progSets = { of: App.progress, ids: new Set(n.ids), found: new Set(n.found) }; }
+    return progSets[k];
+  };
+  const hasP = (id) => progSet('ids').has(id);
+  const hasFound = (id) => progSet('found').has(id);
   /* Whether a station is open, as your game has it: a stag station once you've opened it (its
      collectible), a tram's once its line is (js/progress.js); undefined when it isn't known
      (no save, or a lift: the game's flags for them aren't clear). */
@@ -302,7 +312,7 @@
     Abyss_03_b: 'tram-lower', Abyss_03_c: 'tram-lower' };
   function openOf(kind, scene) {
     if (!App.progress.mapped.length) return undefined;
-    if (kind === 'tram') return TRAM_LINE[scene] ? P.has(App.progress, TRAM_LINE[scene]) : undefined;
+    if (kind === 'tram') return TRAM_LINE[scene] ? hasP(TRAM_LINE[scene]) : undefined;
     return undefined;
   }
   /* What each room holds (js/scene-objects.js, read from the game's scenes) and the characters'
@@ -399,9 +409,9 @@
       out.push({ id: it.id, layer: layerOfKind(it.kind), sub: phase || it.kind, p: COL_POS[it.id], scene: it.scene, art: kindArt(it.kind), ic: it.ic, src: it.src,
         name: pick(D.COLLECTIBLE_KINDS[it.kind]), where: where(it.scene), act: { find: it.id, ...(phase && phase !== 'brumm' ? { journal2: phase } : {}) },
         // A stag station is a place too: always on the map, saying whether it's open yet.
-        ...(it.kind === 'stag' ? { on: null, closed: !P.hasFound(App.progress, it.id) && !!App.progress.mapped.length, found: P.hasFound(App.progress, it.id),
-          note: App.progress.mapped.length ? t(P.hasFound(App.progress, it.id) ? 'pgmOpen' : 'pgmClosed') : '' }
-          : { on: P.hasFound(App.progress, it.id), note: phase ? phaseName(phase) : '' }) });
+        ...(it.kind === 'stag' ? { on: null, closed: !hasFound(it.id) && !!App.progress.mapped.length, found: hasFound(it.id),
+          note: App.progress.mapped.length ? t(hasFound(it.id) ? 'pgmOpen' : 'pgmClosed') : '' }
+          : { on: hasFound(it.id), note: phase ? phaseName(phase) : '' }) });
     }
     // The 112%'s, read as the tablet reads them (js/app-progress.js).
     const cats = Object.fromEntries(App.pgCount().categories.map((c) => [c.id, c]));
@@ -425,7 +435,7 @@
     for (const [half, side, at, note] of [['queen-fragment', 'left', spotOf('Queen_Fragment'), 'pgmFragQueen'],
       ['king-fragment', 'right', { p: markOf('c:king-fragment'), scene: 'Abyss_05' }, 'pgmFragKing']]) {
       if (at && at.p) out.push({ id: 'c:' + half, layer: 'charms', p: at.p, scene: at.scene, art: { src: D.art('items', 'white-fragment-' + side) },
-        name: pick(D.WHITE_FRAGMENT), where: where(at.scene), note: t(note), on: whole || P.has(App.progress, half), act: { state: true } });
+        name: pick(D.WHITE_FRAGMENT), where: where(at.scene), note: t(note), on: whole || hasP(half), act: { state: true } });
     }
     /* And where Kingsoul becomes Void Heart (wiki, "Void Heart"): the egg at the end of the
        Birthplace, Dream Nailed ("Dream Enter Abyss" in Abyss_15, the game's scene). The map doesn't
@@ -457,13 +467,13 @@
       const inInv = D.KEY_ITEMS.includes(it);
       out.push({ id: 'k:' + it.id, layer: 'keys', p: at.p, scene: at.scene, art: { src: D.art('items', it.id) }, name: pick(it), where: where(at.scene),
         // Sly's prices (wiki, each item's page): its card's «how it's had».
-        on: P.has(App.progress, it.id), ic: KEY_AT[it.id], src: KEY_PRICE[it.id] ? ['sly', KEY_PRICE[it.id]] : null,
+        on: hasP(it.id), ic: KEY_AT[it.id], src: KEY_PRICE[it.id] ? ['sly', KEY_PRICE[it.id]] : null,
         act: inInv ? { game: true } : { state: true } });
     }
     for (const [id, scene] of Object.entries(DREAM_BOSS_AT)) {
       const p = markOf('d:' + id) || roomPoint(scene), foe = F.FOE_BY_ID[id];
       if (p && foe) out.push({ id: 'd:' + id, layer: 'other-bosses', p, scene, art: { src: D.art(NO_MEDAL.includes(id) ? 'enemies' : 'journal', id) }, name: pick(foe.name), where: where(scene),
-        on: P.IDS[id] ? P.has(App.progress, id) : HJ.stateOf(App.hjBook(), id).done, act: { state: true } });
+        on: P.IDS[id] ? hasP(id) : HJ.stateOf(App.hjBook(), id).done, act: { state: true } });
     }
     for (const it of cats.bosses.items) add112('bosses', 'bosses', it.id, BOSS_AT[it.id], bossAt(it.id, BOSS_AT[it.id]));
     for (const it of cats.colosseum.items) add112('trials', 'colosseum', it.id, BOSS_AT[it.id]);
@@ -504,11 +514,29 @@
      it in a small grid, in the pins' own units (css: --ox, --oy), so it keeps its shape at any
      zoom and nothing jumps: all of them in view, none hidden behind another. */
   const SAME = 0.15;
+  /* Each thing joins the first group (in the order they were made) whose spot is that close. The
+     groups are kept in cells of that size, so only the nine around a thing are looked at: with every
+     layer on, a walk through all of them for each pin took most of a repaint (21-Dec-2026, as
+     pharloom-calculator found, its #316). The same groups as that walk. */
   function arrange(list) {
-    const groups = [];
+    const groups = [], cells = new Map();
+    const cell = (x, y) => Math.floor(x / SAME) + ',' + Math.floor(y / SAME);
     for (const th of list) {
-      const g = groups.find((x) => Math.hypot(x.p[0] - th.p[0], x.p[1] - th.p[1]) < SAME);
-      if (g) g.list.push(th); else groups.push({ p: th.p, list: [th] });
+      const cx = Math.floor(th.p[0] / SAME), cy = Math.floor(th.p[1] / SAME);
+      let g = null;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        for (const x of cells.get((cx + dx) + ',' + (cy + dy)) || []) {
+          if ((!g || x.n < g.n) && Math.hypot(x.p[0] - th.p[0], x.p[1] - th.p[1]) < SAME) g = x;
+        }
+      }
+      if (g) g.list.push(th);
+      else {
+        g = { p: th.p, list: [th], n: groups.length };
+        groups.push(g);
+        const k = cell(th.p[0], th.p[1]);
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(g);
+      }
     }
     for (const g of groups) {
       const n = g.list.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
@@ -545,7 +573,7 @@
   function roomState(name, area, mapped) {
     if (!mapped.size || prefs.pgMapWhole) return 'full';
     const m = AREA_MAP[M.AREAS[area]];
-    if (!(m === '' || (m && P.hasFound(App.progress, m)))) return 'ghost';
+    if (!(m === '' || (m && hasFound(m)))) return 'ghost';
     if (mapped.has(name) || mapped.has(sceneOf(name))) return 'full';
     return SKETCHED.has(name) ? 'rough' : 'ghost';
   }
@@ -901,6 +929,11 @@
      hover, and its card on a tap): measured on screen, in the pins' order, the chosen one first,
      and only when the zoom changes (moving the map doesn't change what overlaps). */
   let labelsAt = 0;
+  /* Every box is read before any name is hidden: hiding one between two readings made the browser
+     lay the map out again for the next, and with every layer on that was seconds a turn of the wheel
+     (21-Dec-2026). A hidden name moves nothing else, so the boxes are the same. Names and circles go
+     in cells of the screen, so a name is only tested against those near it; the same names hidden. */
+  const LABEL_CELL = 48;
   function hideCrowdedLabels(s, zoom) {
     if (Math.abs(zoom - labelsAt) < 1e-6) return;
     labelsAt = zoom;
@@ -910,13 +943,22 @@
     if (sel > 0) labels.unshift(labels.splice(sel, 1)[0]);
     // It mustn't cover another name, nor another pin's circle either.
     const hits = (r, k) => r.left < k.right + 2 && r.right > k.left - 2 && r.top < k.bottom && r.bottom > k.top;
+    const boxes = labels.map((l) => l.getBoundingClientRect());
     const circles = [...s.querySelectorAll('.pgm-pin circle')].map((c) => ({ pin: c.parentNode, r: c.getBoundingClientRect() }));
-    const kept = [];
-    for (const l of labels) {
-      const r = l.getBoundingClientRect();
-      if (kept.some((k) => hits(r, k)) || circles.some((c) => c.pin !== l.parentNode && hits(r, c.r))) l.classList.add('is-off');
-      else kept.push(r);
-    }
+    // The cells a box covers, its margin of 2 px either side included (hits' own).
+    const span = (a, b) => [Math.floor(a / LABEL_CELL), Math.floor(b / LABEL_CELL)];
+    const cellsOf = (r, m) => { const [x0, x1] = span(r.left - m, r.right + m), [y0, y1] = span(r.top, r.bottom), out = [];
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) out.push(x + ',' + y);
+      return out; };
+    const grid = (list, box) => { const g = new Map(); for (const it of list) for (const k of cellsOf(box(it), 2)) { if (!g.has(k)) g.set(k, []); g.get(k).push(it); } return g; };
+    const near = (g, r) => cellsOf(r, 0).flatMap((k) => g.get(k) || []);
+    const round = grid(circles, (c) => c.r), kept = new Map(), off = [];
+    labels.forEach((l, i) => {
+      const r = boxes[i];
+      if (near(kept, r).some((k) => hits(r, k)) || near(round, r).some((c) => c.pin !== l.parentNode && hits(r, c.r))) off.push(l);
+      else for (const k of cellsOf(r, 2)) { if (!kept.has(k)) kept.set(k, []); kept.get(k).push(r); }
+    });
+    for (const l of off) l.classList.add('is-off');
   }
   function zoomAt(f, cx, cy) {
     const w = Math.min(FIT.w * 1.6, Math.max(2, vb.w * f));

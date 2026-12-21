@@ -148,6 +148,9 @@ hook refuses hand edits to the generated files and names the command that regene
   and exits 1 on a console error. Over `file://`, no flags needed.
 - If the Map's sheets (`assets/map/`) change, `npm run clean-map` redraws `map/hallownest-map.png`,
   the whole Map as one picture with no marks (needs Chrome).
+- To measure how long the page takes to load, to change tab or to move round the Map (headless
+  Chrome, a desktop and a slowed phone, Free mode or real saves): `npm run perf` (`tools/perf.js`,
+  its header has the options). A change made for speed carries its numbers, before and after.
 - To look at the page: `debug-smoke.html` drives the site and writes the result; `debug.html`
   sets the preferences for screenshots; `debug-overflow.html` lists what spills past the width; `debug-benches.html` shows every bench
   of Your game with the Knight on it (`?seat=1` marks the seat);

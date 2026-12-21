@@ -709,6 +709,8 @@
      alongside, as on the game's charm screen—; then spells and arts as plates. Nothing sits
      behind a figure. */
   function renderPanel() {
+    // Only drawn while it shows: back on it, its HUD animates nothing that changed meanwhile (js/app.js showScreen).
+    if (prefs.view !== 'charms') { panelHudPrev = null; return; }
     el.panel.innerHTML = `${brackets}
       ${screenHead(esc(t('navCharms')))}
       ${renderStatus()}
