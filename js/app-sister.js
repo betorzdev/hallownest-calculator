@@ -5,13 +5,13 @@
    game on one side, your save on the other (js/app.js, renderMasthead, asks linkHtml); on a phone,
    in the strip under the title, on the left. A silk thread underlines it, under the masthead's
    letters, for as long as it's there.
-   Hornet comes once per visit (sessionStorage): she floats down on her Drifter's Cloak onto the word, closes it, sweeps her needle, and the thread
-   weaves through the letters and cinches into that underline. Then she stays on it: now and then (15–25
-   s, only with the masthead in view) she shakes out her cloak, looks up, plays the Needolin or sits;
+   Hornet is already on the word from the first paint, standing, with the thread drawn as its underline
+   (she used to float down and weave it once per visit: removed on Albert's word, 21 Dec 2026). Now and
+   then (15–25 s, only with the masthead in view) she shakes out her cloak, looks up, plays the Needolin or sits;
    she watches the mouse, and spins into guard while it's on the link. On the click she stays, as the
    sister's Knight does on its link to here (Albert's choice, 18 Oct 2026; she used to leave on Silk
    Soar and never come back). Her moves are the game's own (js/hornet-moves.js, assets/hornet/,
-   by tools/extract-hornet.py). With reduced motion she only stands on the link.
+   by tools/extract-hornet.py). With reduced motion she only stands on the link, with no life.
    Decorative: hidden from screen readers and never in the way of a click; the link is the control.
    Shown since the sister site went public (SISTER below; false hides it again, and #…&sister=1 still
    shows it then: App.sisterPreview).
@@ -26,21 +26,19 @@
 
   const SISTER = true;           // ../pharloom-calculator is published
   const HOME = 'https://pharloomcalculator.com/';
-  const SHOWN = 'hollow.sisterShown';
   const K = 0.5;                 // the strips are at a third of the game's size; she's shown at half that
   const FLOOR = H.FLOOR * K;     // her feet below her pivot, standing
 
   const on = () => SISTER || !!App.sisterPreview;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k) { try { sessionStorage.setItem(k, '1'); } catch (e) { /* no memory: she comes again */ } } };
-
+  
   /* The link, for the masthead: in the brand row, or the strip's copy for a phone (`strip`); the
      CSS shows one of the two. The sister's page in your language. */
   function linkHtml(strip) {
     return `<a class="mh-sister${strip ? ' is-strip' : ''}" href="${HOME}${prefs.lang === 'es' ? 'es/' : ''}" target="_blank" rel="noopener" title="${esc(t('sisterHint'))}"><span${NT}>${esc(t('sister'))}</span> <span class="mh-sister-arr" aria-hidden="true">↗</span></a>`;
   }
 
-  /* ── The clock: one-shot clips and tweens step on animation frames, only while there are any ── */
+  /* ── The clock: one-shot clips step on animation frames, only while there are any ── */
   const tasks = new Set();
   let ticking = false;
   function tick(t) {
@@ -50,14 +48,6 @@
   }
   const addTask = (f) => { tasks.add(f); if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const easeOut = (p) => 1 - (1 - p) * (1 - p), easeInOut = (p) => p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);
-  function tween(ms, fn, ease = (p) => p) {
-    return new Promise((res) => {
-      const t0 = performance.now();
-      const f = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / ms)); fn(ease(p)); if (p >= 1) { tasks.delete(f); res(); } };
-      fn(0); addTask(f);
-    });
-  }
 
   /* ── The layers, in .page: under the masthead's letters the thread, over them Hornet ── */
   let back = null, front = null, svg = null;
@@ -133,73 +123,24 @@
     },
     /* Standing: the game's Idle is 12 frames a second, a fidget at her size here; slowed, she breathes. */
     idle() { this.state = 'idle'; this.loop('idle', true); },
-    go(x, y, ms, ease) {
-      const x0 = this.x, y0 = this.y;
-      return tween(ms, (p) => this.at(x0 + (x - x0) * p, y0 + (y - y0) * p), ease);
-    },
   };
 
   /* ── The link she stands on, and its thread ── */
   const link = () => [...el.masthead.querySelectorAll('.mh-sister')].find((a) => a.offsetParent) || null;
   const spot = (L) => ({ x: L.cx, f: L.t + 1 });
-  /* The thread through the word: woven from its right end to its left as p goes 0 → 1, then cinched
-     (c 0 → 1) into a straight line under it. */
-  function thread(p, c) {
+  /* The thread: a straight line under the word, from its right end to its left. */
+  function thread() {
     const a = link(); if (!a || !svg) return;
-    const L = box(a), x0 = L.r - 2, x1 = L.l + 1, mid = L.cy + 1, amp = 5 * (1 - c), m = mid + (L.b + 1 - mid) * c;
-    const xe = x0 + (x1 - x0) * p;
-    let d = `M${x0.toFixed(1)},${m.toFixed(1)}`;
-    for (let x = x0; x >= xe; x -= 2) d += ` L${x.toFixed(1)},${(m + amp * Math.sin((x0 - x) / 7)).toFixed(1)}`;
-    svg.setAttribute('d', d);
+    const L = box(a), y = L.b + 1;
+    svg.setAttribute('d', `M${(L.r - 2).toFixed(1)},${y.toFixed(1)} L${(L.l + 1).toFixed(1)},${y.toFixed(1)}`);
   }
-  let woven = false;     // the underline is there (drawn again whenever the link moves)
 
-  function dust(x, y, n) {
-    for (let i = 0; i < n; i++) {
-      const d = Object.assign(document.createElement('span'), { className: 'sis-dust' });
-      d.style.left = x + 'px'; d.style.top = y + 'px'; front.append(d);
-      const a = Math.PI * (1 + Math.random()), r = 8 + Math.random() * 18;
-      d.animate([{ transform: 'translate(-50%, -50%)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r * 0.5}px)) scale(0.4)`, opacity: 0 }],
-        { duration: 500 + Math.random() * 400, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'forwards' }).onfinish = () => d.remove();
-    }
-  }
   function note(x, y) {
     const n = Object.assign(document.createElement('span'), { className: 'sis-note', textContent: '♪' });
     n.style.left = x + 'px'; n.style.top = y + 'px'; front.append(n);
     n.animate([{ transform: 'translate(-50%, 0) scale(0.8)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'translate(-50%, -30px)', opacity: 0 }],
       { duration: 1600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => n.remove();
   }
-  function called() {
-    const a = link(); if (!a) return;
-    a.classList.add('is-called');
-    setTimeout(() => { const b = link(); if (b) b.classList.remove('is-called'); }, 5000);
-  }
-
-  /* ── Her arrival: down on her cloak onto the word, and the thread ── */
-  async function arrive() {
-    const a = link(); if (!a) return;
-    const s = spot(box(a));
-    hx.state = 'arriving'; hx.face(-1);
-    hx.at(s.x, -70);
-    await hx.play('float-open');
-    hx.loop('float');
-    await tween(2000, (p) => { const t = spot(box(link() || a)); hx.at(t.x + Math.sin(p * Math.PI * 3) * 8 * (1 - p), -70 + (t.f - FLOOR + 70) * p); }, easeOut);
-    dust(hx.x, hx.y + FLOOR, 5);
-    await hx.play('float-close');
-    await hx.play('land', { from: 6 });
-    hx.loop('idle', true); await wait(250);
-    // Challenge Strong sweeps the needle out on the side she isn't drawn facing.
-    const sweep = hx.play('challenge');
-    await wait(200);
-    const l = link(); if (l) { l.classList.add('is-struck'); setTimeout(() => l.classList.remove('is-struck'), 500); }
-    await tween(420, (p) => thread(p, 0), easeOut);
-    await tween(380, (c) => thread(1, c), easeInOut);
-    woven = true; back.classList.add('is-glint'); called();
-    await sweep;
-    await hx.play('challenge', { from: 7 });
-    hx.idle(); life();
-  }
-
   /* ── While she waits ── */
   const LIFE = [
     () => hx.play('flourish'),
@@ -229,7 +170,7 @@
     if (!on() || started) return;
     started = true;
     layers();
-    // The masthead in view: her arrival waits for it, and her life pauses without it.
+    // Her life pauses while the masthead is out of view.
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { inView = es[0].isIntersecting; }).observe(el.masthead);
     addEventListener('resize', () => sync());
     el.masthead.addEventListener('click', (e) => {
@@ -250,23 +191,12 @@
       if (hx.state === 'guard') hx.idle();
     });
 
-    if (still()) { woven = true; thread(1, 1); }
     hx.make();
-    const a = link(), go = !ss.get(SHOWN) && !still();
-    if (!go) {                              // already came this visit, or no motion: she's just there
-      woven = true; thread(1, 1);
-      if (a) { const s = spot(box(a)); hx.show('idle', 0); hx.feet(s.x, s.f); }
-      hx.idle(); life();
-      return;
-    }
-    ss.set(SHOWN);
-    hx.show('float-open', 0); hx.at(-200, -200);
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(async () => {
-      // Not while the masthead is out of view: she comes when you're there to see it.
-      while (!inView) await wait(500);
-      await wait(400);
-      arrive();
-    });
+    const a = link();
+    thread();
+    if (a) { const s = spot(box(a)); hx.show('idle', 0); hx.feet(s.x, s.f); }
+    hx.idle(); life();
+    if (document.fonts) document.fonts.ready.then(() => sync());   // the word's place settles once its font is in
   }
 
   /* After every render the masthead is new: her place and the thread follow the link. */
@@ -275,8 +205,8 @@
     const a = link();
     if (!a) { if (svg) svg.setAttribute('d', ''); if (hx.el) hx.el.hidden = true; return; }
     if (hx.el) hx.el.hidden = false;
-    if (woven) thread(1, 1);
-    if (hx.el && hx.state !== 'arriving') { const s = spot(box(a)); hx.feet(s.x, s.f); }
+    thread();
+    if (hx.el) { const s = spot(box(a)); hx.feet(s.x, s.f); }
   }
 
   App.sister = { on, start, sync, linkHtml };

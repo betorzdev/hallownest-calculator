@@ -1036,7 +1036,32 @@
     try { fn(); } catch (e) {
       console.error(e);
       track('error', errorProps(name, e));
+      mend();
     }
+  }
+  /* The cure for that mix: a painter that throws has every script and style of the page downloaded
+     again past the cache (cache: 'reload' leaves the new ones in it) and the page reloaded, once a
+     session (a sessionStorage flag, as js/app-boot.js's), so an error of our own never loops. With no
+     storage, or over file://, where nothing is cached that way, it does nothing. If a download fails
+     the page stays as it is: the rest of it works, and a reload offline would lose that too.
+     (Ported from the Silksong site, which met it on 14-Dec-2026.) */
+  const MENDED = 'hollow.mended';
+  async function mend() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      if (sessionStorage.getItem(MENDED)) return;
+      sessionStorage.setItem(MENDED, '1');
+    } catch (e) { return; }
+    const files = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((n) => n.src || n.href)
+      .filter((u) => u.startsWith(location.origin + '/'));
+    try {
+      await Promise.all(files.map(async (u) => {
+        const r = await fetch(u, { cache: 'reload' });
+        if (!r.ok) throw new Error(u);
+        await r.blob();   // read whole, or it isn't kept
+      }));
+    } catch (e) { return; }
+    location.reload();
   }
   /* What the counter gets of it, enough to find it: the part, the message's first 64 characters
      (all Footworn keeps of a value) and the script and line it was thrown from (past its ?v=). */
@@ -1419,8 +1444,9 @@
   /* The game's keys changed underneath (js/live.js: the real game saved): every screen reads them
      again, as the boot does (js/app-boot.js), and repaints, without reloading the page. A
      half-done pantheon keeps its charms, as on opening a link. The pinned build and the run are
-     the site's own and a real save doesn't touch them (HK.saves.sync). */
-  function reloadGame() {
+     the site's own and a real save doesn't touch them (HK.saves.sync). quiet: the same save read
+     again by today's code (js/app-saves.js refreshSlots), nothing arrived, so nothing lights up. */
+  function reloadGame(quiet = false) {
     App.loadMarks();
     App.loadDoor();
     App.loadJournal();
@@ -1435,8 +1461,8 @@
     persist();
     recompute();
     // What arrived lights up, as after any change (App.was): a charm found, one now worn.
-    App.was = { state: kept, owned: ownedWas, progress: progressWas };
-    if (App.knight) App.knight.onSave(progressWas.bench);   // his pin walks the map to the new bench (js/app-knight.js)
+    App.was = quiet ? null : { state: kept, owned: ownedWas, progress: progressWas };
+    if (App.knight) App.knight.onSave(quiet ? null : progressWas.bench);   // his pin walks the map to the new bench (js/app-knight.js)
     render();
     App.was = null;
   }

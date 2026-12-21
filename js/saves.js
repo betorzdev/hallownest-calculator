@@ -151,6 +151,34 @@
     return game ? 'game' : 'meta';
   }
 
-  HK.saves = { COUNT, FREE, SAVES_KEY, KEYS, SITE_ONLY, GAME, SLOT_IDS, ALL_IDS, read, snapshot, list, select, clear, importTo, sync };
+  /* The same save read again by today's code, from the copy the slot keeps (js/live.js games):
+     a mark, a check or a count the site learned after the import shows as the game has it. Not a
+     new save, so nothing is "since last time": the game's keys and hollow.meta are replaced, the
+     site's own are kept, and hollow.prev is replaced only by its own save read again (prevSnap,
+     the same moment as the one kept), else kept as it was. Only when the copy is the save the slot
+     holds (the same moment and play time in hollow.meta). Returns whether anything changed.
+     Ported from the sister site (its #67). */
+  const parseObj = (v) => { try { const o = JSON.parse(v || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } };
+  const momentOf = (v) => { const m = parseObj(v) || {}; return JSON.stringify([m.saved ?? null, m.time ?? null]); };
+  const prevMoment = (v) => { const p = parseObj(v) || {}; return p.saved ?? null; };
+  function refresh(store, n, snap, prevSnap = null) {
+    if (!SLOT_IDS.includes(n)) return false;
+    const saves = read(store);
+    const was = n === saves.active ? snapshot(store) : saves.slots[n];
+    const next = cleanSnap(snap);
+    if (!was || !was['hollow.meta'] || momentOf(was['hollow.meta']) !== momentOf(next['hollow.meta'])) return false;
+    for (const k of SITE_ONLY) { if (was[k] != null) next[k] = was[k]; else delete next[k]; }
+    delete next['hollow.prev'];
+    if (was['hollow.prev'] != null) {
+      const again = prevSnap ? prevOf(cleanSnap(prevSnap)) : null;
+      next['hollow.prev'] = again && prevMoment(again) != null && prevMoment(again) === prevMoment(was['hollow.prev']) ? again : was['hollow.prev'];
+    }
+    if (KEYS.every((k) => same(was, next, k))) return false;
+    if (n === saves.active) restore(store, next);
+    else { saves.slots[n] = next; write(store, saves); }
+    return true;
+  }
+
+  HK.saves = { COUNT, FREE, SAVES_KEY, KEYS, SITE_ONLY, GAME, SLOT_IDS, ALL_IDS, read, snapshot, list, select, clear, importTo, sync, refresh };
   if (typeof module !== 'undefined' && module.exports) module.exports = HK.saves;
 })();

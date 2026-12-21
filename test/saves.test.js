@@ -163,6 +163,41 @@ test('a sync keeps what the game was before it changed, for "Since last time"', 
   assert.deepEqual(JSON.parse(s.getItem('hollow.prev')), { snap: { 'hollow.build': 'v=1&nail=2', 'hollow.owned': '[]' }, saved: 300 });
 });
 
+/* A save read again by today's code (js/app-saves.js refreshSlots, from the copy js/live.js games
+   keeps): ported from the sister site's #67. */
+test('a save read again by today\'s code replaces the slot as it is, never as a change, and only for that same save', () => {
+  const s = fakeStore();
+  const at = (progress, saved, time = saved) => ({ 'hollow.progress': JSON.stringify({ extras: progress }), 'hollow.owned': '[]',
+    'hollow.meta': JSON.stringify({ time, saved }) });
+  S.importTo(s, 1, at(['a'], 100));
+  S.select(s, 1);
+  s.setItem('hollow.run', 'mine');
+  s.setItem('hollow.feats', '["speedrun-1"]');
+  assert.equal(S.sync(s, 1, at(['a', 'b'], 200)), 'game');
+  const prev = s.getItem('hollow.prev');
+  // The site learned 'c': the same two saves, read again.
+  assert.equal(S.refresh(s, 1, at(['a', 'b', 'c'], 200), at(['a', 'c'], 100)), true);
+  assert.deepEqual(JSON.parse(s.getItem('hollow.progress')).extras, ['a', 'b', 'c']);
+  assert.equal(s.getItem('hollow.run'), 'mine', 'the site\'s own keys stay');
+  assert.equal(s.getItem('hollow.feats'), '["speedrun-1"]', 'the achievements marked by hand stay');
+  assert.deepEqual(JSON.parse(s.getItem('hollow.prev')), { snap: { 'hollow.owned': '[]', 'hollow.progress': JSON.stringify({ extras: ['a', 'c'] }) }, saved: 100 });
+  assert.equal(S.refresh(s, 1, at(['a', 'b', 'c'], 200), at(['a', 'c'], 100)), false, 'the same again changes nothing');
+  // Without the save before it, or with another one, hollow.prev stays as it was.
+  assert.equal(S.refresh(s, 1, at(['a', 'b'], 200), at(['z'], 50)), true);
+  assert.equal(JSON.parse(s.getItem('hollow.prev')).saved, 100);
+  assert.notEqual(s.getItem('hollow.prev'), prev);
+  // A copy of another save (another moment, or another play time) leaves the slot alone.
+  assert.equal(S.refresh(s, 1, at(['x'], 300)), false);
+  assert.equal(S.refresh(s, 1, at(['x'], 200, 199)), false);
+  assert.deepEqual(JSON.parse(s.getItem('hollow.progress')).extras, ['a', 'b']);
+  // A slot not active, an empty one, Free mode.
+  S.importTo(s, 2, at(['a'], 10));
+  assert.equal(S.refresh(s, 2, at(['a', 'b'], 10)), true);
+  assert.deepEqual(JSON.parse(S.read(s).slots[2]['hollow.progress']).extras, ['a', 'b']);
+  assert.equal(S.refresh(s, 3, at(['a'], 10)), false);
+  assert.equal(S.refresh(s, S.FREE, at(['a'], 10)), false);
+});
+
 test('the achievements marked by hand are the site\'s: a sync from the game keeps them', () => {
   const s = fakeStore();
   S.importTo(s, 1, { 'hollow.build': 'v=1&nail=1' });
