@@ -160,6 +160,7 @@ No framework, no build, no install. Double-click `index.html`, or serve the fold
 python3 -m http.server 8000    # then http://localhost:8000
 npm test                       # node --test, no dependencies
 npm run clean-map              # the whole Map with no marks, map/hallownest-map.png (needs Chrome)
+npm run perf -- tabs --state free,<user#.dat>   # how long it takes to load, change tab and move round the Map
 ```
 
 Your build lives in the URL, so the address bar is a link to exactly what you're wearing; **Share**

@@ -1402,10 +1402,12 @@
   }
 
   /* If your side of the arena wasn't painted this time (on another tab or outside a
-     room), the next thing painted continues nothing: with no previous state, it doesn't animate. */
+     room), the next thing painted continues nothing: with no previous state, it doesn't animate.
+     Only drawn while it shows (Combat or Godhome): on another screen it waits, and is drawn whole
+     on the render that shows it again (js/app.js showScreen). */
   function renderFight() {
     hudSeen = false; foeSeen = false;
-    paintFight();
+    if (prefs.view === 'fight' || prefs.view === 'godhome') paintFight();
     bandCheck();
     if (!hudSeen) hudPrev = null;
     if (!foeSeen) foePrev = null;

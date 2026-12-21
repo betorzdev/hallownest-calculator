@@ -84,8 +84,8 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   (it's Back), so the history doesn't pile up. The marks, a half-done fight and the build
   aren't places: Back doesn't touch them (`navNow`, `navTo` and `App.navParts` in `js/app.js`).
   Switching screens scrolls up to its start, just below the bar. Only the chosen one shows,
-  but the others keep being painted, hidden (`showScreen` in `js/app.js`): that way one's HUD
-  doesn't animate on return what happened while you were looking at another.
+  and only it is drawn (`showScreen` in `js/app.js`): the others wait until you open them, and
+  a HUD doesn't animate on return what happened while you were looking at another.
 - **The Knight** (`js/app-knight.js`, css `.kn`): one small animated sprite that says where you
   are, the way his pin does on the game's map. He sits on the screen bar, on the bottom edge of
   the tab you're on, under the middle of its title (26 px tall, so he doesn't touch its

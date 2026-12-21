@@ -37,15 +37,25 @@
     return out;
   }
 
-  // What's saved, valid: the active slot between 0 (free mode) and 4, and no copy of the active one.
+  /* What's saved, valid: the active slot between 0 (free mode) and 4, and no copy of the active one.
+     The text carries every other slot's game whole, and the screens ask which slot is active many
+     times a render (App.saveLock), so it's parsed again only when it changes (as
+     pharloom-calculator found, its #267). Each caller gets its own copy, to change as it likes. */
+  let last = { text: null, active: FREE, slots: {} };
   function read(store) {
-    let raw = null;
-    try { raw = JSON.parse(get(store, SAVES_KEY) || 'null'); } catch (e) { raw = null; }
-    const active = raw && ALL_IDS.includes(raw.active) ? raw.active : FREE;
+    const text = get(store, SAVES_KEY);
+    if (text !== last.text) {
+      let raw = null;
+      try { raw = JSON.parse(text || 'null'); } catch (e) { raw = null; }
+      const active = raw && ALL_IDS.includes(raw.active) ? raw.active : FREE;
+      const slots = {};
+      const from = raw && raw.slots && typeof raw.slots === 'object' ? raw.slots : {};
+      for (const n of ALL_IDS) if (n !== active && from[n]) slots[n] = cleanSnap(from[n]);
+      last = { text, active, slots };
+    }
     const slots = {};
-    const from = raw && raw.slots && typeof raw.slots === 'object' ? raw.slots : {};
-    for (const n of ALL_IDS) if (n !== active && from[n]) slots[n] = cleanSnap(from[n]);
-    return { active, slots };
+    for (const n of Object.keys(last.slots)) slots[n] = { ...last.slots[n] };
+    return { active: last.active, slots };
   }
   const write = (store, saves) => put(store, SAVES_KEY,
     saves.active === FREE && !Object.keys(saves.slots).length ? null : JSON.stringify(saves));

@@ -874,10 +874,11 @@
   // A new width (a phone turned on its side) is a new line: the current tab, into view again.
   addEventListener('resize', () => { navAt = null; navIntoView(); });
 
-  /* Only the chosen screen shows. The others keep being painted, hidden: that way their animations
-     don't start from something stale when you come back, and the sheet's HUD doesn't animate what
-     happened while you were on another one. Not the Journal: its 168 rows are only painted when
-     it shows (render). */
+  /* Only the chosen screen shows, and only it is drawn: each painter returns at once on another
+     screen, and every render ends here, so a hidden one is drawn whole by the render that shows it
+     (go, render). Drawing Charms, the Inventory and Combat at every render, hidden, took most of a
+     change of tab (21-Dec-2026, as pharloom-calculator found, its #177). Back on Charms its HUD
+     animates nothing that changed meanwhile (panelHudPrev), nor Combat's (renderFight). */
   function showScreen() {
     el.home.hidden = prefs.view !== 'home';
     el.gear.hidden = prefs.view !== 'inventory';
