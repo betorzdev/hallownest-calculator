@@ -310,7 +310,7 @@
   const undoStack = [];
   const UNDO_MAX = 50;
   function snapshot() {
-    undoStack.push({ fight: structuredClone(fight), melody: prefs.melody });
+    undoStack.push({ fight: HK.savefile.clone(fight), melody: prefs.melody });
     if (undoStack.length > UNDO_MAX) undoStack.shift();
   }
   function undo() {
@@ -790,6 +790,20 @@
     savePrefs();
     fightReset();
   }
+  /* Godhome's two tabs from the keyboard (the ARIA tabs pattern, selection following focus): only the
+     selected one is in the Tab order; Left and Right go to the other, wrapping round, Home to the
+     first and End to the last, and it opens and takes the focus. Ported from the Silksong site. */
+  document.addEventListener('keydown', (ev) => {
+    const tab = ev.target.closest && ev.target.closest('.fight-head .tab[role="tab"]');
+    if (!tab || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    const tabs = [...tab.parentNode.querySelectorAll('[role="tab"]')], at = tabs.indexOf(tab), n = tabs.length;
+    const to = { ArrowRight: (at + 1) % n, ArrowLeft: (at - 1 + n) % n, Home: 0, End: n - 1 }[ev.key];
+    if (to === undefined) return;
+    ev.preventDefault();
+    actions.fightTab({ dataset: { value: tabs[to].dataset.value } });
+    const now = el.fight.querySelector('.fight-head .tab[role="tab"][aria-selected="true"]');
+    if (now) now.focus();
+  });
   /* The Journal open is a place: Back closes it. With no enemy it can't close, it's the only
      place to pick one. */
   App.navParts.picker = {
@@ -823,7 +837,7 @@
     </header>`;
     // "Hall of Gods" doesn't fit on mobile: there that tab carries its short label.
     const tab = (id, key, short) => `<button type="button" role="tab" class="tab ${prefs.fightTab === id ? 'is-on' : ''}"
-      data-act="fightTab" data-value="${id}" aria-selected="${prefs.fightTab === id}" ${short ? `aria-label="${esc(t(key))}"` : ''}>${short
+      data-act="fightTab" data-value="${id}" aria-selected="${prefs.fightTab === id}" tabindex="${prefs.fightTab === id ? 0 : -1}" ${short ? `aria-label="${esc(t(key))}"` : ''}>${short
         ? `<span class="tab-long" aria-hidden="true">${esc(t(key))}</span><span class="tab-short" aria-hidden="true">${esc(t(short))}</span>` : esc(t(key))}</button>`;
     const sep = '<span class="tab-sep" aria-hidden="true"></span>';
     // Godhome's two tabs, in the title's plaque.

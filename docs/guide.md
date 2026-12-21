@@ -131,16 +131,14 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   language, in a new tab; on a phone (below 600 px) it's in the strip under the title, on the
   left, with room above it for her (and the brand row hangs from its top, so a title that takes two lines still leaves it). Instead of an underline it carries a silk thread, drawn in a
   layer under the masthead's letters (`.sis-lay.is-back`, z-index 0 under the masthead's 1).
-  Hornet comes **once per visit** (sessionStorage `hollow.sisterShown`), and only with the masthead
-  in view: she floats down on her Drifter's Cloak onto the word, closes it, sweeps her needle
-  (Challenge Strong), and the thread weaves through the letters and cinches into that underline,
-  which glints while the word breathes in bone three times (`--dur-sister-call`). Then she stays
+  Hornet is already on the word from the first paint, standing, with the thread drawn as its
+  underline (there's no arrival: she used to float down once per visit and weave it, removed on
+  Albert's word on 21 Dec 2026). She stays
   on the link, breathing (the game's Idle at a third of its speed, there and back: at 12 frames a
   second it read as a fidget at her size): every 15–25 s (masthead in view, tab visible) she shakes out her cloak, looks up, plays
   the Needolin or sits; she watches the mouse over the masthead and spins into guard while it's on
   the link. Clicking it (`track('sister', { to: 'pharloom' })`: `to` is the sister's Footworn id, drawn as a crossing to its quarter) opens the sister and she
-  stays, as the sister's Knight does on its link to here. Reloading in
-  the same visit, she's just standing there. With `prefers-reduced-motion` there's no arrival and no
+  stays, as the sister's Knight does on its link to here. With `prefers-reduced-motion` there's no
   life: she stands on the link. Her moves are the game's own
   (`js/hornet-moves.js`, `assets/hornet/`, by `tools/extract-hornet.py`): strips at a third of the
   game's size shown at half that (~36 px standing), each placed by her pivot; one-shot moves step on
@@ -835,7 +833,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   site's lists in `test/savefile.test.js`, which also makes a `.dat` with Node's AES and reads it back.
 - `js/live.js` — a slot kept in step with the game's file: whether the browser can
   (`canLive()`), the file handles per slot in IndexedDB (`hollow-live`) with the stamp last taken
-  in, and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
+  in, the save each slot was read from (`games`, read again at startup by today's code), and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
   screen hides it; the browser spaces a hidden tab's timers out, and coming back checks at once). No DOM and no language;
   the plan and what was checked on Windows are in `design/08-live-sync.md`, and `debug-live.html`
   is the probe that checked it.
@@ -1292,6 +1290,7 @@ doesn't have its HUD icon, so it's the game's blue shell (`Baldur_Shell_Trigger.
 
 **Godhome** (`view=godhome`) is its own screen, in your game's group, with two tabs, **PANTHEONS |
 HALL OF GODS**, the rule between them over the diamond: in the game both are in the same place.
+From the keyboard, Tab reaches the selected tab and the arrows, Home and End move to the other and open it.
 Combat, the arena, stays with the tools.
 
 The Hall of Gods is the second tab. As in the game: one
@@ -1925,7 +1924,8 @@ on Cornifer's map). It's the tablet chosen among three variants in
   enemy's rooms): **focus** — only those on the map, fitted to them, and the search field over it
   saying what they are (its picture, its name, how many and how many you're missing; on a phone
   the counts go to the row under it), with a × to leave (*Exit*), as a map app keeps your search in
-  its box. A tap on the field types a new search: picking a result replaces the focus, and leaving
+  its box. Escape leaves it too (once the search's own Escape or full screen have taken theirs), and
+  so does the Map's tab in the bar while you're on the Map. A tap on the field types a new search: picking a result replaces the focus, and leaving
   it empty (or Escape) brings the focus back. Beside it, ‹ i of n › steps through them (the missing
   first, the nearest to your bench first), reading «– of n» before the first step. Either way, the pins you came to see ring out three
   times as you arrive (a ring in the pins' bone swelling out and fading, `--dur-arrive` each; with
@@ -2103,6 +2103,16 @@ masks, the nails and the buttons line up from one slot to the next.
     the Dream Nail awakened and the Seer ascended, Grimm's banishment, the Godtuner, the
     pantheons cleared and a fragile charm left with the Divine (`js/completion.js`).
   The pantheon in progress and the pinned build aren't in the game: the slot starts without them.
+  The site keeps what it read (and, when the game saves while it's followed, the save before it)
+  in the browser's IndexedDB (`hollow-live`, its `games` store), and reads it again on each visit
+  (`js/app-saves.js refreshSlots`, `js/saves.js refresh`): a mark, a check or a count the site
+  learns after the import (a reader fix, a new kind of mark on the Map) shows as the game has it,
+  with no need to import the file again, quietly (nothing lights up, nothing is "since last time").
+  Only when the copy is the save the slot holds (the same moment and play time); the site's own
+  keys (the pantheon in progress, the pinned build, the achievements marked by hand) stay. A save
+  imported before that copy existed (December 2026) has none: it stays as it was until it's
+  imported again or, followed, the game saves. Clearing a slot drops its copy. Ported from the
+  sister site (its #67).
 - **Keep in sync with the game**: where the browser can hand the page the file itself (Chrome
   and Edge on a computer, over `file://` or the web; not Firefox, Safari, a phone or inside an
   embedded frame), *Choose file* and dropping keep a handle to it, and the preview carries, under
@@ -2342,8 +2352,12 @@ for (LSSI art. 22.2, ePrivacy art. 5.3), and never leaves it:
 
 - `localStorage`: the `hollow.*` keys (saves, charms, journal, progress, preferences).
 - `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions, and
-  `hollow.handoff`, where a game handed to a phone went, through the reload.
-- IndexedDB: the save-file handle, only after "Follow the game" (`js/live.js`).
+  `hollow.handoff`, where a game handed to a phone went, through the reload; `hollow.mended`, so
+  the page reloads itself only once when a screen fails to draw (an old file next to a new one
+  after a deploy: `mend()` in `js/app.js` downloads the page's scripts and styles again past the
+  cache first).
+- IndexedDB (`hollow-live`): a copy of each imported save (so a slot is read again when the
+  site learns something new) and, only after "Follow the game", the save-file handle (`js/live.js`).
 - Save files are read in the browser; nothing is uploaded. The game handed to a phone travels in
   the link's hash, which no server receives (GitHub Pages and Footworn see only the path).
 - `hollow.device`: four random bytes, this computer's half of a handed game's id, so the phone

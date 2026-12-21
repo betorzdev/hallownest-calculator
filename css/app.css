@@ -630,12 +630,6 @@ html { scroll-padding-block-start: calc(var(--sticky-h) + var(--sp-3)); }
 .mh-sister-arr { font-size: var(--fs-2xs); }
 .mh-sister.is-strip { display: none; }
 .masthead.has-sister { position: relative; z-index: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .mh-sister.is-called { color: var(--ink-strong); animation: sister-call var(--dur-sister-call) var(--ease-fade) 3; }
-  .mh-sister.is-struck { animation: sister-struck var(--dur-slow) var(--ease-fade); }
-}
-@keyframes sister-call { 50% { text-shadow: 0 0 6px var(--focus-glow), 0 0 14px color-mix(in oklab, var(--ink-strong) 40%, transparent); } }
-@keyframes sister-struck { 0% { text-shadow: 0 0 2px var(--focus-glow), 0 0 18px var(--focus-glow); transform: translateX(-3px); } 100% { transform: none; } }
 /* Her two layers in .page: the thread under the masthead (z-index 0 < its 1), she over it, and both
    under the screen bar when it sticks. */
 .sis-lay { position: absolute; inset: 0; pointer-events: none; }
@@ -643,7 +637,6 @@ html { scroll-padding-block-start: calc(var(--sticky-h) + var(--sp-3)); }
 .sis-lay.is-front { z-index: 3; }
 .sis-silk { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sis-thread { fill: none; stroke: var(--ink-strong); stroke-width: 1px; stroke-linecap: round; opacity: 0.6; }
-.sis-lay.is-glint .sis-thread { filter: drop-shadow(0 0 3px var(--focus-glow)); }
 /* Hornet: the strip of her move as a background, stepped by JS, or by .is-loop for a move that
    repeats (--cell, --n and the duration set from js/hornet-moves.js). */
 .sis-hornet { position: absolute; left: 0; top: 0; background-repeat: no-repeat; will-change: transform; }
@@ -651,7 +644,6 @@ html { scroll-padding-block-start: calc(var(--sticky-h) + var(--sp-3)); }
 .sis-hornet.is-loop.is-calm { animation-name: sis-breathe; animation-timing-function: steps(var(--n), jump-none); animation-direction: alternate; }
 @keyframes sis-cycle { from { background-position-x: 0; } to { background-position-x: calc(-1 * var(--cell) * var(--n)); } }
 @keyframes sis-breathe { from { background-position-x: 0; } to { background-position-x: calc(-1 * var(--cell) * (var(--n) - 1)); } }
-.sis-dust { position: absolute; width: var(--sp-half); height: var(--sp-half); border-radius: 50%; background: var(--ink-strong); box-shadow: 0 0 4px var(--focus-glow); }
 .sis-note { position: absolute; font-size: var(--fs-md); color: var(--ink-strong); text-shadow: 0 0 6px var(--focus-glow); }
 
 /* The link to the game's file, on Your game's link line: the diamond lit while it follows the game. */
