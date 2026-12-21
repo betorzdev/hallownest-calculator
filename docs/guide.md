@@ -18,8 +18,15 @@ python3 -m http.server 8000    # then http://localhost:8000
 The site is made of **screens, like the pages of the game's pause menu**: one shows at a time.
 
 - **Header**, in two lines (`design/30-top-variants.html`, chosen 6 Oct 2026). **The strip**,
-  thin and at the right: what belongs to the site, the language and *Share*, which copies the
-  site's bare address (`https://hallownestcalculator.com/`). The language is a
+  thin and at the right: what belongs to the site, the language, *Share* and, from 1200 px, the
+  repo on **GitHub** (narrower, the title would leave the middle). *Share* sends the site to
+  someone: its front page in your language (`https://hallownestcalculator.com/` or `…/es/`), with
+  no screen or build. On a phone or a tablet it opens the device's own sheet, with the apps it has;
+  on a computer (or where the browser has no sheet) a short list like the language's: *Copy link*,
+  WhatsApp, Telegram, Discord, Reddit and X. Each opens with the link in it, except Discord, which
+  takes none: its entry copies the link and says «Enlace copiado: pégalo en Discord». One of the two
+  lists is open at a time; Esc closes it and the arrows walk it (`headMenu` in `js/app.js`;
+  `design/45`, ported from the sister site's #289 and #292). The language is a
   dropdown (`design/29-language-selector.html`): a text button with what's chosen and a chevron
   —its name on a wide screen, «Español ⌄», its code on a phone, «ES ⌄»— and under it a short
   list of the site's languages (`LANGS` in `js/i18n.js`), each by its own name as the game
@@ -47,8 +54,9 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   the right; and the strip under it, close to the screen bar, with «Silksong ↗» on its left and
   the language and *Share* on its right.
 - **The screen bar**, which stays stuck at the top, **in two groups** (`design/10-restructure.md`):
-  your game as the save says it —**Your game · Inventory · Progress · Map · Journal · Godhome**— and, after a
-  thin rule, the tools —**Charms · Combat**—. In the serif and in lowercase; the one you're viewing
+  your game as the save says it (**Your game · Map · Progress · Inventory · Journal · Godhome**, in the
+  order people visit them: Footworn, December 2026) and, after a thin rule, the tools (**Charms ·
+  Combat**). In the serif and in lowercase; the one you're viewing
   is marked by the Knight, who sits under its title ("The Knight" below), with no rule of its
   own; on a phone, where he isn't on the bar, an accent rule lies under it on the bar's bottom
   edge like a page tab. Progress carries your completion ("58 %")
@@ -131,16 +139,14 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   language, in a new tab; on a phone (below 600 px) it's in the strip under the title, on the
   left, with room above it for her (and the brand row hangs from its top, so a title that takes two lines still leaves it). Instead of an underline it carries a silk thread, drawn in a
   layer under the masthead's letters (`.sis-lay.is-back`, z-index 0 under the masthead's 1).
-  Hornet comes **once per visit** (sessionStorage `hollow.sisterShown`), and only with the masthead
-  in view: she floats down on her Drifter's Cloak onto the word, closes it, sweeps her needle
-  (Challenge Strong), and the thread weaves through the letters and cinches into that underline,
-  which glints while the word breathes in bone three times (`--dur-sister-call`). Then she stays
+  Hornet is already on the word from the first paint, standing, with the thread drawn as its
+  underline (there's no arrival: she used to float down once per visit and weave it, removed on
+  Albert's word on 21 Dec 2026). She stays
   on the link, breathing (the game's Idle at a third of its speed, there and back: at 12 frames a
   second it read as a fidget at her size): every 15–25 s (masthead in view, tab visible) she shakes out her cloak, looks up, plays
   the Needolin or sits; she watches the mouse over the masthead and spins into guard while it's on
   the link. Clicking it (`track('sister', { to: 'pharloom' })`: `to` is the sister's Footworn id, drawn as a crossing to its quarter) opens the sister and she
-  stays, as the sister's Knight does on its link to here. Reloading in
-  the same visit, she's just standing there. With `prefers-reduced-motion` there's no arrival and no
+  stays, as the sister's Knight does on its link to here. With `prefers-reduced-motion` there's no
   life: she stands on the link. Her moves are the game's own
   (`js/hornet-moves.js`, `assets/hornet/`, by `tools/extract-hornet.py`): strips at a third of the
   game's size shown at half that (~36 px standing), each placed by her pivot; one-shot moves step on
@@ -238,8 +244,9 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   Inside the line, the plate is plain black.
   The colours are the sections' map tints (Charms, Inventory and Saves City of Tears' lavender;
   Progress and Map green; the Journal turquoise; Combat pink; Godhome gold), all but Your game's,
-  which follows your bench (below). The Map lies on that black with no box of its own (the large
-  map, over the page, keeps a plate).
+  which follows your bench (below). The Map lies on that black with no box of its own, and closer
+  up its drawing fades into the frame at the four edges instead of ending in a cut (the large map
+  and full screen, over the page, keep a plate and the cut; `design/52`, 3 A, the sister's #60).
   What went under the title (the Inventory's starting points, the import's lead) opens the screen
   under the plaque (`.screen-lead`). A band that runs edge to edge (the Charms' band, Your game's
   title card) stops at the line (`--bleed`). A card inside a screen (the Hall's plaque, the arena's
@@ -593,16 +600,16 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
 - `index.html` — the page; forty-four classic scripts (it works over `file://`) and Footworn's,
   the visit counter: no cookies, one visit per page load and, as events, the screen switches
   (`screen`, with the view and the language as properties), the language (`lang`), a part that
-  failed to render (`error`, with the part, `msg`: the first 64 characters of what went wrong, and `at`: the script and line), *Share*, a click on the Knight, who focuses soul (`knight`), the
+  failed to render (`error`, with the part, `msg`: the first 64 characters of what went wrong, and `at`: the script and line), *Share* (`share`, with `via`: how the site was sent: `sheet`, the phone's own; `copy`, `whatsapp`, `telegram`, `discord`, `reddit` or `x`; until December 2026, plain: the link copied), the repo's links (`github`, with `at`: `header`, `footer` ("Code on GitHub"), `star`, `issue` or `other`; the same as the sister site's), a click on the Knight, who focuses soul (`knight`), the
   sister site's link (`sister`, with `to`: the sister's Footworn id), a donation link (`support`,
-  with `at`: `header`, `frame` (the grub on the screen's frame), `ask` (the plaque under Home's completion), `footer`, `about` (the About
+  with `at`: `header`, `bar` (the plaque at the right of the tabs; `frame`, the grub on the screen's frame, until 21 December 2026), `ask` (the plaque under Home's completion), `footer`, `about` (the About
   block's answer) or `other`, the one clicked; the same as the sister site's), a game picked on Saves (`save-pick`, with `slot`: `free` for
   free mode, `save` for a slot), the simulators (`fight-foe` with the enemy picked in Combat,
   `pantheon-run` with the pantheon entered, `hall-fight` with the statue's boss and difficulty)
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
   (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
-  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
+  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused`, `blocked` (the browser refuses the file with the permission given) or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
   same (`track()` in `js/app.js`).
 - The other pages — the same page again at the addresses people search for, since search
@@ -623,7 +630,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   language selector goes to the other language's page ("Languages" below).
   On its own screen and language a page keeps its title and description; elsewhere the site
   writes them as always. A bare hash there means that page's screen (Charms on the homes), and
-  *Share* copies the site's bare address, whatever the screen or language. They're
+  *Share* sends the home in the language you read it in, whatever the screen. They're
   generated with `npm run pages` (`tools/pages.js`, the texts in `tools/pages-text.js`), which
   also writes `index.html`'s own head fields, its About block, `sitemap.xml`, `robots.txt` and `CNAME` (the site lives at `hallownestcalculator.com`: `SITE` there); never edited by
   hand, and `test/pages.test.js` fails if one falls behind. `debug.html` and
@@ -828,7 +835,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   site's lists in `test/savefile.test.js`, which also makes a `.dat` with Node's AES and reads it back.
 - `js/live.js` — a slot kept in step with the game's file: whether the browser can
   (`canLive()`), the file handles per slot in IndexedDB (`hollow-live`) with the stamp last taken
-  in, and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
+  in, the save each slot was read from (`games`, read again at startup by today's code), and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
   screen hides it; the browser spaces a hidden tab's timers out, and coming back checks at once). No DOM and no language;
   the plan and what was checked on Windows are in `design/08-live-sync.md`, and `debug-live.html`
   is the probe that checked it.
@@ -878,12 +885,16 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   are laid down 90°. `enemies/` are the combat portraits and `pantheon/` the icons of the
   bindings, the Godseeker, the bench and the three corners of the rest room, cropped from their
   screenshots on the wiki (`npm run pantheon`).
-  `site/` is what search engines and link previews show: `og.jpg` (1200 × 630, the top of
-  `docs/screenshots/charms.webp`) and the icons, Void Heart on the page's background (opaque:
-  a search result draws a transparent one on whatever it has) at 48 and 192 px and as
-  `apple-touch-icon.png`, and `favicon.ico` at the root (16, 32 and 48: what asks for
-  `/favicon.ico` without reading the page), all by `npm run site-icons` (`tools/site-icons.py`).
-  Regenerate `og.jpg` if the Charms screen changes.
+  `site/` is what search engines and link previews show: each language's preview card,
+  `card.jpg` and `card-es.jpg` (1200 × 630: the Knight resting on Dirtmouth's bench over the Map
+  with every mark, and the site's name; drawn from the site's own Map by `npm run site-card`,
+  `tools/site-card.py`, so run it again when the Map changes; a new picture goes under a new name,
+  so that the apps that cached the old one fetch it), and the icons, Void Heart on the page's
+  background (opaque: a search result draws a transparent one on whatever it has) at 48 and 192 px
+  (`icon-voidheart-48.png`, `-192.png`: renamed in December 2026 so that search engines fetch the
+  opaque ones) and as `apple-touch-icon.png`, and `favicon.ico` at the root (16, 32 and 48: what
+  asks for `/favicon.ico` without reading the page), all by `npm run site-icons`
+  (`tools/site-icons.py`).
   `knight/` is the artwork for your side of the arena: the Knight, his Shade and the HUD's
   overcharm aura (`npm run knight`; with python3 and Pillow they're quantised on download),
   and the three strips of the Knight who walks the page (`idle.png`, `run.png`, `sit.png`:
@@ -1286,6 +1297,7 @@ doesn't have its HUD icon, so it's the game's blue shell (`Baldur_Shell_Trigger.
 
 **Godhome** (`view=godhome`) is its own screen, in your game's group, with two tabs, **PANTHEONS |
 HALL OF GODS**, the rule between them over the diamond: in the game both are in the same place.
+From the keyboard, Tab reaches the selected tab and the arrows, Home and End move to the other and open it.
 Combat, the arena, stays with the tools.
 
 The Hall of Gods is the second tab. As in the game: one
@@ -1645,7 +1657,7 @@ on Cornifer's map). It's the tablet chosen among three variants in
 - **Only what's missing** («Solo lo que falta», 8 Oct 2026): a switch over the rows, on both tabs,
   remembered (`pgMissing`) and off to begin with. On, the full rows go away and, in the row that's
   open, so do the plates you have and the groups all had (a mask's *Sly* pieces, the nail's
-  upgrades); the *See all on the map* line stays. With nothing missing the list says so (*Nothing
+  upgrades); the *See all on the map* pin stays. With nothing missing the list says so (*Nothing
   missing*). The row that was open stays remembered: switching off brings everything back as it
   was. It's a preference, so it works on a save from the game too.
 - **The achievements** (8 Oct 2026, `js/achievements.js`) are the game's own list, read from its
@@ -1773,25 +1785,30 @@ on Cornifer's map). It's the tablet chosen among three variants in
   and it overrides the large map, whose button isn't there meanwhile.
   The same button (its corners now closing in), Esc, or leaving the Map brings it back.
 - **Everything the map can show is a layer**, and the filter, **under the map**, lists them in
-  **seven sections, by what things are for** (30 Sep 2026). Each section **folds** by its caret
+  **six sections, by what things are for** (30 Sep 2026; the places as the game's map key, 21 Dec
+  2026, `design/52`, the sister's #208). Each section **folds** by its caret
   (all open at first, and which are open is remembered, `pgMapOpen`), and **its title is its
   switch** (1 Oct 2026: it was an *All / None* button): a tap shows the whole section, or hides it
-  when it's all shown; the title is in ink with all on, dimmer with some, muted with none, and
+  when it's all shown; the title is in ink with all on, dimmer with some, in `--ink-off` with none, and
   carries how many of its things you have. Each layer in it is its picture, its
-  name in the plural and its count: **the picture is the switch**, grey when the layer is off
-  (design/16, the sister site's look). Above the sections, the three choices as **switches**
+  name in the plural and its count: **the picture is the switch**; off, the picture is grey, darker
+  and half faded (`--layer-off-art`) and the name and count go to `--ink-off`, a step below muted
+  (design/16, the sister site's look; the off look `design/52`, 2 A, the sister's #193). The two
+  pictures too dark to read even on, the simple key and the lore tablet, are lit while on. Above the sections, the three choices as **switches**
   (always the whole map, also what you have, area names) and **Show all** / **Hide all**:
   **Towards 112%** (charms, equipment, spells, nail arts, Dream Nail, bosses, Colosseum trials,
   the Grimm Troupe —one layer per kind of thing since 1 Oct 2026, `design/24`: *Equipment, spells
   and arts* and *Bosses and trials* were two—, warriors' graves,
   Dreamers, mask shards, vessel fragments, pale ore: the masks, vessels and nail it counts) ·
-  **Collectibles** (grubs, charm notches, simple keys, key items, rancid eggs, **relics** —the four
-  in one layer—, maps) · **Quests** (whispering roots, Grimmkin flames, meetings with characters) ·
-  **Enemies and bosses** (enemies, other bosses) · **Secrets and geo** (walls and floors, hidden places, geo chests, geo
-  rocks) · **Places** (benches, stag stations, trams, lifts, shops and characters, hot springs,
-  cocoons, soul totems, lore tablets) · **Your game** (only with a save: your bench, shade,
-  Dreamgate, markers). The layers that are a set of one kind —key items, relics, other bosses,
-  meetings with characters, shops and characters, walls and floors, markers— carry a **caret**
+  **Collectibles** (grubs, charm notches, simple keys, key items, rancid eggs, **relics** (the four
+  in one layer), maps, and **Geo**, one switch for the geo chests and rocks, its caret opening the
+  two, each a switch) · **Quests** (whispering roots, Grimmkin flames, meetings with characters) ·
+  **Enemies and bosses** (enemies, other bosses) · **Secrets** (walls and floors, hidden places,
+  soul totems, lore tablets) · **Places**, the game's map key (`KEY_*`: benches, stag stations,
+  trams, shops and characters, hot springs, cocoons), then lifts, then yours, only with a save
+  (your bench, shade, Dreamgate, markers; in free mode their switches aren't there). The key's
+  other pins (grubs, roots, graves, Dreamers) stay where they count. The layers that are a set of one kind (key items, relics, other bosses,
+  meetings with characters, shops and characters, walls and floors, markers) carry a **caret**
   beside them: tapped, it opens what the layer holds, with pictures, read from its pins, **each a
   switch of its own** (`pgMapSubOff`, by a stable key: the item, the relic, the foe, the character,
   the wall's kind, the marker's colour): hide Sly and every other shop stays; with the layer hidden,
@@ -1912,14 +1929,18 @@ on Cornifer's map). It's the tablet chosen among three variants in
 - **See it on the map, from the other screens**: a pin (a small ring with the map's pin, beside
   what's already clickable, never inside it) on each **Progress** plate, on the **Inventory**'s
   equipment, key items, spells, arts, abilities, what you carry, masks, vessels, notches and the
-  nail, a *See on the map* link on each **Hunter's Journal** page, and on **Your game** the
-  *Since last time* rows. What has no place on
+  nail, at the end of the area's line on each **Hunter's Journal** page, at the end of the first
+  group's line of an open Progress row that has every piece (*See all 16 on the map* is its label),
+  and on **Your game** the *Since last time* rows. What has no place on
   the map (a pantheon's door, geo, essence) has no pin. One place: the map centres on it and
-  opens its card, its layer shown if you'd hidden it. Several (a Mask Shard's sixteen, an
+  opens its card, shown even if you'd hidden its layer, your switches left as they were (the
+  sister's #215). Every way onto the Map is that round pin, never words (`design/52`, 4 A, the
+  sister's #86). Several (a Mask Shard's sixteen, an
   enemy's rooms): **focus** — only those on the map, fitted to them, and the search field over it
   saying what they are (its picture, its name, how many and how many you're missing; on a phone
-  the counts go to the row under it), with a × to leave (*Exit*), as a map app keeps your search in
-  its box. A tap on the field types a new search: picking a result replaces the focus, and leaving
+  the counts go to the row under it, and a long name wraps whole rather than being cut, the sister's #191), with a × to leave (*Exit*), as a map app keeps your search in
+  its box. Escape leaves it too (once the search's own Escape or full screen have taken theirs), and
+  so does the Map's tab in the bar while you're on the Map. A tap on the field types a new search: picking a result replaces the focus, and leaving
   it empty (or Escape) brings the focus back. Beside it, ‹ i of n › steps through them (the missing
   first, the nearest to your bench first), reading «– of n» before the first step. Either way, the pins you came to see ring out three
   times as you arrive (a ring in the pins' bone swelling out and fading, `--dur-arrive` each; with
@@ -1948,7 +1969,8 @@ on Cornifer's map). It's the tablet chosen among three variants in
 - **A search over the map**, above it: every thing it can show (the hidden layers'
   and what you have too) and the map's own titles, by name or place, whatever the case and the
   accents (*huevo negro*, *larva ciudad*). Up to eight results under the box, with the arrows and
-  Enter or a tap; picking one shows its layer if it was hidden, centres the map on it close up
+  Enter or a tap; picking one shows it even if its layer is hidden (the switches stay as they
+  were), centres the map on it close up
   and opens its card (a title only takes you there).
 - **Everything is in view, nothing behind a tap**: things on the very same spot (within 0.15 map
   units: a shop's stock, a house's door) are laid out around it in a small grid, in the pins' own
@@ -2097,6 +2119,16 @@ masks, the nails and the buttons line up from one slot to the next.
     the Dream Nail awakened and the Seer ascended, Grimm's banishment, the Godtuner, the
     pantheons cleared and a fragile charm left with the Divine (`js/completion.js`).
   The pantheon in progress and the pinned build aren't in the game: the slot starts without them.
+  The site keeps what it read (and, when the game saves while it's followed, the save before it)
+  in the browser's IndexedDB (`hollow-live`, its `games` store), and reads it again on each visit
+  (`js/app-saves.js refreshSlots`, `js/saves.js refresh`): a mark, a check or a count the site
+  learns after the import (a reader fix, a new kind of mark on the Map) shows as the game has it,
+  with no need to import the file again, quietly (nothing lights up, nothing is "since last time").
+  Only when the copy is the save the slot holds (the same moment and play time); the site's own
+  keys (the pantheon in progress, the pinned build, the achievements marked by hand) stay. A save
+  imported before that copy existed (December 2026) has none: it stays as it was until it's
+  imported again or, followed, the game saves. Clearing a slot drops its copy. Ported from the
+  sister site (its #67).
 - **Keep in sync with the game**: where the browser can hand the page the file itself (Chrome
   and Edge on a computer, over `file://` or the web; not Firefox, Safari, a phone or inside an
   embedded frame), *Choose file* and dropping keep a handle to it, and the preview carries, under
@@ -2109,10 +2141,10 @@ masks, the nails and the buttons line up from one slot to the next.
   progress (which keeps its charms, as on opening a link) and the pinned build stay. A file
   caught mid-write is ignored and read again on the next check. Only the save you're in
   follows its file; another linked one catches up on entering it.
-  The slot's card says *Follows user1.dat* and, on the one you're in, **live**, **paused** or
-  **file missing**, with *Stop following*. The header's save selector says it on every screen:
+  The slot's card says *Follows user1.dat* and, on the one you're in, **live**, **paused**, **no
+  access** or **file missing**, with *Stop following*. The header's save selector says it on every screen:
   under *Save n*, the rule's diamond and the state, lit in bone and breathing while live,
-  hollow in the notice's tint when paused or missing (on a phone, the diamond before *Save n*,
+  hollow in the notice's tint when paused, without access or missing (on a phone, the diamond before *Save n*,
   under the Knight); its tooltip names the file. Chrome takes the permission to read the file back
   after a reload (or a new visit), 5 minutes with the page in the background or the site's last tab
   closed, and after 16 h at most: the link is **paused**, and a notice above the screen says so
@@ -2121,7 +2153,13 @@ masks, the nails and the buttons line up from one slot to the next.
   that save (refused, the import view opens as usual). The notice tells the player to choose
   «Permitir en todas las visitas» ("Allow on every visit"), after which the browser stops asking;
   and when the permission is back without a click (chosen so before, or given in another tab),
-  coming back to the tab resumes the link by itself. A file missing for a moment (the game, or
+  coming back to the tab resumes the link by itself. Since Chrome 159 the browser also refuses,
+  with the permission given, a file in a folder it keeps sites out of: `~/Library`, where the game
+  saves on macOS. A file dragged in from there is followed while that page stays open; after a
+  reload the link is **no access**, and the notice (and Your game's card) asks to import it again,
+  dragging it in, with *Import* (the import view for that slot; no *Resume*: it could never work).
+  The site looks at the file again only on coming back to the tab, never asking in a loop (ported
+  from the sister site's #281, 21 Dec 2026). A file missing for a moment (the game, or
   Steam Cloud, replacing it as it saves) changes nothing: only after about 10 s of misses in a row
   is it **file missing**, with a notice that the save keeps what it had and *Pick it again* (the
   import view for that slot), and the site still looks for it every 12 s and on coming back to
@@ -2197,9 +2235,8 @@ on the Spanish one (`es/`). `view` isn't part of the build either: it's the scre
 link with a build and no `view` opens Charms; without a build, the site opens where you left
 it. Each screen change leaves a history entry marked by the site (`{hk: 1}`), and going back
 to one of them changes the screen without touching the build; a link typed or pasted by hand
-does bring its own. "Share" doesn't copy any of this: it copies the bare address of the page the
-screen you're on has (`…/map/`, `…/es/mapa/`), or the language's home, so the link is short and
-doesn't replace the build of whoever opens it; to show a build, copy the address bar. The build is also saved in
+does bring its own. "Share" doesn't send any of this: it sends the language's home, so the link
+is short and doesn't replace the build of whoever opens it; to show a build, copy the address bar. The build is also saved in
 `localStorage` (`hollow.build`, `hollow.baseline`, `hollow.prefs`, and separately the half-done
 pantheon run in `hollow.run`, the Hall of Gods symbols in `hollow.hall` and your game's
 Hunter's Journal in `hollow.journal`); on
@@ -2270,23 +2307,25 @@ from the wikis. The rules are in `CLAUDE.md`, "Translations".
 [Team Cherry](https://www.teamcherry.com.au/). *Hollow Knight*, its artwork, sprites, texts and
 names are © Team Cherry; they're used here only to show the game's own information, and
 belong to their owners.
-The site says so too, with the wikis, their licence and the contact (the mail and a GitHub mark
-linking to the repo), in the footer under every screen
-(`renderColophon` in `js/app.js`).
+The site says so too, with the wikis, their licence and the contact (the mail, or reporting it
+on GitHub), in the footer under every screen (`renderColophon` in `js/app.js`).
 
-- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev), "Donate" in the header after
-  Share (what for in its hover text) ("Ko-fi" alone on a phone), a line in the footer and the end of
-  the About block's "Is it free?" answer (`KOFI` in `js/app.js`, `tools/pages-text.js`; as the
-  sister site decided, its design/03-redesign.md step 1d). A grub (the game's own picture, out of
-  its jar, `assets/effects/grub-free.png`) perches on every screen's frame by its top-right corner,
-  sitting on the frame's line, a link to Ko-fi too: it hops once when a screen is arrived at and on
-  hover, never with reduced motion; on hover it shows the link's name beside it, on the frame's
-  line (none on a phone) (`renderPerch` in `js/app.js`; the sister site's is
-  its caravan flea). On Home the grub comes down to a small plaque under the completion's bar
-  ("Donate" and "to keep the site up to date") on the first visit after a save is read (the import leaves
-  `hollow.fresh` in the session; leaving Home spends it) and on every visit from 85% on; the frame
-  has no grub there then (`askHtml` in `js/app.js`; ported from the sister's design/121). Never Ko-fi's widget: it loads third-party scripts, and the privacy
-  notice says there are none.
+- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev). At the right of the tabs, on
+  every screen and in Free mode, in the bar that stays on top, a small plaque: Geo (the game's money),
+  "Donate" and "to keep the site up to date". On Home the same plaque is under the completion's bar
+  instead, on the first visit after a save is read (the import leaves `hollow.fresh` in the session;
+  leaving Home spends it) and on every visit from 85% on; the bar has none while that one shows
+  (`askLink`, `askHtml` and `renderBarAsk` in `js/app.js`). Its Geo hops once when the page opens
+  (Home's, each time it's arrived at) and on hover, never with reduced motion. Under 1160 px the bar
+  has no room, and on Charms and Combat its right holds the build's figures, so there it's "Donate"
+  in the header after Share, what for in its hover text. Also a line in the footer and the end of
+  the About block's "Is it free?" answer (`KOFI` in `js/app.js`, `tools/pages-text.js`). Ported from
+  the sister site (its #242), as Albert chose on design/46-donate-plaque-variants.html (21 December
+  2026). Never Ko-fi's widget: it loads third-party scripts, and the privacy notice says there are
+  none.
+- **The repo**: plain links to GitHub (`REPO` in `js/app.js`): the header's, from 1200 px, and the
+  footer's three: reporting a bug, a star beside Ko-fi, and "Code on GitHub" in its last row, with
+  Privacy and the legal notice (design/45, as the sister site's step 1j).
 
 - **Numbers and data**: [hollowknight.wiki](https://hollowknight.wiki/) and the
   [Spanish wiki on Fandom](https://hollowknight.fandom.com/es/), both under
@@ -2317,6 +2356,7 @@ linking to the repo), in the footer under every screen
   [SIL Open Font License 1.1](../assets/fonts/OFL.txt).
 - **The QR code**: [Project Nayuki's QR Code generator](https://www.nayuki.io/page/qr-code-generator-library)
   (MIT), vendored in `js/vendor/qrcodegen.js` with its licence at the top.
+- **The apps' marks in Share**: [Simple Icons](https://simpleicons.org/) (CC0); each is its owner's trademark.
 - **Code**: MIT ([`LICENSE`](../LICENSE)). It covers only the code, not any of the above.
 
 If you hold rights over something here and want it removed, open an issue or write to
@@ -2330,8 +2370,12 @@ for (LSSI art. 22.2, ePrivacy art. 5.3), and never leaves it:
 
 - `localStorage`: the `hollow.*` keys (saves, charms, journal, progress, preferences).
 - `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions, and
-  `hollow.handoff`, where a game handed to a phone went, through the reload.
-- IndexedDB: the save-file handle, only after "Follow the game" (`js/live.js`).
+  `hollow.handoff`, where a game handed to a phone went, through the reload; `hollow.mended`, so
+  the page reloads itself only once when a screen fails to draw (an old file next to a new one
+  after a deploy: `mend()` in `js/app.js` downloads the page's scripts and styles again past the
+  cache first).
+- IndexedDB (`hollow-live`): a copy of each imported save (so a slot is read again when the
+  site learns something new) and, only after "Follow the game", the save-file handle (`js/live.js`).
 - Save files are read in the browser; nothing is uploaded. The game handed to a phone travels in
   the link's hash, which no server receives (GitHub Pages and Footworn see only the path).
 - `hollow.device`: four random bytes, this computer's half of a handed game's id, so the phone

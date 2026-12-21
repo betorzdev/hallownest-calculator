@@ -114,14 +114,16 @@
   const areaVars = (a) => { const lt = (R.AREAS[a] || {}).light || 'crossroads';
     return `--area-l: var(--area-${lt}-light); --area-m: var(--area-${lt}-mid); --area-d: var(--area-${lt}-deep);`; };
 
-  /* The link to the game's file: live, paused (a click to go on), the file gone, or none: imported
+  /* The link to the game's file: live, paused (a click to go on), the file gone or blocked (the
+     browser won't read it by itself: Import, to drag it in again), or none: imported
      and not following it (the game's all the same: it isn't changed here, App.saveLock). */
   function linkLine(n) {
     const lv = App.liveInfo();
     if (lv) {
-      const btn = lv.state === 'paused' ? 'liveResume' : lv.state === 'lost' ? 'liveRelink' : '';
+      const btn = lv.state === 'paused' ? 'liveResume' : lv.state === 'lost' || lv.state === 'blocked' ? 'liveRelink' : '';
+      const label = lv.state === 'blocked' ? 'saveImportShort' : btn;
       return `<span class="hm-live is-${lv.state}"><i class="nav-live is-${lv.state}"></i>${esc(t('liveState_' + lv.state))}</span>
-        ${btn ? `<button type="button" class="btn btn-primary" data-act="${btn}">${esc(t(btn))}</button>` : ''}`;
+        ${btn ? `<button type="button" class="btn btn-primary" data-act="${btn}">${esc(t(label))}</button>` : ''}`;
     }
     // A copy that came by the QR hand-off is a copy from the computer, never followed.
     if (App.handoffIs && App.handoffIs(n)) return `<span class="hm-live">${esc(t('homeHandedOver'))}</span>`;

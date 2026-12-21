@@ -163,6 +163,13 @@
      the Hunter's notes in his handwriting. Only what the game shows, plus what's needed to
      mark it. Encountered and not completed, the notes are there but can't be read: blurred
      ink under "Defeat N more to decipher…". On completing it, the ink settles (hjInk). */
+  /* Its area, and the way onto the Map: the round pin the lists carry, at the end of the area's
+     line, both centred; alone in that place with no area (design/52, 4 A, the sister's #86). */
+  function zoneHtml(r, zone) {
+    const pin = App.mapPinHtml ? App.mapPinHtml('foe:' + r.id, pick(hjNameOf(r))) : '';
+    if (zone) return `<p class="hj-zone${pin ? ' has-pin' : ''}"><span${NT}>${esc(pick(zone))}</span>${pin}</p>`;
+    return pin ? `<p class="hj-map">${pin}</p>` : '';
+  }
   function hjPageHtml(id = App.hjCursor) {
     const r = HJ.ROW[id];
     if (!r) return '';
@@ -197,8 +204,7 @@
       ${control ? `<div class="hj-mark">${control}</div>` : ''}
       <div class="hj-art ${s.seen ? '' : 'is-shadow'} ${r.id === 'seal-of-binding' ? 'is-medal' : ''}"${area ? ` data-area="${area}"` : ''}><img src="${hjArt(r, s)}" alt="" onerror="this.classList.add('is-missing')"><span class="hj-folio" aria-hidden="true">${esc(t('hjFolio', { n: App.NF[0].format(r.n) }))}</span></div>
       <h3 class="hj-page-name"${NT}>${esc(pick(hjNameOf(r)))}</h3>
-      ${zone ? `<p class="hj-zone"${NT}>${esc(pick(zone))}</p>` : ''}
-      ${App.mapLinkHtml ? `<p class="hj-map">${App.mapLinkHtml('foe:' + r.id, pick(hjNameOf(r)))}</p>` : ''}
+      ${zoneHtml(r, zone)}
       <img class="hj-fleur" src="${D.art('hunter', 'fleur')}" alt="" width="237" height="37">
       <div class="hj-text">${text}</div>`;
   }
