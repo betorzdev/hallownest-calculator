@@ -27,7 +27,8 @@
     presetMax:      { es: 'Todo al máximo', en: 'Everything maxed' },
     presetMaxHint:  { es: 'Todas las mejoras permanentes al máximo, todos los amuletos conseguidos y todo el equipo y los objetos clave; conserva los amuletos que llevas', en: 'Every permanent upgrade maxed, every charm found and all the equipment and key items; keeps the charms you wear' },
     share:          { es: 'Compartir', en: 'Share' },
-    shareHint:      { es: 'Copia el enlace a la web', en: 'Copy the link to the site' },
+    shareHint:      { es: 'Envía la web a alguien', en: 'Send the site to someone' },
+    copyLink:       { es: 'Copiar enlace', en: 'Copy link' },
     // The donation link (js/app.js, KOFI), the same word at every width: short; what the money is for
     // goes in its hint, and on the plaques (askLink) under it (ported from the Silksong sibling's
     // design/121 and #242; Hollow Knight's text has no donation, so written for context).
@@ -47,9 +48,13 @@
     footData:       { es: 'Datos de {wiki} y de la {wikiEs}, bajo {lic}.',
                       en: 'Data from {wiki} and the {wikiEs}, under {lic}.' },
     footWikiEs:     { es: 'wiki en español', en: 'Spanish wiki' },
-    footMade:       { es: 'Hecho por Albert. ¿Un número mal, una traducción rara o un fallo? Escribe a {mail}.',
-                      en: 'Made by Albert. A wrong number, an odd translation or a bug? Write to {mail}.' },
-    footSupport:    { es: '¿Te es útil? Dona en {kofi} para mantener la web al día.', en: 'Is it useful to you? Donate on {kofi} to keep the site up to date.' },
+    footMade:       { es: 'Hecho por Albert. ¿Un número mal, una traducción rara o un fallo? Escribe a {mail} o {issue}.',
+                      en: 'Made by Albert. A wrong number, an odd translation or a bug? Write to {mail} or {issue}.' },
+    footIssue:      { es: 'avisa en GitHub', en: 'report it on GitHub' },
+    footSupport:    { es: '¿Te es útil? Dona en {kofi} para mantener la web al día, o déjale una {star}.',
+                      en: 'Is it useful to you? Donate on {kofi} to keep the site up to date, or leave it a {star}.' },
+    footStar:       { es: 'estrella en GitHub', en: 'star on GitHub' },
+    footCode:       { es: 'Código en GitHub', en: 'Code on GitHub' },
     // The privacy notice under it, folded (docs/guide.md, "Privacy"). No game source: written for context.
     footPrivacy:    { es: 'Privacidad', en: 'Privacy' },
     // The legal notice, folded beside it (LSSI art. 10; docs/guide.md, "Privacy"): who runs the site, now that it takes donations.
@@ -151,7 +156,6 @@
     handoff:        { es: 'Tu partida en el móvil', en: 'Your game on your phone' },
     handoffShort:   { es: 'En el móvil', en: 'On your phone' },
     handoffScan:    { es: 'Apunta la cámara del móvil al código', en: 'Point your phone\'s camera at it' },
-    handoffCopy:    { es: 'Copiar enlace', en: 'Copy link' },
     handoffSaved:   { es: 'guardada el {when}', en: 'saved {when}' },
     handoffMaking:  { es: 'Preparando el código…', en: 'Making the code…' },
     handoffNoCode:  { es: 'No se ha podido preparar el código', en: 'The code couldn\'t be made' },
@@ -680,6 +684,7 @@
 
     /* Notices */
     linkCopied:     { es: 'Enlace copiado', en: 'Link copied' },
+    linkCopiedDiscord: { es: 'Enlace copiado: pégalo en Discord', en: 'Link copied: paste it in Discord' },
     copyThis:       { es: 'Copia este enlace:', en: 'Copy this link:' },
     toastOvercharm: { es: 'Sobrecarga: recibes el doble de daño', en: 'Overcharmed: you take double damage' },
     toastPinned:    { es: 'Build fijada como referencia', en: 'Build pinned as the reference' },
