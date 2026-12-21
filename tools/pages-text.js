@@ -24,10 +24,11 @@ const LABELS = {
   about: { es: 'Sobre esta página', en: 'About this page' },
 };
 
-/* The preview card's image (assets/site/og.jpg) is the same on every page; its description. */
+/* The preview card's image, one per language (assets/site/card.jpg, card-es.jpg, drawn by
+   tools/site-card.py), the same on every page of it; its description. */
 const OG_ALT = {
-  es: 'La pantalla Partida: descansas en Ciudad de Lágrimas, la finalización, el tiempo jugado y lo encontrado desde el último banco',
-  en: 'The Your game screen: resting at City of Tears, the completion, the time played, and what was found since the last bench',
+  es: 'El Caballero descansando en un banco sobre el mapa de Hallownest, lleno de marcas, y el nombre de la web: Calculadora de Hallownest',
+  en: 'The Knight resting on a bench over the map of Hallownest, full of marks, and the site\'s name: Hallownest Calculator',
 };
 
 const PAGES = [

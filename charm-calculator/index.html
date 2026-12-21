@@ -17,10 +17,10 @@
 <meta property="og:title" content="Hollow Knight charm calculator: damage, hits and notches · Hallownest Calculator">
 <meta property="og:description" content="Equip Hollow Knight's charms and see how each of the Knight's stats changes: nail damage, hits per boss, soul, healing and spells, synergies included.">
 <meta property="og:url" content="https://hallownestcalculator.com/charm-calculator/">
-<meta property="og:image" content="https://hallownestcalculator.com/assets/site/og.jpg">
+<meta property="og:image" content="https://hallownestcalculator.com/assets/site/card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Your game screen: resting at City of Tears, the completion, the time played, and what was found since the last bench">
+<meta property="og:image:alt" content="The Knight resting on a bench over the map of Hallownest, full of marks, and the site's name: Hallownest Calculator">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
   "name": "Hallownest Calculator",
   "alternateName": "Calculadora de Hallownest",
   "url": "https://hallownestcalculator.com/",
-  "image": "https://hallownestcalculator.com/assets/site/og.jpg",
+  "image": "https://hallownestcalculator.com/assets/site/card.jpg",
   "description": "Follow your real Hollow Knight game live: the 112% item by item, the game's map with what you're missing, and a charm calculator.",
   "applicationCategory": "GameApplication",
   "operatingSystem": "Any",
@@ -101,15 +101,15 @@
      when opened locally. -->
 <script async src="https://footworn.betorzdev.workers.dev/footworn.js" data-site="hallownest"></script>
 <meta name="theme-color" content="#07090e">
-<link rel="icon" href="assets/site/icon-48.png" sizes="48x48" type="image/png">
-<link rel="icon" href="assets/site/icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="assets/site/icon-voidheart-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/site/icon-voidheart-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/site/apple-touch-icon.png">
 <!-- Back from clearing the save you were in (js/app-saves.js, land): the page starts veiled, so the
      reload isn't seen jumping from the top to the row; it comes in once the row is in place. The
      same entering a game (leave): it fades in, like the game's loading screen lifting. -->
 <script>try { if (sessionStorage.getItem('hollow.cleared') || sessionStorage.getItem('hollow.entered')) document.documentElement.classList.add('is-landing'); } catch (e) { /* no veil */ }</script>
-<link rel="stylesheet" href="css/tokens.css?v=9e83beff">
-<link rel="stylesheet" href="css/app.css?v=910b1524">
+<link rel="stylesheet" href="css/tokens.css?v=fe1ed30f">
+<link rel="stylesheet" href="css/app.css?v=9fc601b8">
 </head>
 <body>
 <div class="page">
@@ -118,9 +118,9 @@
     <nav class="nav" id="nav" aria-label="Screens">
       <div class="nav-tabs">
         <a class="nav-tab nav-hj nav-home" id="nav-home" data-act="view" data-value="home" href="#view=home"><span class="nav-lbl">Your game</span><span class="nav-num"></span></a>
-        <a class="nav-tab nav-inv" data-act="view" data-value="inventory" href="#view=inventory">Inventory</a>
-        <a class="nav-tab nav-hj nav-pg" id="nav-pg" data-act="view" data-value="progress" href="#view=progress"><span class="nav-lbl">Progress</span><span class="nav-num"></span></a>
         <a class="nav-tab" data-act="view" data-value="map" href="#view=map">Map</a>
+        <a class="nav-tab nav-hj nav-pg" id="nav-pg" data-act="view" data-value="progress" href="#view=progress"><span class="nav-lbl">Progress</span><span class="nav-num"></span></a>
+        <a class="nav-tab nav-inv" data-act="view" data-value="inventory" href="#view=inventory">Inventory</a>
         <a class="nav-tab nav-hj" id="nav-hj" data-act="view" data-value="journal" href="#view=journal"><span class="nav-lbl">Journal</span><span class="nav-num"></span></a>
         <a class="nav-tab" data-act="view" data-value="godhome" href="#view=godhome">Godhome</a>
         <span class="nav-sep" aria-hidden="true"></span>
@@ -171,8 +171,8 @@
 </div>
 <div class="overcharm-fx" id="overcharm-fx" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="js/i18n.js?v=91535b11"></script>
-<script src="js/data.js?v=cc14e469"></script>
+<script src="js/i18n.js?v=f4ae320e"></script>
+<script src="js/data.js?v=3ae0801b"></script>
 <script src="js/enemies.js?v=0c530b80"></script>
 <script src="js/journal.js?v=ee50ec7d"></script>
 <script src="js/pantheons.js?v=3291c007"></script>
@@ -196,24 +196,24 @@
 <script src="js/fight.js?v=e1a0c323"></script>
 <script src="js/codec.js?v=5de90d88"></script>
 <script src="js/changes.js?v=fd7b47fa"></script>
-<script src="js/saves.js?v=b3ba81d5"></script>
-<script src="js/savefile.js?v=87a19055"></script>
-<script src="js/live.js?v=3eaed438"></script>
+<script src="js/saves.js?v=5ba61e52"></script>
+<script src="js/savefile.js?v=93c92667"></script>
+<script src="js/live.js?v=7780acb7"></script>
 <script src="js/handoff.js?v=a7429c78"></script>
-<script src="js/app.js?v=3306715c"></script>
-<script src="js/app-charms.js?v=a2b70f3b"></script>
+<script src="js/app.js?v=904f8ac4"></script>
+<script src="js/app-charms.js?v=9da7db5a"></script>
 <script src="js/app-game.js?v=a882398f"></script>
-<script src="js/app-arena.js?v=a6570bf1"></script>
-<script src="js/app-hall.js?v=b31fade7"></script>
+<script src="js/app-arena.js?v=e496fdd8"></script>
+<script src="js/app-hall.js?v=e265d36e"></script>
 <script src="js/app-pantheons.js?v=b8540270"></script>
-<script src="js/app-journal.js?v=eee2e3a0"></script>
-<script src="js/app-progress.js?v=f7913dab"></script>
-<script src="js/app-map.js?v=3519d91d"></script>
-<script src="js/app-saves.js?v=334c11a5"></script>
-<script src="js/app-home.js?v=7f15407f"></script>
+<script src="js/app-journal.js?v=5f41ab77"></script>
+<script src="js/app-progress.js?v=f242e777"></script>
+<script src="js/app-map.js?v=b8a8b6b8"></script>
+<script src="js/app-saves.js?v=9059a475"></script>
+<script src="js/app-home.js?v=27a09fc3"></script>
 <script src="js/app-knight.js?v=e6e11e36"></script>
-<script src="js/app-sister.js?v=05375e44"></script>
-<script src="js/app-handoff.js?v=970473e7"></script>
-<script src="js/app-boot.js?v=7d77aaf7"></script>
+<script src="js/app-sister.js?v=7511cf9f"></script>
+<script src="js/app-handoff.js?v=b21fc683"></script>
+<script src="js/app-boot.js?v=0ab7f18f"></script>
 </body>
 </html>

@@ -26,6 +26,9 @@ const ROOT = path.join(__dirname, '..');
 const SITE = 'https://hallownestcalculator.com/';
 const LANGS = ['en', 'es'];
 
+/* The preview card's image: the page's language's (tools/site-card.py). */
+const ogImage = (lang) => SITE + 'assets/site/' + (lang === 'es' ? 'card-es.jpg' : 'card.jpg');
+
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const plain = (s) => s.replace(/<[^>]+>/g, '');
 /* A page's path from the site's root: '' for the English home, 'es/' for the Spanish one. */
@@ -37,14 +40,16 @@ const fullTitle = (page, lang) => page.title[lang] + ' · ' + BRAND[lang];
 /* What the site calls a page (js/app.js, pageKey): its view, and the tab it opens on if it has one. */
 const pageKey = (p) => (p.view || '') + (p.tab ? ':' + p.tab : '');
 
-/* The About block: the heading with the query, the text, the questions and the other pages. */
+/* The About block: the heading with the query, the text, the questions and the other pages.
+   Under Your game it comes folded (js/app.js, renderAbout; design/49, 3 A): still in the page for
+   search engines, its button put in by the script. */
 function about(page, lang) {
   const faq = page.faq.map((f) => `    <h3>${f.q[lang]}</h3>\n    <p>${f.a[lang]}</p>`).join('\n');
   const more = PAGES.filter((p) => p !== page)
     .map((p) => `      <li><a href="${rel(p, lang) || './'}" data-page="${pageKey(p)}">${p.link[lang]}</a></li>`).join('\n');
   // Indented to sit in index.html's .shell, where the region's markers are.
   return `<!-- about -->
-<section class="about" id="about" lang="${lang}" aria-labelledby="about-h">
+<section class="about${(page.view || 'home') === 'home' ? ' is-folded' : ''}" id="about" lang="${lang}" aria-labelledby="about-h">
   <h1 id="about-h">${(page.h1 || page.title)[lang]}</h1>
 ${page.body.map((p) => `  <p>${p[lang]}</p>`).join('\n')}
   <div class="about-faq">
@@ -95,6 +100,8 @@ function build(html, page, lang) {
     [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(fullTitle(page, lang))}">`],
     [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(page.description[lang])}">`],
     [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url(page, lang)}">`],
+    [/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${ogImage(lang)}">`],
+    [/"image": "[^"]*"/, `"image": "${ogImage(lang)}"`],
     [/<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${attr(OG_ALT[lang])}">`],
     [/<meta property="og:locale" content="[a-z_A-Z]+">\n<meta property="og:locale:alternate" content="[a-z_A-Z]+">/,
       `<meta property="og:locale" content="${lang === 'es' ? 'es_ES' : 'en_US'}">\n<meta property="og:locale:alternate" content="${other === 'es' ? 'es_ES' : 'en_US'}">`],
