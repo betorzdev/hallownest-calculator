@@ -55,6 +55,7 @@ google-chrome --headless --hide-scrollbars --allow-file-access-from-files \
 - **The bottom ~88 px of `--window-size` are always black**: add 88 to the height you need.
 - **Below 500 px wide** the capture crops instead of reflowing: only through `debug.html?w=390`, never `--window-size=390,…`.
 - **Tall iframes (≳2500 px) go black past the fold**: shift with `top=` (negative `marginTop`), `scrollTo` doesn't repaint.
+- **`&ls=` breaks through Chrome's command line** on this machine: the build's `%26` arrives as `&` and breaks the JSON. Load the save from a `.js` harness, or use `npm run drive`.
 - The README builds and their parameters: memory `readme-screenshots`.
 
 ## Mouse vs touch

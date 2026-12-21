@@ -39,6 +39,6 @@ taken there is carried over, not reopened.
    Options keep the page's letters, recommended first. If Albert likes none, draw a second round
    (`NNb`) with what he did pick fixed in place. Every design decision goes through a page, even a
    "fix" that changes a look; only purely technical choices may be asked without one.
-6. **Build what was decided.** Then add the decision to `design/README.md`'s table (options,
-   choice, date). Don't commit a variants page unless it records a decision; otherwise delete it
-   once built. Close with `/finish`.
+6. **Build what was decided.** Then add the decision as one line in `design/README.md`'s table
+   (options, choice, date). A variants page is never committed: delete it once the step is built.
+   Close with `/finish`.
