@@ -52,7 +52,7 @@
      fresh: the view has just opened, and its steps come in one after another. */
   const imp = { n: 0, os: 'win', state: 'idle', file: null, fresh: false, copied: 0, copiedAt: 0, sync: true, follow: false };
   /* The link with the game (js/live.js): the linked slots ({ n: file name }, read once at boot),
-     and the active slot's watcher and what it says: '' (not linked), 'live', 'paused' or 'lost'. */
+     and the active slot's watcher and what it says: '' (not linked), 'live', 'paused', 'blocked' or 'lost'. */
   const live = { links: {}, ready: false, n: 0, name: '', state: '', watcher: null };
   // The picker for the game's save: it remembers the folder (id) from one pick to the next.
   /* Game Pass keeps a save as a file with a long name and no extension (see SYSTEMS below), which a
@@ -458,7 +458,9 @@
      what the watcher takes: asked on the picker's handle, nothing would be granted. Only when
      the slot is the one you're in (ask): another one is entered with a reload, which forgets
      the permission anyway. Refused or dismissed, the link stays, paused, with the notice's
-     Resume. → the record for liveStart, or null if the browser wouldn't keep the link. */
+     Resume. Where the browser won't read the stored copy even so (a file dragged in from
+     ~/Library: js/live.js), this page follows the handle it was given, which it does read; a later
+     visit can't. → the record for liveStart, or null if the browser wouldn't keep the link. */
   async function link(n, handle, name, stamp, ask) {
     const stored = { handle, name, stamp };
     if (!(await L.links.put(n, stored))) return null;
@@ -467,7 +469,7 @@
     const rec = await L.links.get(n);
     if (!rec || !rec.handle) return stored;
     if (ask) try { await rec.handle.requestPermission({ mode: 'read' }); } catch (e) { /* the watcher says paused */ }
-    return rec;
+    return (await L.fileSource(rec.handle, parseSave).read(stamp)).state === 'blocked' ? { ...rec, handle } : rec;
   }
 
   /* Going into a game, seen: the slot's nail catches the light and its masks glow. Then the page
@@ -897,9 +899,15 @@
       onState(s) { live.state = s; trackLiveState(s); render(); },
     });
   }
-  /* The notice above the screen when the link needs you: paused (a click to go on) or the file gone.
+  /* The notice above the screen when the link needs you: paused (a click to go on), the file gone,
+     or one the browser won't let the site read by itself (only dragging it in again brings it).
      Nothing's wrong with the game, so it's drawn as the import notice's line, not as a warning box. */
   App.liveBanner = () => {
+    if (live.state === 'blocked') return `<div class="banner is-run is-hint" role="status">
+      <span class="banner-tag">${esc(t('importHintTag'))}</span>
+      <span class="banner-text">${esc(t('liveBlocked', { file: live.name }))}</span>
+      <button type="button" class="btn btn-primary" data-act="liveRelink">${esc(t('saveImportShort'))}</button>
+    </div>`;
     if (live.state !== 'paused' && live.state !== 'lost') return '';
     const paused = live.state === 'paused';
     return `<div class="banner is-run is-hint" role="status">
