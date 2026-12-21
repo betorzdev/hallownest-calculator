@@ -634,7 +634,7 @@
             </ul>
           </div>
           <a class="text-btn mh-link mh-git" href="${REPO}" target="_blank" rel="noopener" title="${esc(t('footCode'))}"${NT}>${GITHUB}GitHub</a>
-          <a class="text-btn mh-link mh-support" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}" aria-label="${esc(t('support'))}"><span class="support-long">${esc(t('support'))}</span><span class="support-short">Ko-fi</span></a>
+          <a class="text-btn mh-link mh-support" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}">${esc(t('support'))}</a>
         </div>
       </div>
       <div class="mh-brand">
@@ -756,18 +756,14 @@
 
   // Where donations go: a plain link, never Ko-fi's widget (it loads third-party scripts; docs/guide.md, "Privacy").
   const KOFI = 'https://ko-fi.com/betorzdev';
-  /* The grub out of its jar (assets/effects/grub-free.png, the Map's grubs): on every screen's
-     frame by its top-right corner, a plain link to Ko-fi, sitting on the frame's line. It hops once
-     when a screen is arrived at and on hover; still otherwise (css/app.css, .support-perch). The
-     sister site's is its caravan flea. The header's link has had no grub since the sister's
-     design/121 (its clicks were a sixth of the frame's). */
-  const GRUB = 'assets/effects/grub-free.png';
-  let perchView = null, perchHopUntil = 0;
-  /* The ask (ported from the sister's design/121): the grub comes down from the frame to a small
-     plaque under Home's completion, on the first visit to Home after a save is read (the import
-     sets FRESH_KEY, which the reload carries; leaving Home spends it) and on every visit from 85%
-     on, where those who click are (Albert's choice; Silksong's is Act 3 or 100%). Where it shows,
-     the frame has no grub: it came down. */
+  /* The ask (ported from the sister's #242; design/46-donate-plaque-variants.html, 21 Dec 2026): a
+     small plaque that says «Donar» and what for, with Geo, the game's money. It's at the right of
+     the tabs on every screen, in the bar that stays on top, and under Home's completion on the first
+     visit to Home after a save is read (the import sets FRESH_KEY, which the reload carries; leaving
+     Home spends it) and on every visit from 85% on, where those who click are (Albert's choice;
+     Silksong's is Act 3 or 100%). Where that one shows, the bar's steps aside: one ask at a time.
+     Under 1160px, and where the bar carries the build's figures (Charms, Combat), the header's link
+     is the one instead (css/app.css, .nav-ask). */
   const FRESH_KEY = 'hollow.fresh';
   const ASK_FROM = 85;
   let fresh = false;
@@ -779,24 +775,20 @@
     if (fresh) return true;
     try { return HK.completion.count({ build: App.state, owned: App.owned, book: App.hjBook(), progress: App.progress }).total >= ASK_FROM; } catch (e) { return false; }
   }
-  App.askHtml = () => (asking() ? `<a class="hm-ask" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}">
-      <img src="${GRUB}" alt="" width="44" height="46"><span class="hm-ask-t"><b>${esc(t('supportAsk'))}</b><span>${esc(t('supportWhy'))}</span></span></a>` : '');
-  function renderPerch() {
-    const sec = screenOf(prefs.view);
-    const line = sec && sec.querySelector(':scope > .frame-line, :scope > * > .frame-line');   // the frame's own box: the section, or the body in it
-    const body = line && line.parentElement;
-    if (!body) return;
-    if (asking()) { const old = body.querySelector(':scope > .support-perch'); if (old) old.remove(); perchView = prefs.view; return; }
-    const arrived = perchView !== prefs.view;   // a screen the paint left alone (the Journal's) keeps its grub: it hops again
-    perchView = prefs.view;
-    if (arrived) perchHopUntil = performance.now() + 1600;   // a repaint right after arriving (the Saves screen's) doesn't cut the hop short
-    const perch = body.querySelector(':scope > .support-perch');
-    if (perch) {
-      if (arrived) { perch.classList.remove('is-hop'); void perch.offsetWidth; perch.classList.add('is-hop'); }
-      return;
-    }
-    body.insertAdjacentHTML('beforeend', `<a class="support-perch${performance.now() < perchHopUntil ? ' is-hop' : ''}" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}" aria-label="${esc(t('support'))}">
-      <img src="${GRUB}" alt="" width="44" height="46"><span class="support-say" aria-hidden="true"><span class="support-long">${esc(t('support'))}</span><span class="support-short">Ko-fi</span></span></a>`);
+  const askLink = (cls) => `<a class="ask${cls}" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t('supportHint'))}">
+      <img src="${D.art('items', 'geo')}" alt="" width="62" height="62"><span class="ask-t"><b>${esc(t('support'))}</b><span>${esc(t('supportWhy'))}</span></span></a>`;
+  App.askHtml = () => (asking() ? askLink(' hm-ask is-hop') : '');
+  /* The bar's: its Geo hops once when the page opens, not again on each change of screen. It's only
+     rewritten when the language changes, so the focus and the motion aren't lost. */
+  let barHopped = false;
+  function renderBarAsk() {
+    const old = el.nav.querySelector(':scope > .nav-ask');
+    if (asking()) { if (old) old.remove(); return; }
+    if (old && old.dataset.lang === prefs.lang) return;
+    if (old) old.remove();
+    el.nav.insertAdjacentHTML('beforeend', askLink(' nav-ask' + (barHopped ? '' : ' is-hop')));
+    el.nav.lastElementChild.dataset.lang = prefs.lang;
+    barHopped = true;
   }
   // Who runs the site, for the legal notice (LSSI art. 10).
   const OWNER = 'betorzdev';
@@ -840,8 +832,8 @@
       </div>`;
   }
 
-  /* The screen bar, in two groups: your game (Your game with the link's state, the Inventory, Progress with your
-     completion, the Map, the Journal with your completed ones, the Hall) and, after a thin rule,
+  /* The screen bar, in two groups: your game, by visits (Your game with the link's state, the Map,
+     Progress with your completion, the Inventory, the Journal with your completed ones, Godhome) and, after a thin rule,
      the tools (Charms, Combat). Below 900 px the eight don't fit: they stay on one line that
      slides sideways (css), every screen by its name, and the current one is brought into view
      (navIntoView). It lives in index.html and here only its texts and which one is active change:
@@ -1082,7 +1074,32 @@
     try { fn(); } catch (e) {
       console.error(e);
       track('error', errorProps(name, e));
+      mend();
     }
+  }
+  /* The cure for that mix: a painter that throws has every script and style of the page downloaded
+     again past the cache (cache: 'reload' leaves the new ones in it) and the page reloaded, once a
+     session (a sessionStorage flag, as js/app-boot.js's), so an error of our own never loops. With no
+     storage, or over file://, where nothing is cached that way, it does nothing. If a download fails
+     the page stays as it is: the rest of it works, and a reload offline would lose that too.
+     (Ported from the Silksong site, which met it on 14-Dec-2026.) */
+  const MENDED = 'hollow.mended';
+  async function mend() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      if (sessionStorage.getItem(MENDED)) return;
+      sessionStorage.setItem(MENDED, '1');
+    } catch (e) { return; }
+    const files = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((n) => n.src || n.href)
+      .filter((u) => u.startsWith(location.origin + '/'));
+    try {
+      await Promise.all(files.map(async (u) => {
+        const r = await fetch(u, { cache: 'reload' });
+        if (!r.ok) throw new Error(u);
+        await r.blob();   // read whole, or it isn't kept
+      }));
+    } catch (e) { return; }
+    location.reload();
   }
   /* What the counter gets of it, enough to find it: the part, the message's first 64 characters
      (all Footworn keeps of a value) and the script and line it was thrown from (past its ?v=). */
@@ -1106,7 +1123,7 @@
     safely('progress', App.renderProgress);
     if (prefs.view === 'journal') safely('journal', () => { if (App.hjSec.querySelector('.hj-list')) App.paintHunter(); else App.renderHunter(); });
     showScreen();
-    safely('perch', renderPerch);          // the grub on the frame of the screen just shown
+    safely('ask', renderBarAsk);           // the plaque at the right of the tabs, unless Home's shows
     App.bandCheck();                       // the arena's band measures the stage once it's visible
     App.hjFit();
     // On entering the Journal, the entry you're reading shows in its list (already visible, so it can be measured).
@@ -1128,7 +1145,7 @@
     if (prefs.view !== was) App.hallTablet = false;
     // Nor is the Map's full screen: leaving the Map leaves it (js/app-map.js).
     if (prefs.view !== was && App.pgmFullOff) App.pgmFullOff();
-    // Leaving Home spends the ask that came with an import (renderPerch, above).
+    // Leaving Home spends the ask that came with an import (asking, above).
     if (was === 'home' && prefs.view !== 'home') fresh = false;
     if (prefs.view === 'journal' && was !== 'journal') App.hjEnter = true;
     // Entering combat does what opening it used to: the fight, ready, and with no enemy the
@@ -1253,11 +1270,11 @@
     if (menuOpen && !ev.target.closest(MENUS[menuOpen])) headMenu('');
     const app = ev.target.closest('[data-share]');
     if (app) { track('share', { via: app.dataset.share }); if (!app.dataset.act) headMenu(''); }
-    /* The donation link, wherever it is: `at` says which (header, frame: the grub on the screen's
-       frame, ask: the plaque under Home's completion, footer, about: the About block's answer),
-       and `other` one placed nowhere of those. */
+    /* The donation link, wherever it is: `at` says which (header, bar: the plaque at the right of the
+       tabs, ask: the one under Home's completion, footer, about: the About block's answer), and
+       `other` one placed nowhere of those. */
     const kofi = ev.target.closest(`a[href="${KOFI}"]`);
-    if (kofi) track('support', { at: kofi.closest('#masthead') ? 'header' : kofi.closest('.support-perch') ? 'frame'
+    if (kofi) track('support', { at: kofi.closest('#masthead') ? 'header' : kofi.closest('.nav-ask') ? 'bar'
       : kofi.closest('.hm-ask') ? 'ask' : kofi.closest('#colophon') ? 'footer' : kofi.closest('#about') ? 'about' : 'other' });
     // The repo's links: the header's, and the footer's three (its code, the star and where to report a bug).
     const git = ev.target.closest(`a[href^="${REPO}"]`);
@@ -1480,8 +1497,9 @@
   /* The game's keys changed underneath (js/live.js: the real game saved): every screen reads them
      again, as the boot does (js/app-boot.js), and repaints, without reloading the page. A
      half-done pantheon keeps its charms, as on opening a link. The pinned build and the run are
-     the site's own and a real save doesn't touch them (HK.saves.sync). */
-  function reloadGame() {
+     the site's own and a real save doesn't touch them (HK.saves.sync). quiet: the same save read
+     again by today's code (js/app-saves.js refreshSlots), nothing arrived, so nothing lights up. */
+  function reloadGame(quiet = false) {
     App.loadMarks();
     App.loadDoor();
     App.loadJournal();
@@ -1496,8 +1514,8 @@
     persist();
     recompute();
     // What arrived lights up, as after any change (App.was): a charm found, one now worn.
-    App.was = { state: kept, owned: ownedWas, progress: progressWas };
-    if (App.knight) App.knight.onSave(progressWas.bench);   // his pin walks the map to the new bench (js/app-knight.js)
+    App.was = quiet ? null : { state: kept, owned: ownedWas, progress: progressWas };
+    if (App.knight) App.knight.onSave(quiet ? null : progressWas.bench);   // his pin walks the map to the new bench (js/app-knight.js)
     render();
     App.was = null;
   }

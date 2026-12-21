@@ -1242,6 +1242,17 @@
     },
     pgmUnfocus() { focus = null; editing = false; selected = ''; render(); },
   });
+  /* The focus's other ways out, besides «Salir»: the Map's tab in the bar while on the Map, and Esc
+     once nothing nearer takes it (the search's own Esc and full screen claim it first, so their
+     handlers run before this one). Ported from the Silksong site. */
+  const toView = actions.view;
+  actions.view = (node) => {
+    if (focus && node.dataset.value === 'map' && prefs.view === 'map' && node.closest && node.closest('#nav, .masthead')) actions.pgmUnfocus();
+    toView(node);
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented && focus && prefs.view === 'map') { e.preventDefault(); actions.pgmUnfocus(); }
+  });
 
   /* ── The search, over the map: everything it can show (the hidden layers' and what you have
      too) and the map's own titles, matched by name and place, whatever the case and the accents.
@@ -1500,7 +1511,7 @@
     else if (prefs.view === 'map') { vb = null; applyView(); }    // in, or out by its button: fitted to the window as it is now
   });
   // Esc where the browser doesn't take it (filling the window); the search's own Esc comes first.
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && full && !e.defaultPrevented) setFull(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && full && !e.defaultPrevented) { e.preventDefault(); setFull(false); } });
 
   Object.assign(actions, {
     pgmFull() { setFull(!full); },

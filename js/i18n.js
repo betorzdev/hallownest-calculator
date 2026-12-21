@@ -29,14 +29,11 @@
     share:          { es: 'Compartir', en: 'Share' },
     shareHint:      { es: 'Envía la web a alguien', en: 'Send the site to someone' },
     copyLink:       { es: 'Copiar enlace', en: 'Copy link' },
-    // The donation link after Share (as the sister site, its design/03-redesign.md step 1d): the full
-    // label on a wide screen, Ko-fi alone on a phone.
-    // Short; what the money is for goes in its hint (ported from the Silksong sibling's design/121;
-    // Hollow Knight's text has no donation, so written for context).
+    // The donation link (js/app.js, KOFI), the same word at every width: short; what the money is for
+    // goes in its hint, and on the plaques (askLink) under it (ported from the Silksong sibling's
+    // design/121 and #242; Hollow Knight's text has no donation, so written for context).
     support:        { es: 'Donar', en: 'Donate' },
     supportHint:    { es: 'Donar en Ko-fi para mantener la web al día', en: 'Donate on Ko-fi to keep the site up to date' },
-    // The ask under Home's completion (js/app.js, askHtml): the word, then what it's for.
-    supportAsk:     { es: 'Donar', en: 'Donate' },
     supportWhy:     { es: 'para mantener la web al día', en: 'to keep the site up to date' },
     // The sister site's link (js/app-sister.js): the game's title, as it's sold in both languages; its
     // hint names the sister in each (Telalejana is Pharloom in the game's Spanish: HEART_OF_PHARLOOM_NAME).
@@ -68,8 +65,8 @@
                       en: 'Donations on {kofi} are voluntary and unlock nothing: the site is the same for everyone.' },
     footPrivNone:   { es: 'Esta web no usa cookies ni rastreadores.',
                       en: 'This site uses no cookies and no trackers.' },
-    footPrivLocal:  { es: 'Lo que marcas (partidas, amuletos, diario, preferencias) se guarda solo en este navegador; si pones «Seguir al juego», también el acceso a tu archivo de guardado.',
-                      en: 'What you mark (saves, charms, journal, preferences) is kept only in this browser; if you turn on "Follow the game", so is the access to your save file.' },
+    footPrivLocal:  { es: 'Lo que marcas (partidas, amuletos, diario, preferencias) se guarda solo en este navegador, con una copia de cada partida que importas; si pones «Seguir al juego», también el acceso a tu archivo de guardado.',
+                      en: 'What you mark (saves, charms, journal, preferences) is kept only in this browser, with a copy of each save you import; if you turn on "Follow the game", so is the access to your save file.' },
     footPrivSaves:  { es: 'Tus archivos de guardado se leen aquí mismo y no se suben a ningún sitio; el código que lleva tu partida al móvil la lleva en el propio enlace, que no llega a ningún servidor.',
                       en: 'Your save files are read right here and never uploaded anywhere; the code that takes your game to your phone carries it in the link itself, which reaches no server.' },
     footPrivCount:  { es: 'Las visitas se cuentan con {gc}: páginas, desde dónde llegas, navegador y sistema, ancho de pantalla, idioma, país, qué pantallas abres y qué botones y enlaces pulsas. Si has cargado una partida, cada uno de esos registros lleva también tu porcentaje de completado. El dueño las ve como recuentos por día y, las de hoy, una a una con la hora al minuto. No guarda tu IP ni usa cookies.',
@@ -219,6 +216,7 @@
     liveFollows:    { es: 'Sigue a {file}', en: 'Follows {file}' },
     liveState_live: { es: 'en vivo', en: 'live' },
     liveState_paused: { es: 'en pausa', en: 'paused' },
+    liveState_blocked: { es: 'sin acceso', en: 'no access' },
     liveState_lost: { es: 'sin archivo', en: 'file missing' },
     liveFollow:     { es: 'Seguir al juego', en: 'Follow the game' },
     liveFollowShort: { es: 'Seguir', en: 'Follow' },                 // the same, on a phone
@@ -229,6 +227,8 @@
        es translation; es-419 says «Permitir en cada visita»). */
     livePaused:     { es: 'Esta partida sigue a {file}, pero el navegador vuelve a pedir permiso para leerlo. Elige «Permitir en todas las visitas» y no lo pedirá más.',
                       en: 'This save follows {file}, but the browser asks again for permission to read it. Choose "Allow on every visit" and it won\'t ask again.' },
+    liveBlocked:    { es: 'Este navegador no deja que una web lea {file} por su cuenta en la carpeta donde está. Vuelve a importarlo, arrastrándolo, para poner la partida al día.',
+                      en: 'This browser doesn\'t let a site read {file} by itself in the folder it\'s in. Import it again, dragging it in, to bring the save up to date.' },
     liveResume:     { es: 'Reanudar', en: 'Resume' },
     liveResumeNo:   { es: 'Sin permiso, la partida no sigue al juego', en: 'Without permission, the save doesn\'t follow the game' },
     liveLost:       { es: 'No se encuentra {file}: la partida conserva lo que tenía y vuelve a seguir al juego en cuanto el archivo aparezca.',

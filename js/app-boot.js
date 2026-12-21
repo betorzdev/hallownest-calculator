@@ -87,5 +87,6 @@
   render();
   safely('knight', App.knight.start);   // the Knight on the page, from now on (js/app-knight.js)
   safely('sister', App.sister.start);   // and Hornet on the sister site's link, when it shows (js/app-sister.js)
+  safely('refresh', App.refreshSlots);  // every save kept is read again by today's code (js/app-saves.js)
   safely('live', App.liveStart);        // the slot linked to the game's file starts following it (js/app-saves.js)
 })();

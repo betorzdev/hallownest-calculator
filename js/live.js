@@ -2,11 +2,15 @@
    The page keeps a handle to the game's save file (File System Access) and reads it again each
    time the game writes it, which is on resting at a bench and on quitting: "at each bench", not
    real time. No DOM and no language: js/app-saves.js paints what this says.
-   Three pieces:
+   The pieces:
      canLive()             whether this browser can do it here (the picker, IndexedDB, not inside
                            a cross-origin iframe, which can't open the picker)
      links                 the handles, one per slot, in IndexedDB (a handle can't go in
                            localStorage), each with the file's stamp when it was last taken in
+     games                 the save each slot was last read from, and the one before it, so the
+                           slot is read again when the site learns something new (js/app-saves.js
+                           refreshSlots); IndexedDB, as a save is too big for localStorage. Ported
+                           from the sister site (its #67)
      watch(opts)           a generic watcher: asks opts.read() every 2 s, also while the tab is hidden
                            (playing full screen hides it: the site is up to date when you come back)
                            (and at once on coming back to it) and reports what it finds. The file
@@ -26,14 +30,20 @@
    'granted' (given in another tab, or for every visit). Nor does the picker's grant reach the copy
    read back from IndexedDB, even on the same page: whoever stores a handle asks on the stored
    copy, in the click, and hands that copy to the watcher (js/app-saves.js, link()). Ported from
-   the sister site (its #235 and #236, 1 Dec 2026). */
+   the sister site (its #235 and #236, 1 Dec 2026).
+   The permission isn't all: since Chrome 159 getFile() also refuses, with the permission granted, a
+   file in one of the folders it keeps sites out of (~/Library, where the game saves on macOS; on
+   Windows AppData\Local and Program Files, but not LocalLow, where the game saves there), as its
+   picker did. Only the handle of a file dragged in is let through, not its stored copy. Asking again
+   can't help, so that's 'blocked', never 'paused' (ported from the sister site's #281, 14 Dec 2026:
+   a player on a Mac pressed Resume 60 times there). */
 (() => {
   'use strict';
   const HK = globalThis.HK || (globalThis.HK = {});
 
   const MS = 2000;
   const LOST_AFTER = 10000, SLOW = 12000;
-  const DB = 'hollow-live', STORE = 'links';
+  const DB = 'hollow-live', LINKS = 'links', GAMES = 'games';
 
   function topLevel() {
     try { return window.top === window || !!window.top.location.href; } catch (e) { return false; }
@@ -45,55 +55,64 @@
     try { return 'showOpenFilePicker' in window && 'indexedDB' in window && topLevel() && !handheld(); } catch (e) { return false; }
   }
 
-  /* ── The handles, in IndexedDB ────────────────────────────────────────
+  /* ── The handles and the saves, in IndexedDB ──────────────────────────
      links.get(n) → { handle, name, stamp } or null; stamp = { lastModified, size } of the file
-     the slot last took in. Every failure resolves to nothing: without IndexedDB there's no link. */
+     the slot last took in. games.get(n) → { now, prev } or null, each { pd, sd, saved } as
+     js/savefile.js read() and toSnapshot() take them (prev null until the game saves again).
+     Every failure resolves to nothing: without IndexedDB there's no link and no copy. Version 2
+     adds the games store; a database made by version 1 keeps its links. */
   let dbp = null;
   function db() {
     if (!dbp) {
       dbp = new Promise((ok, ko) => {
         let r;
-        try { r = indexedDB.open(DB, 1); } catch (e) { ko(e); return; }
-        r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-        r.onsuccess = () => ok(r.result);
+        try { r = indexedDB.open(DB, 2); } catch (e) { ko(e); return; }
+        r.onupgradeneeded = () => {
+          for (const s of [LINKS, GAMES]) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s);
+        };
+        // A newer page in another tab upgrading the database gets it: this one opens it again when it next needs it.
+        r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; ok(r.result); };
         r.onerror = () => ko(r.error);
       });
       dbp.catch(() => { dbp = null; });
     }
     return dbp;
   }
-  async function idb(mode, fn) {
+  async function idb(store, mode, fn) {
     const d = await db();
     return new Promise((ok, ko) => {
-      const tx = d.transaction(STORE, mode);
-      const req = fn(tx.objectStore(STORE));
+      const tx = d.transaction(store, mode);
+      const req = fn(tx.objectStore(store));
       tx.oncomplete = () => ok(req && req.result);
       tx.onerror = () => ko(tx.error);
       tx.onabort = () => ko(tx.error);
     });
   }
   const safe = (p, def) => p.then((v) => v, () => def);
-  const links = {
-    get: (n) => safe(idb('readonly', (s) => s.get(n)), null).then((v) => v || null),
-    put: (n, rec) => safe(idb('readwrite', (s) => s.put(rec, n)).then(() => true), false),
-    drop: (n) => safe(idb('readwrite', (s) => s.delete(n)).then(() => true), false),
-    // The slots that are linked, as { n: name }.
-    all: () => safe(new Promise((ok, ko) => {
-      db().then((d) => {
-        const out = {};
-        const tx = d.transaction(STORE, 'readonly');
-        const req = tx.objectStore(STORE).openCursor();
-        req.onsuccess = () => {
-          const c = req.result;
-          if (!c) return;
-          out[c.key] = (c.value && c.value.name) || '';
-          c.continue();
-        };
-        tx.oncomplete = () => ok(out);
-        tx.onerror = () => ko(tx.error);
-      }, ko);
-    }), {}),
-  };
+  // Every record of a store, as { n: what(record) }.
+  const every = (store, what) => safe(new Promise((ok, ko) => {
+    db().then((d) => {
+      const out = {};
+      const tx = d.transaction(store, 'readonly');
+      const req = tx.objectStore(store).openCursor();
+      req.onsuccess = () => {
+        const c = req.result;
+        if (!c) return;
+        out[c.key] = what(c.value);
+        c.continue();
+      };
+      tx.oncomplete = () => ok(out);
+      tx.onerror = () => ko(tx.error);
+    }, ko);
+  }), {});
+  const table = (store) => ({
+    get: (n) => safe(idb(store, 'readonly', (s) => s.get(n)), null).then((v) => v || null),
+    put: (n, rec) => safe(idb(store, 'readwrite', (s) => s.put(rec, n)).then(() => true), false),
+    drop: (n) => safe(idb(store, 'readwrite', (s) => s.delete(n)).then(() => true), false),
+  });
+  // links.all(): the slots that are linked, as { n: name }.
+  const links = { ...table(LINKS), all: () => every(LINKS, (v) => (v && v.name) || '') };
+  const games = { ...table(GAMES), all: () => every(GAMES, (v) => v) };
   // dropHandheld(): on a phone or tablet, forget any link stored before (silently).
   async function dropHandheld() {
     if (!handheld() || !('indexedDB' in window)) return;
@@ -106,15 +125,15 @@
 
   /* ── The file as a source ─────────────────────────────────────────────
      read(since) → { state: 'live' } when nothing changed since that stamp; { state: 'live', stamp,
-     data } when it did and parse() took it; { state: 'paused' } without permission; { state: 'lost' }
-     when the file is gone. A file that can't be read or that parse() refuses (caught mid-write)
-     counts as unchanged: the next tick tries again. */
+     data } when it did and parse() took it; { state: 'paused' } without permission; { state: 'blocked' }
+     when the browser refuses the file with the permission granted; { state: 'lost' } when it's gone.
+     A file that can't be read or that parse() refuses (caught mid-write) counts as unchanged: the
+     next tick tries again. */
   function fileSource(handle, parse) {
+    const permission = async () => { try { return await handle.queryPermission({ mode: 'read' }); } catch (e) { return 'denied'; } };
     return {
       name: handle.name,
-      async permission() {
-        try { return await handle.queryPermission({ mode: 'read' }); } catch (e) { return 'denied'; }
-      },
+      permission,
       async request() {
         try { return await handle.requestPermission({ mode: 'read' }); } catch (e) { return 'denied'; }
       },
@@ -123,7 +142,8 @@
         // Gone, or no permission; anything else (the game holding the file while it writes) is tried again.
         try { file = await handle.getFile(); } catch (e) {
           const why = e && e.name;
-          return { state: why === 'NotFoundError' ? 'lost' : why === 'NotAllowedError' || why === 'SecurityError' ? 'paused' : 'live' };
+          if (why === 'NotAllowedError' || why === 'SecurityError') return { state: await permission() === 'granted' ? 'blocked' : 'paused' };
+          return { state: why === 'NotFoundError' ? 'lost' : 'live' };
         }
         const stamp = stampOf(file);
         if (sameStamp(stamp, since)) return { state: 'live' };
@@ -136,8 +156,8 @@
 
   /* ── The watcher ──────────────────────────────────────────────────────
      watch({ source, since, onData(data, stamp), onState(state) }) → { resume(), stop(), check() }.
-     state: 'live' | 'paused' | 'lost'; paused goes back to live by itself when the permission
-     comes back (wake). onData is awaited before the next check, and whatever it
+     state: 'live' | 'paused' | 'blocked' | 'lost'; paused goes back to live by itself when the
+     permission comes back (wake); blocked is only read again on coming back to the tab. onData is awaited before the next check, and whatever it
      does with the stamp is its business: the watcher only remembers it to compare. A miss (the
      file not there) turns 'lost' only once the misses in a row span lostAfter; while lost it
      checks every slow, and the file found again is 'live' and taken in. ms, slow, lostAfter and
@@ -152,7 +172,7 @@
       try { onState(s); } catch (e) { /* the page's problem */ }
     };
     async function check() {
-      if (stopped || busy || (state !== 'live' && state !== 'lost')) return;
+      if (stopped || busy || (state !== 'live' && state !== 'lost' && state !== 'blocked')) return;
       busy = true;
       try {
         const r = await source.read(since);
@@ -176,9 +196,9 @@
       if (state === 'live') every(ms); else set('live');
       check();
     }
-    // Back on the tab: a read at once if live or lost; if paused, a look at the permission (asking needs a click).
+    // Back on the tab: a read at once if live, lost or blocked; if paused, a look at the permission (asking needs a click).
     const wake = () => {
-      if (state === 'live' || state === 'lost') { check(); return; }
+      if (state === 'live' || state === 'lost' || state === 'blocked') { check(); return; }
       if (state !== 'paused' || document.visibilityState === 'hidden') return;
       source.permission().then((p) => { if (!stopped && state === 'paused' && p === 'granted') run(); });
     };
@@ -204,6 +224,6 @@
     };
   }
 
-  HK.live = { MS, LOST_AFTER, SLOW, canLive, dropHandheld, links, fileSource, watch, stampOf, sameStamp };
+  HK.live = { MS, LOST_AFTER, SLOW, canLive, dropHandheld, links, games, fileSource, watch, stampOf, sameStamp };
   if (typeof module !== 'undefined' && module.exports) module.exports = HK.live;
 })();

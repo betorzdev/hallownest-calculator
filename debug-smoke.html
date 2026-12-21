@@ -397,8 +397,8 @@ f.addEventListener('load', async () => {
     ok('an old "#view=game" link opens the Inventory, and the URL then says it by its name', visible() === 'gear' && w.location.hash.indexOf('view=inventory') >= 0, visible() + ' · ' + w.location.hash);
     await goto('map');
     ok('the Map starts at its normal size', visible() === 'pg' && !q('#pg').classList.contains('is-big') && q('.pgm-big').getAttribute('aria-pressed') === 'false');
-    // From the Inventory's tab, so rightwards: the run itself may already be over under virtual time.
-    ok('the Knight moved along the bar to under Map, facing right (running or sat again)', knightBy('map') && !knight().classList.contains('is-left') && /is-(run|sit)/.test(knight().className),
+    // From the Inventory's tab, so leftwards (the Map comes before it on the bar): the run itself may already be over under virtual time.
+    ok('the Knight moved along the bar to under Map, facing left (running or sat again)', knightBy('map') && knight().classList.contains('is-left') && /is-(run|sit)/.test(knight().className),
        knight() ? knight().style.translate + ' ' + knight().className : 'no knight');
     // The easter egg: a click and he focuses soul (standing, the glow), then sits again.
     await wait(2500); knight().click();
