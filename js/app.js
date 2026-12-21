@@ -794,8 +794,8 @@
       </details>`;
   }
 
-  /* The screen bar, in two groups: your game (Your game with the link's state, the Inventory, Progress with your
-     completion, the Map, the Journal with your completed ones, the Hall) and, after a thin rule,
+  /* The screen bar, in two groups: your game, by visits (Your game with the link's state, the Map,
+     Progress with your completion, the Inventory, the Journal with your completed ones, Godhome) and, after a thin rule,
      the tools (Charms, Combat). Below 900 px the eight don't fit: they stay on one line that
      slides sideways (css), every screen by its name, and the current one is brought into view
      (navIntoView). It lives in index.html and here only its texts and which one is active change:

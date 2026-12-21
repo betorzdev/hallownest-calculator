@@ -47,8 +47,9 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   the right; and the strip under it, close to the screen bar, with «Silksong ↗» on its left and
   the language and *Share* on its right.
 - **The screen bar**, which stays stuck at the top, **in two groups** (`design/10-restructure.md`):
-  your game as the save says it —**Your game · Inventory · Progress · Map · Journal · Godhome**— and, after a
-  thin rule, the tools —**Charms · Combat**—. In the serif and in lowercase; the one you're viewing
+  your game as the save says it (**Your game · Map · Progress · Inventory · Journal · Godhome**, in the
+  order people visit them: Footworn, December 2026) and, after a thin rule, the tools (**Charms ·
+  Combat**). In the serif and in lowercase; the one you're viewing
   is marked by the Knight, who sits under its title ("The Knight" below), with no rule of its
   own; on a phone, where he isn't on the bar, an accent rule lies under it on the bar's bottom
   edge like a page tab. Progress carries your completion ("58 %")
