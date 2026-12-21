@@ -26,7 +26,7 @@ test('the link goes to the sister\'s own domain', () => {
 
 test('every move she plays is in js/hornet-moves.js, with its strip', () => {
   const names = new Set([...src.matchAll(/\b(?:play|loop|show)\('([\w-]+)'/g)].map((m) => m[1]));
-  assert.ok(names.size >= 10, 'found her moves in the script');
+  assert.ok(names.size >= 6, 'found her moves in the script');
   for (const n of names) {
     const m = HORNET.MOVES[n];
     assert.ok(m, `${n} is in js/hornet-moves.js`);

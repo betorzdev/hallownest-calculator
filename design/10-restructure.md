@@ -41,6 +41,10 @@ hidden:
    **Godhome** takes the Hall of Gods and the Pantheons out of Combat, as its two tabs (one place
    in the game, Albert's call on 26 September), with their fights inside; Combat is the arena
    alone. The mini-HUD only shows with the tools, and in Godhome while you fight.
+   On 21 December 2026 the first group was put in the order people visit it (Footworn, 21 Nov
+   to 21 Dec: Map 3,422, Progress 2,465, Inventory 1,342, Journal 1,175, Godhome 431), as the
+   sister did (pharloom-calculator #126): *Your game · Map · Progress · Inventory · Journal ·
+   Godhome*. Your game stays first, where the site starts (option A of three drawn for Albert).
 4. **Same name** (Hallownest Calculator: the address and the search ranking stay), but the
    title, the description, the og:image and the README sell the live tracker first and the
    calculator second.

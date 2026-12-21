@@ -378,6 +378,13 @@
     return { why: why === 'unreadable' || why === 'notSave' || why === 'io' ? why : 'unreadable', ext, kind };
   }
 
-  HK.savefile = { CHARM_OF_NUM, JOURNAL_PD, HALL_PD, decrypt, unwrap, read, owned, build, journal, hall, door, toSnapshot, meta, importProps };
+  /* A deep copy of plain data (objects, arrays, values). structuredClone where the browser has it;
+     an old one lacks it (Chrome for Android before 98, an app's old webview), and there the
+     fight's undo threw. js/app-arena.js copies its undo steps with it. */
+  const copy = (v) => Array.isArray(v) ? v.map(copy)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v;
+  const clone = typeof structuredClone === 'function' ? (v) => structuredClone(v) : copy;
+
+  HK.savefile = { clone, CHARM_OF_NUM, JOURNAL_PD, HALL_PD, decrypt, unwrap, read, owned, build, journal, hall, door, toSnapshot, meta, importProps };
   if (typeof module !== 'undefined' && module.exports) module.exports = HK.savefile;
 })();

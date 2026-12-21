@@ -47,8 +47,9 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   the right; and the strip under it, close to the screen bar, with «Silksong ↗» on its left and
   the language and *Share* on its right.
 - **The screen bar**, which stays stuck at the top, **in two groups** (`design/10-restructure.md`):
-  your game as the save says it —**Your game · Inventory · Progress · Map · Journal · Godhome**— and, after a
-  thin rule, the tools —**Charms · Combat**—. In the serif and in lowercase; the one you're viewing
+  your game as the save says it (**Your game · Map · Progress · Inventory · Journal · Godhome**, in the
+  order people visit them: Footworn, December 2026) and, after a thin rule, the tools (**Charms ·
+  Combat**). In the serif and in lowercase; the one you're viewing
   is marked by the Knight, who sits under its title ("The Knight" below), with no rule of its
   own; on a phone, where he isn't on the bar, an accent rule lies under it on the bar's bottom
   edge like a page tab. Progress carries your completion ("58 %")
@@ -131,16 +132,14 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   language, in a new tab; on a phone (below 600 px) it's in the strip under the title, on the
   left, with room above it for her (and the brand row hangs from its top, so a title that takes two lines still leaves it). Instead of an underline it carries a silk thread, drawn in a
   layer under the masthead's letters (`.sis-lay.is-back`, z-index 0 under the masthead's 1).
-  Hornet comes **once per visit** (sessionStorage `hollow.sisterShown`), and only with the masthead
-  in view: she floats down on her Drifter's Cloak onto the word, closes it, sweeps her needle
-  (Challenge Strong), and the thread weaves through the letters and cinches into that underline,
-  which glints while the word breathes in bone three times (`--dur-sister-call`). Then she stays
+  Hornet is already on the word from the first paint, standing, with the thread drawn as its
+  underline (there's no arrival: she used to float down once per visit and weave it, removed on
+  Albert's word on 21 Dec 2026). She stays
   on the link, breathing (the game's Idle at a third of its speed, there and back: at 12 frames a
   second it read as a fidget at her size): every 15–25 s (masthead in view, tab visible) she shakes out her cloak, looks up, plays
   the Needolin or sits; she watches the mouse over the masthead and spins into guard while it's on
   the link. Clicking it (`track('sister', { to: 'pharloom' })`: `to` is the sister's Footworn id, drawn as a crossing to its quarter) opens the sister and she
-  stays, as the sister's Knight does on its link to here. Reloading in
-  the same visit, she's just standing there. With `prefers-reduced-motion` there's no arrival and no
+  stays, as the sister's Knight does on its link to here. With `prefers-reduced-motion` there's no
   life: she stands on the link. Her moves are the game's own
   (`js/hornet-moves.js`, `assets/hornet/`, by `tools/extract-hornet.py`): strips at a third of the
   game's size shown at half that (~36 px standing), each placed by her pivot; one-shot moves step on
@@ -609,7 +608,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
   (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
-  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
+  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused`, `blocked` (the browser refuses the file with the permission given) or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
   same (`track()` in `js/app.js`).
 - The other pages — the same page again at the addresses people search for, since search
@@ -835,7 +834,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   site's lists in `test/savefile.test.js`, which also makes a `.dat` with Node's AES and reads it back.
 - `js/live.js` — a slot kept in step with the game's file: whether the browser can
   (`canLive()`), the file handles per slot in IndexedDB (`hollow-live`) with the stamp last taken
-  in, and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
+  in, the save each slot was read from (`games`, read again at startup by today's code), and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
   screen hides it; the browser spaces a hidden tab's timers out, and coming back checks at once). No DOM and no language;
   the plan and what was checked on Windows are in `design/08-live-sync.md`, and `debug-live.html`
   is the probe that checked it.
@@ -1292,6 +1291,7 @@ doesn't have its HUD icon, so it's the game's blue shell (`Baldur_Shell_Trigger.
 
 **Godhome** (`view=godhome`) is its own screen, in your game's group, with two tabs, **PANTHEONS |
 HALL OF GODS**, the rule between them over the diamond: in the game both are in the same place.
+From the keyboard, Tab reaches the selected tab and the arrows, Home and End move to the other and open it.
 Combat, the arena, stays with the tools.
 
 The Hall of Gods is the second tab. As in the game: one
@@ -1925,7 +1925,8 @@ on Cornifer's map). It's the tablet chosen among three variants in
   enemy's rooms): **focus** — only those on the map, fitted to them, and the search field over it
   saying what they are (its picture, its name, how many and how many you're missing; on a phone
   the counts go to the row under it), with a × to leave (*Exit*), as a map app keeps your search in
-  its box. A tap on the field types a new search: picking a result replaces the focus, and leaving
+  its box. Escape leaves it too (once the search's own Escape or full screen have taken theirs), and
+  so does the Map's tab in the bar while you're on the Map. A tap on the field types a new search: picking a result replaces the focus, and leaving
   it empty (or Escape) brings the focus back. Beside it, ‹ i of n › steps through them (the missing
   first, the nearest to your bench first), reading «– of n» before the first step. Either way, the pins you came to see ring out three
   times as you arrive (a ring in the pins' bone swelling out and fading, `--dur-arrive` each; with
@@ -2103,6 +2104,16 @@ masks, the nails and the buttons line up from one slot to the next.
     the Dream Nail awakened and the Seer ascended, Grimm's banishment, the Godtuner, the
     pantheons cleared and a fragile charm left with the Divine (`js/completion.js`).
   The pantheon in progress and the pinned build aren't in the game: the slot starts without them.
+  The site keeps what it read (and, when the game saves while it's followed, the save before it)
+  in the browser's IndexedDB (`hollow-live`, its `games` store), and reads it again on each visit
+  (`js/app-saves.js refreshSlots`, `js/saves.js refresh`): a mark, a check or a count the site
+  learns after the import (a reader fix, a new kind of mark on the Map) shows as the game has it,
+  with no need to import the file again, quietly (nothing lights up, nothing is "since last time").
+  Only when the copy is the save the slot holds (the same moment and play time); the site's own
+  keys (the pantheon in progress, the pinned build, the achievements marked by hand) stay. A save
+  imported before that copy existed (December 2026) has none: it stays as it was until it's
+  imported again or, followed, the game saves. Clearing a slot drops its copy. Ported from the
+  sister site (its #67).
 - **Keep in sync with the game**: where the browser can hand the page the file itself (Chrome
   and Edge on a computer, over `file://` or the web; not Firefox, Safari, a phone or inside an
   embedded frame), *Choose file* and dropping keep a handle to it, and the preview carries, under
@@ -2115,10 +2126,10 @@ masks, the nails and the buttons line up from one slot to the next.
   progress (which keeps its charms, as on opening a link) and the pinned build stay. A file
   caught mid-write is ignored and read again on the next check. Only the save you're in
   follows its file; another linked one catches up on entering it.
-  The slot's card says *Follows user1.dat* and, on the one you're in, **live**, **paused** or
-  **file missing**, with *Stop following*. The header's save selector says it on every screen:
+  The slot's card says *Follows user1.dat* and, on the one you're in, **live**, **paused**, **no
+  access** or **file missing**, with *Stop following*. The header's save selector says it on every screen:
   under *Save n*, the rule's diamond and the state, lit in bone and breathing while live,
-  hollow in the notice's tint when paused or missing (on a phone, the diamond before *Save n*,
+  hollow in the notice's tint when paused, without access or missing (on a phone, the diamond before *Save n*,
   under the Knight); its tooltip names the file. Chrome takes the permission to read the file back
   after a reload (or a new visit), 5 minutes with the page in the background or the site's last tab
   closed, and after 16 h at most: the link is **paused**, and a notice above the screen says so
@@ -2127,7 +2138,13 @@ masks, the nails and the buttons line up from one slot to the next.
   that save (refused, the import view opens as usual). The notice tells the player to choose
   «Permitir en todas las visitas» ("Allow on every visit"), after which the browser stops asking;
   and when the permission is back without a click (chosen so before, or given in another tab),
-  coming back to the tab resumes the link by itself. A file missing for a moment (the game, or
+  coming back to the tab resumes the link by itself. Since Chrome 159 the browser also refuses,
+  with the permission given, a file in a folder it keeps sites out of: `~/Library`, where the game
+  saves on macOS. A file dragged in from there is followed while that page stays open; after a
+  reload the link is **no access**, and the notice (and Your game's card) asks to import it again,
+  dragging it in, with *Import* (the import view for that slot; no *Resume*: it could never work).
+  The site looks at the file again only on coming back to the tab, never asking in a loop (ported
+  from the sister site's #281, 21 Dec 2026). A file missing for a moment (the game, or
   Steam Cloud, replacing it as it saves) changes nothing: only after about 10 s of misses in a row
   is it **file missing**, with a notice that the save keeps what it had and *Pick it again* (the
   import view for that slot), and the site still looks for it every 12 s and on coming back to
@@ -2336,8 +2353,12 @@ for (LSSI art. 22.2, ePrivacy art. 5.3), and never leaves it:
 
 - `localStorage`: the `hollow.*` keys (saves, charms, journal, progress, preferences).
 - `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions, and
-  `hollow.handoff`, where a game handed to a phone went, through the reload.
-- IndexedDB: the save-file handle, only after "Follow the game" (`js/live.js`).
+  `hollow.handoff`, where a game handed to a phone went, through the reload; `hollow.mended`, so
+  the page reloads itself only once when a screen fails to draw (an old file next to a new one
+  after a deploy: `mend()` in `js/app.js` downloads the page's scripts and styles again past the
+  cache first).
+- IndexedDB (`hollow-live`): a copy of each imported save (so a slot is read again when the
+  site learns something new) and, only after "Follow the game", the save-file handle (`js/live.js`).
 - Save files are read in the browser; nothing is uploaded. The game handed to a phone travels in
   the link's hash, which no server receives (GitHub Pages and Footworn see only the path).
 - `hollow.device`: four random bytes, this computer's half of a handed game's id, so the phone
