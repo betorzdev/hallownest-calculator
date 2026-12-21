@@ -1049,6 +1049,7 @@
     hjLeftLbl:      { es: 'Muertes que te faltan', en: 'Defeats left' },
     hjLeftShort:    { es: 'Faltan {n}', en: '{n} left' },
     hjNotYet:       { es: 'Aún no la has encontrado.', en: 'You have not encountered it yet.' },
+    hjNearest:      { es: 'Lo más cerca', en: 'Nearest' },   // the nearest of its areas from your bench, written for context (the sister site's)
     hjStart:        { es: 'Viene completa con el Diario.', en: 'It comes complete with the Journal.' },
     hjInspect:      { es: 'Se consigue inspeccionándolo:', en: 'You get it by inspecting it:' },
     hjInspectOr:    { es: 'O inspeccionando su cadáver:', en: 'Or by inspecting its corpse:' },

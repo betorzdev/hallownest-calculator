@@ -504,6 +504,9 @@
   const brackets = '<span class="frame-line" aria-hidden="true"></span>' + bkCorners('');
   // A card inside a screen (the Hall's plaque, the arena's Journal page): its curls alone, small.
   const corners = bkCorners(' is-small');
+  /* A detail card as a small screen of its own (the Journal's page: design/53-detail-cards-variants.html,
+     1A): the screens' line with the small curls, its name on the plaque (PLAQUE) astride the top. */
+  const cardFrame = '<span class="frame-line" aria-hidden="true"></span>' + corners;
   /* The title's plaque: a double outline with pointed ends, stretched to the title, filled with the
      panel's black so the frame's top line goes behind it. */
   const PLAQUE = '<svg class="screen-plaque" viewBox="0 0 100 30" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><polygon class="is-outer" points="6,1 94,1 99.5,15 94,29 6,29 0.5,15" vector-effect="non-scaling-stroke"/><polygon class="is-inner" points="8,4 92,4 96.5,15 92,26 8,26 3.5,15" vector-effect="non-scaling-stroke"/></svg>';
@@ -1526,7 +1529,7 @@
     NEED_KEY, NT, namedSrc, esc, load, save, rebuildNF, pctSpace, fmtValue, fmtStat, fmtStatRich, sign,
     masksText, notchText, spellArt, shortOf, badgeText, goodClass, deltaChip, changeChip, prefs, loadPrefs,
     savePrefs, justWorn, justFound, splitHash, here, hashFor, loadState, persist, compareLabel, compute, impact, recompute, commit, bindAllFx,
-    brackets, corners, PLAQUE, switchHtml, chevron, cross, lens, tick, FLEURS, rule, emptyHtml, screenHead, hudHtml, restoreFocus, focusDescriptor, safely, render, go, navTo, screenOf,
+    brackets, corners, cardFrame, PLAQUE, switchHtml, chevron, cross, lens, tick, FLEURS, rule, emptyHtml, screenHead, hudHtml, restoreFocus, focusDescriptor, safely, render, go, navTo, screenOf,
     darkCls, underNav, toast, track, actions, isMaxOwned, loadOwned, saveOwned, isOwned, fragileAway, isBroken, charmArt, withFixed, isFixed, setOwned, loadProgress, saveProgress, setProgress, setFeats, loadAccount, setAccount, reloadGame,
     saveLock, edits });
 })();

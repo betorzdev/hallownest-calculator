@@ -250,7 +250,8 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   What went under the title (the Inventory's starting points, the import's lead) opens the screen
   under the plaque (`.screen-lead`). A band that runs edge to edge (the Charms' band, Your game's
   title card) stops at the line (`--bleed`). A card inside a screen (the Hall's plaque, the arena's
-  Journal page) has the curls alone, small (`corners`).
+  Journal page) has the curls alone, small (`corners`); your game's Journal page is a small screen of
+  its own, the line too and its name on the plaque (`cardFrame`).
 - **Block headings** (`.block-head`, every screen): «◇ SPELLS ———— 5/6»: a hollow diamond in the
   section's lamp, the heading in Cinzel capitals and a rule running to what follows it (a count, a
   note, All · None), at the end.
@@ -1075,7 +1076,10 @@ scoreboard in a row, the enemy, their attacks before yours, and the log.
   in one hue family darkening towards you, the upper mid-tone at the top, the lower one in the
   middle and black at the foot, where the black rocks catch a hairline of the area's accent. It
   fades to black at the sides and the top, so it reads as a lit place and not as a box, and a
-  pale, neutral light behind the enemy lifts its silhouette. Godhome and the Radiance, the two
+  pale, neutral light behind the enemy lifts its silhouette. Its artwork goes at its own size,
+  188 px tall at most (132 on a phone) and **never larger than its own pixels**: stretched to that
+  height, 19 of the 51 bosses blurred (Zote ×1.83, Hornet ×1.81, the False Knight ×1.49), and a
+  Crawlid stood taller than the Knight. Godhome and the Radiance, the two
   bright ones, go at a little over half. False Knight
   stands in the Crossroads' blue, Hornet in Greenpath's green, the Crystal Guardian in Crystal
   Peak's violet, the Hive Knight in the Hive's amber, the Sisters of Battle in Godhome's gold;
@@ -1087,8 +1091,8 @@ scoreboard in a row, the enemy, their attacks before yours, and the log.
   Godhome recreates each arena. Only the scene is tinted: the title card, the bar and the
   figures stay in bone. A common enemy's area is the first place its wiki page's
   «Location» section names, as its region of the game's map (the Mantis Youth, the Fungal Wastes;
-  the Kingsmould, the White Palace; the Sibling, the Abyss), and your game's Journal shows it under
-  each name. The arena's card doesn't: there it's beside the point. Two turn up
+  the Kingsmould, the White Palace; the Sibling, the Abyss), and your game's Journal shows it when
+  the Map has no place for it. The arena's card doesn't: there it's beside the point. Two turn up
   all over the kingdom (Bluggsac and Lifeseed) and keep "Hallownest"; they, and the Howling Cliffs,
   which have no measured palette, keep the plain black and the cold spotlight. Beaten, its place goes
   dark with it.
@@ -1560,13 +1564,22 @@ inside. The game's notice when marking shows fixed just below the bar.
   there, until the next change. Collapsing also drops the selection.
 - The search runs in both languages, the arrows move the entry being read and, on mobile, the
   list and the page take turns, as in the combat Journal.
-- Under each creature's name, **where it's found**: its region of the game's map (the entry's
-  zone in `js/enemies.js`), in italics, even before you've encountered it, since that's what
-  helps you go looking. The entries that aren't creatures, and Bluggsac and Lifeseed, found all
-  over the kingdom, carry none. (The site's addition: the game's Journal doesn't say it.)
-- The portrait stands in **its area's light, the same as on the arena's stage**: the area's value
-  ramp faded to black all round, with the pale neutral light behind it (a trace of it while not
-  encountered). With no area, the arena's cold spotlight.
+- **The page is a small screen of its own** (since 21 Dec 2026, after the sister site's cards;
+  `design/53-detail-cards-variants.html`, not kept): the screens' line and small curls in the
+  Journal's tint, the entry's name on the plaque astride its top and its number in the corner. The
+  drawing goes **never larger than its own pixels** (a box of 200 × 220 at most, 120 × 140 on a
+  phone; the Seal of Binding's medal at its own 96 px), on the Journal's soft light; beside it, its
+  defeats in **a ring that fills with them** (none for the entries that count no defeats) and what's
+  left in the game's words: the sentence with its number (the control, in free mode),
+  «Completed» with a tick, or its state with a hollow diamond.
+- Under them, **where it's found**: each area the Map has it in, as tags (the most places first,
+  four at most; `App.mapAreasOf`, Godhome's arenas only when it's nowhere else), even before you've
+  encountered it, since that's what helps you go looking; while it's still to do and you rest on a
+  bench, **the nearest** of them lit and named under the tags (*Nearest*: as the crow flies on the
+  game's map, the way the Map orders what it points at). With none on the Map, its region (the
+  entry's zone in `js/enemies.js`). The entries that aren't creatures, and Bluggsac and Lifeseed,
+  found all over the kingdom, carry none. (The site's addition: the game's Journal doesn't say it.)
+  The round pin to the Map closes the tags' line (alone in its place when there are no tags).
 - **All the Journal's text is the game's** (the dump of its texts, with the key alongside in
   `js/i18n.js`), with its Spanish typos; what the site writes comes in both languages.
 

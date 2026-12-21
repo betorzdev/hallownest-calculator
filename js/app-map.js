@@ -1652,6 +1652,23 @@
     },
   });
 
+  /* Where a Journal entry is (its page, js/app-journal.js): each area the Map has it in, with how
+     many places and their points, most places first. Godhome's arenas only when it's nowhere else
+     (a rematch isn't where you meet it). */
+  function mapAreasOf(target) {
+    const all = new Map([...allThings(), ...mineThings()].map((th) => [th.id, th]));
+    const by = new Map();
+    for (const id of mapTargets(target)) {
+      const th = all.get(id), a = th && R.areaOf(th.scene);
+      if (!a || !R.AREAS[a]) continue;
+      if (!by.has(a)) by.set(a, { area: a, name: R.AREAS[a], n: 0, pts: [] });
+      const x = by.get(a); x.n++; x.pts.push(th.p);
+    }
+    const out = [...by.values()].sort((x, y) => y.n - x.n);
+    return out.some((x) => x.area !== 'godhome') ? out.filter((x) => x.area !== 'godhome') : out;
+  }
+  App.mapAreasOf = mapAreasOf;
+
   // The map fitted to some points on the next paint (debug-walk.html fits it to a way).
   const fitTo = (pts) => { pendingFit = pts; vb = vb || { ...FIT }; render(); };
   Object.assign(App, { renderPgMap, pgMapAfterPaint: afterPaint, pgmIsFull: () => full, pgmFullOff: fullOff, pgmBenchPoint: benchPoint, pgmDoorPoint: doorPoint, pgmFitTo: fitTo, mapTargets, mapPinHtml, mapPin: PIN, pinned, showOnMap,
