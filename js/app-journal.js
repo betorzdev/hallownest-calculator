@@ -159,10 +159,14 @@
       ${esc(t('hjKill2'))}</p>`;
   }
 
-  /* The page, like the game's: portrait with its light, name, the flourish, the description and
-     the Hunter's notes in his handwriting. Only what the game shows, plus what's needed to
-     mark it. Encountered and not completed, the notes are there but can't be read: blurred
-     ink under "Defeat N more to decipher…". On completing it, the ink settles (hjInk). */
+  /* The page, like the game's, as a small screen of its own (design/53-detail-cards-variants.html,
+     1A 2A 3A 4A, Albert's picks of 21 Dec 2026, ported from the sister site's detail cards): the
+     Journal's frame, its curls and the entry's name on the plaque. The drawing at most its own pixels
+     (a picture from the game is never drawn larger than the file: it blurs), on a soft light, beside
+     its defeats in a ring and what's left in the game's words; under them its areas as tags, the
+     nearest from your bench lit, the way to the Map, the flourish, the description and the Hunter's
+     notes in his handwriting. Encountered and not completed, the notes are there but can't be read:
+     blurred ink. On completing it, the ink settles (hjInk). */
   function hjPageHtml(id = App.hjCursor) {
     const r = HJ.ROW[id];
     if (!r) return '';
@@ -172,7 +176,6 @@
     let text = '';
     if (s.seen && desc) text += `<p class="hj-desc">${esc(pick(desc))}</p>`;
     if (s.done && e.notes) text += `<p class="hj-notes ${hjInk === r.id ? 'is-inking' : ''}">${esc(pick(e.notes))}</p>${e.by ? `<p class="hj-by">— ${esc(pick(e.by))}</p>` : ''}`;
-    if (s.seen && !s.done && k === 'count') text += hjKillsHtml(r, s);
     if (s.seen && !s.done && e.notes) text += `<p class="hj-sealed" aria-hidden="true">${esc(pick(e.notes))}</p>`;
     if (!s.seen && k !== 'idol' && k !== 'mark') text += aside('hjNotYet');
     if (k === 'start') text += aside('hjStart');
@@ -183,24 +186,54 @@
       const n = HJ.markLeft(book);
       text += aside(n === 1 ? 'hjMarkLockedOne' : 'hjMarkLocked', { n: App.NF[0].format(n), total: App.NF[0].format(HJ.REQUIRED) });
     }
-    /* The control goes at the top, before the portrait: at the foot it sat 600 px below the edge
+    /* The control goes at the top, before the card: at the foot it sat 600 px below the edge
        of the window, and whoever came in for the first time didn't know the page can be marked. */
     const control = hjControlHtml(r, s);
-    /* Where it's found, under its name: the region of the game's map (js/enemies.js, zone), even
-       before you've met it, since that's what helps you go looking. Not for what has no place
-       (the entries that aren't creatures, and the two found all over the kingdom). */
-    const foe = F.FOE_BY_ID[r.id];
-    const zone = foe && foe.zone && foe.zone.en !== 'Hallownest' ? foe.zone : null;
-    // Its portrait stands in its area's light, the same as on the arena's stage (css: .hj-art[data-area]).
-    const area = foe && App.areaOf ? App.areaOf(foe) : '';
+    const name = pick(hjNameOf(r));
     return `<button type="button" class="btn hj-back" data-act="hjBack">‹ ${esc(t('jrBack'))}</button>
       ${control ? `<div class="hj-mark">${control}</div>` : ''}
-      <div class="hj-art ${s.seen ? '' : 'is-shadow'} ${r.id === 'seal-of-binding' ? 'is-medal' : ''}"${area ? ` data-area="${area}"` : ''}><img src="${hjArt(r, s)}" alt="" onerror="this.classList.add('is-missing')"><span class="hj-folio" aria-hidden="true">${esc(t('hjFolio', { n: App.NF[0].format(r.n) }))}</span></div>
-      <h3 class="hj-page-name"${NT}>${esc(pick(hjNameOf(r)))}</h3>
-      ${zone ? `<p class="hj-zone"${NT}>${esc(pick(zone))}</p>` : ''}
-      ${App.mapLinkHtml ? `<p class="hj-map">${App.mapLinkHtml('foe:' + r.id, pick(hjNameOf(r)))}</p>` : ''}
-      <img class="hj-fleur" src="${D.art('hunter', 'fleur')}" alt="" width="237" height="37">
-      <div class="hj-text">${text}</div>`;
+      <div class="hj-card">${App.cardFrame}<header class="inv-head screen-head">${App.PLAQUE}<h3 class="sec-title hj-page-name"${NT}>${esc(name)}</h3></header>
+        <span class="hj-folio" aria-hidden="true">${esc(t('hjFolio', { n: App.NF[0].format(r.n) }))}</span>
+        <div class="hj-card-body">
+          <div class="hj-card-top"><div class="hj-art${s.seen ? '' : ' is-shadow'}"><img src="${hjArt(r, s)}" alt="" onerror="this.classList.add('is-missing')"></div>
+            ${hjTallyHtml(r, s, k)}</div>
+          ${hjWhereHtml(r, s, name)}
+          <img class="hj-fleur" src="${D.art('hunter', 'fleur')}" alt="" width="237" height="37">
+          <div class="hj-text">${text}</div>
+        </div></div>`;
+  }
+
+  /* Beside the drawing: its defeats in a ring that fills with them (in bone: a figure), when the
+     entry counts any, and what's left in the game's words: «Defeat N more to decipher the Hunter's
+     notes.» (the control itself in free mode), «Completed», or the list's state. */
+  function hjTallyHtml(r, s, k) {
+    const need = (k === 'count' || k === 'flag') && r.kills >= 1 ? r.kills : 0;
+    const got = s.done ? need : s.seen && k === 'count' ? Math.max(0, need - s.left) : 0;
+    const st = s.done ? 'done' : s.seen ? 'seen' : 'unseen';
+    const ring = need ? `<p class="hj-ring is-${st}" style="--f:${(got / need).toFixed(3)}"><b>${App.NF[0].format(got)}</b><i class="u">/${App.NF[0].format(need)}</i></p>` : '';
+    const left = s.done ? `<p class="hj-now is-done">${App.tick}<span>${esc(t('hjDone'))}</span></p>`
+      : s.seen && k === 'count' ? hjKillsHtml(r, s)
+      : `<p class="hj-now"><i class="hj-dot" aria-hidden="true"></i><span>${esc(t(s.seen ? 'hjSeen' : 'hjUnseen'))}</span></p>`;
+    return `<div class="hj-card-id${ring ? ' has-ring' : ''}">${ring}${left}</div>`;
+  }
+
+  /* Where it is: each area the Map has it in, as tags (four at most), the nearest from your bench
+     lit and named under them while it's still to do; with none on the Map, its region (js/enemies.js
+     zone), not for what has no place. Then the way to the Map. */
+  function hjWhereHtml(r, s, name) {
+    const areas = App.mapAreasOf ? App.mapAreasOf('foe:' + r.id) : [];
+    const foe = F.FOE_BY_ID[r.id];
+    const zone = foe && foe.zone && foe.zone.en !== 'Hallownest' ? foe.zone : null;
+    const bench = App.progress && App.progress.bench, at = bench && App.pgmBenchPoint ? App.pgmBenchPoint(bench) : null;
+    const dist = (a) => Math.min(...a.pts.map((p) => Math.hypot(p[0] - at[0], p[1] - at[1])));
+    const near = !s.done && at && areas.length ? areas.reduce((x, y) => (dist(y) < dist(x) ? y : x)) : null;
+    const tags = areas.length ? areas.slice(0, 4) : zone ? [{ name: zone }] : [];
+    if (near && !tags.includes(near)) tags[tags.length < 4 ? tags.length : 3] = near;
+    const map = App.mapLinkHtml ? App.mapLinkHtml('foe:' + r.id, name) : '';
+    if (!tags.length && !map) return '';
+    return `<div class="hj-where">${tags.length ? `<ul class="hj-areas"${NT}>${tags.map((a) => `<li${a === near ? ' class="is-near"' : ''}>${esc(pick(a.name))}</li>`).join('')}</ul>` : ''}
+      ${near ? `<p class="hj-near"><span class="lbl">${esc(t('hjNearest'))}</span><span${NT}>${esc(pick(near.name))}</span></p>` : ''}
+      ${map ? `<p class="hj-map">${map}</p>` : ''}</div>`;
   }
 
   /* The Hunter and the counts, loose on the black like the Charms sheet. He says what he'd say if you went to see him (hunterLine); the
