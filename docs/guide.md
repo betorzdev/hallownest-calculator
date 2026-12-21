@@ -835,7 +835,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   site's lists in `test/savefile.test.js`, which also makes a `.dat` with Node's AES and reads it back.
 - `js/live.js` — a slot kept in step with the game's file: whether the browser can
   (`canLive()`), the file handles per slot in IndexedDB (`hollow-live`) with the stamp last taken
-  in, and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
+  in, the save each slot was read from (`games`, read again at startup by today's code), and a watcher that asks the file every 2 s, also while the tab is hidden (playing full
   screen hides it; the browser spaces a hidden tab's timers out, and coming back checks at once). No DOM and no language;
   the plan and what was checked on Windows are in `design/08-live-sync.md`, and `debug-live.html`
   is the probe that checked it.
@@ -2103,6 +2103,16 @@ masks, the nails and the buttons line up from one slot to the next.
     the Dream Nail awakened and the Seer ascended, Grimm's banishment, the Godtuner, the
     pantheons cleared and a fragile charm left with the Divine (`js/completion.js`).
   The pantheon in progress and the pinned build aren't in the game: the slot starts without them.
+  The site keeps what it read (and, when the game saves while it's followed, the save before it)
+  in the browser's IndexedDB (`hollow-live`, its `games` store), and reads it again on each visit
+  (`js/app-saves.js refreshSlots`, `js/saves.js refresh`): a mark, a check or a count the site
+  learns after the import (a reader fix, a new kind of mark on the Map) shows as the game has it,
+  with no need to import the file again, quietly (nothing lights up, nothing is "since last time").
+  Only when the copy is the save the slot holds (the same moment and play time); the site's own
+  keys (the pantheon in progress, the pinned build, the achievements marked by hand) stay. A save
+  imported before that copy existed (December 2026) has none: it stays as it was until it's
+  imported again or, followed, the game saves. Clearing a slot drops its copy. Ported from the
+  sister site (its #67).
 - **Keep in sync with the game**: where the browser can hand the page the file itself (Chrome
   and Edge on a computer, over `file://` or the web; not Firefox, Safari, a phone or inside an
   embedded frame), *Choose file* and dropping keep a handle to it, and the preview carries, under
@@ -2337,7 +2347,8 @@ for (LSSI art. 22.2, ePrivacy art. 5.3), and never leaves it:
 - `localStorage`: the `hollow.*` keys (saves, charms, journal, progress, preferences).
 - `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions, and
   `hollow.handoff`, where a game handed to a phone went, through the reload.
-- IndexedDB: the save-file handle, only after "Follow the game" (`js/live.js`).
+- IndexedDB (`hollow-live`): a copy of each imported save (so a slot is read again when the
+  site learns something new) and, only after "Follow the game", the save-file handle (`js/live.js`).
 - Save files are read in the browser; nothing is uploaded. The game handed to a phone travels in
   the link's hash, which no server receives (GitHub Pages and Footworn see only the path).
 - `hollow.device`: four random bytes, this computer's half of a handed game's id, so the phone

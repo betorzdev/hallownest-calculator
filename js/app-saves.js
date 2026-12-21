@@ -552,7 +552,8 @@
     async importDo() {
       const n = imp.n, f = imp.file;
       if (!f || !store) return;
-      if (imp.follow) S.sync(store, n, f.snap); else S.importTo(store, n, f.snap);
+      if (imp.follow) await keep(n, f.raw, S.sync(store, n, f.snap));
+      else { S.importTo(store, n, f.snap); await L.games.put(n, { now: f.raw, prev: null }); }
       track('save-import');
       /* Linked (the browser asks for the file here, in the click), it's entered in place
          (enterHere); if not, the page reloads, and the link goes first. */
@@ -605,6 +606,7 @@
         if (!S.clear(store, n)) { render(); return; }
         // A cleared slot follows no file.
         if (live.links[n] != null) { L.links.drop(n); delete live.links[n]; if (n === live.n) stopLive(); }
+        L.games.drop(n);
         justCleared = n;
         const was = el.saves.querySelector(`.save[data-slot="${n}"]`);
         const from = was ? was.offsetHeight : 0;
@@ -698,7 +700,7 @@
     reader.onload = () => {
       const r = F.read(new Uint8Array(reader.result));
       if (!r.ok) { imp.state = 'error'; paintDrop(); track('import-bad', F.importProps(file.name, r.error)); return; }
-      imp.file = { name: file.name, snap: F.toSnapshot(r.pd, r.sd, file.lastModified), meta: { ...F.meta(r.pd), mods: r.mods }, handle: noFollow(file) ? null : handle, stamp: L.stampOf(file) };
+      imp.file = { name: file.name, snap: F.toSnapshot(r.pd, r.sd, file.lastModified), meta: { ...F.meta(r.pd), mods: r.mods }, raw: rawOf(r, file), handle: noFollow(file) ? null : handle, stamp: L.stampOf(file) };
       imp.state = 'ready';
       paintDrop();
       track('import-read');
@@ -807,6 +809,40 @@
      in, over what you've changed since. liveStart(rec): the link just made (link), whose
      handle already has the permission; without it, the slot's link is read from IndexedDB. */
   const parseSave = (bytes) => { const r = F.read(bytes); return r.ok ? r : null; };
+
+  /* The save each slot was read from, kept (js/live.js games) so that the slot is read again by
+     today's code: a mark, a check or a count the site learned after the import shows as the game
+     has it, with no need to import it again. As sync keeps hollow.prev, the copy keeps the save
+     before when the game changed (S.sync said 'game'). A slot imported before the copy existed
+     (December 2026) has none: it stays as it was until its next import or the game's next save
+     while followed, and then has one. Ported from the sister site (its #67). */
+  const rawOf = (r, file) => ({ pd: r.pd, sd: r.sd, saved: file.lastModified });
+  async function keep(n, now, changed) {
+    const was = await L.games.get(n);
+    await L.games.put(n, { now, prev: changed === 'game' ? (was && was.now) || null : (was && was.prev) || null });
+  }
+  // At startup, every slot with its save kept is read again (S.refresh changes nothing when it's the same).
+  async function refreshSlots() {
+    if (!store) return;
+    const all = await L.games.all();
+    let active = false, other = false;
+    for (const [k, g] of Object.entries(all)) {
+      const n = Number(k);
+      if (!g || !g.now || !g.now.pd) continue;
+      let changed = false;
+      try {
+        const snapOf = (x) => F.toSnapshot(x.pd, x.sd || null, x.saved);
+        changed = S.refresh(store, n, snapOf(g.now), g.prev && g.prev.pd ? snapOf(g.prev) : null);
+      } catch (e) { changed = false; }
+      if (!changed) continue;
+      if (n === activeSlot()) active = true; else other = true;
+    }
+    // The game you're in is read again as when the game saves, but quietly: nothing new arrived.
+    try {
+      if (active) App.reloadGame(true);
+      else if (other && prefs.view === 'saves') render();
+    } catch (e) { console.error(e); }
+  }
   function stopLive() {
     if (live.watcher) live.watcher.stop();
     Object.assign(live, { n: 0, name: '', state: '', watcher: null });
@@ -885,6 +921,7 @@
         stamp = next;
         // 'game' when the game changed, 'meta' when only its clock did (a bench with nothing new).
         const changed = S.sync(store, n, F.toSnapshot(r.pd, r.sd, next.lastModified));
+        await keep(n, rawOf(r, next), changed);
         await L.links.put(n, { ...rec, stamp });
         if (!changed || activeSlot() !== n) return;
         App.reloadGame();
@@ -920,5 +957,5 @@
 
   // The link of the save you're in, for the header: { state, name }, or null if it follows no file.
   App.liveInfo = () => (live.watcher && live.state ? { state: live.state, name: live.name } : null);
-  Object.assign(App, { renderSaves, activeSlot, liveStart });
+  Object.assign(App, { renderSaves, activeSlot, liveStart, refreshSlots });
 })();

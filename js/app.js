@@ -1419,8 +1419,9 @@
   /* The game's keys changed underneath (js/live.js: the real game saved): every screen reads them
      again, as the boot does (js/app-boot.js), and repaints, without reloading the page. A
      half-done pantheon keeps its charms, as on opening a link. The pinned build and the run are
-     the site's own and a real save doesn't touch them (HK.saves.sync). */
-  function reloadGame() {
+     the site's own and a real save doesn't touch them (HK.saves.sync). quiet: the same save read
+     again by today's code (js/app-saves.js refreshSlots), nothing arrived, so nothing lights up. */
+  function reloadGame(quiet = false) {
     App.loadMarks();
     App.loadDoor();
     App.loadJournal();
@@ -1435,8 +1436,8 @@
     persist();
     recompute();
     // What arrived lights up, as after any change (App.was): a charm found, one now worn.
-    App.was = { state: kept, owned: ownedWas, progress: progressWas };
-    if (App.knight) App.knight.onSave(progressWas.bench);   // his pin walks the map to the new bench (js/app-knight.js)
+    App.was = quiet ? null : { state: kept, owned: ownedWas, progress: progressWas };
+    if (App.knight) App.knight.onSave(quiet ? null : progressWas.bench);   // his pin walks the map to the new bench (js/app-knight.js)
     render();
     App.was = null;
   }
