@@ -131,16 +131,14 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   language, in a new tab; on a phone (below 600 px) it's in the strip under the title, on the
   left, with room above it for her (and the brand row hangs from its top, so a title that takes two lines still leaves it). Instead of an underline it carries a silk thread, drawn in a
   layer under the masthead's letters (`.sis-lay.is-back`, z-index 0 under the masthead's 1).
-  Hornet comes **once per visit** (sessionStorage `hollow.sisterShown`), and only with the masthead
-  in view: she floats down on her Drifter's Cloak onto the word, closes it, sweeps her needle
-  (Challenge Strong), and the thread weaves through the letters and cinches into that underline,
-  which glints while the word breathes in bone three times (`--dur-sister-call`). Then she stays
+  Hornet is already on the word from the first paint, standing, with the thread drawn as its
+  underline (there's no arrival: she used to float down once per visit and weave it, removed on
+  Albert's word on 21 Dec 2026). She stays
   on the link, breathing (the game's Idle at a third of its speed, there and back: at 12 frames a
   second it read as a fidget at her size): every 15–25 s (masthead in view, tab visible) she shakes out her cloak, looks up, plays
   the Needolin or sits; she watches the mouse over the masthead and spins into guard while it's on
   the link. Clicking it (`track('sister', { to: 'pharloom' })`: `to` is the sister's Footworn id, drawn as a crossing to its quarter) opens the sister and she
-  stays, as the sister's Knight does on its link to here. Reloading in
-  the same visit, she's just standing there. With `prefers-reduced-motion` there's no arrival and no
+  stays, as the sister's Knight does on its link to here. With `prefers-reduced-motion` there's no
   life: she stands on the link. Her moves are the game's own
   (`js/hornet-moves.js`, `assets/hornet/`, by `tools/extract-hornet.py`): strips at a third of the
   game's size shown at half that (~36 px standing), each placed by her pivot; one-shot moves step on
@@ -1292,6 +1290,7 @@ doesn't have its HUD icon, so it's the game's blue shell (`Baldur_Shell_Trigger.
 
 **Godhome** (`view=godhome`) is its own screen, in your game's group, with two tabs, **PANTHEONS |
 HALL OF GODS**, the rule between them over the diamond: in the game both are in the same place.
+From the keyboard, Tab reaches the selected tab and the arrows, Home and End move to the other and open it.
 Combat, the arena, stays with the tools.
 
 The Hall of Gods is the second tab. As in the game: one
@@ -1925,7 +1924,8 @@ on Cornifer's map). It's the tablet chosen among three variants in
   enemy's rooms): **focus** — only those on the map, fitted to them, and the search field over it
   saying what they are (its picture, its name, how many and how many you're missing; on a phone
   the counts go to the row under it), with a × to leave (*Exit*), as a map app keeps your search in
-  its box. A tap on the field types a new search: picking a result replaces the focus, and leaving
+  its box. Escape leaves it too (once the search's own Escape or full screen have taken theirs), and
+  so does the Map's tab in the bar while you're on the Map. A tap on the field types a new search: picking a result replaces the focus, and leaving
   it empty (or Escape) brings the focus back. Beside it, ‹ i of n › steps through them (the missing
   first, the nearest to your bench first), reading «– of n» before the first step. Either way, the pins you came to see ring out three
   times as you arrive (a ring in the pins' bone swelling out and fading, `--dur-arrive` each; with
@@ -2346,7 +2346,10 @@ for (LSSI art. 22.2, ePrivacy art. 5.3), and never leaves it:
 
 - `localStorage`: the `hollow.*` keys (saves, charms, journal, progress, preferences).
 - `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions, and
-  `hollow.handoff`, where a game handed to a phone went, through the reload.
+  `hollow.handoff`, where a game handed to a phone went, through the reload; `hollow.mended`, so
+  the page reloads itself only once when a screen fails to draw (an old file next to a new one
+  after a deploy: `mend()` in `js/app.js` downloads the page's scripts and styles again past the
+  cache first).
 - IndexedDB (`hollow-live`): a copy of each imported save (so a slot is read again when the
   site learns something new) and, only after "Follow the game", the save-file handle (`js/live.js`).
 - Save files are read in the browser; nothing is uploaded. The game handed to a phone travels in

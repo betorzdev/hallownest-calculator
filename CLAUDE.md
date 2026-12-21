@@ -126,7 +126,7 @@ what the game says.
 ## When you finish
 
 `.claude/` carries this as skills: `/finish` runs what follows (and looks back on the session for
-a new skill or hook), `look` drives headless Chrome, `strings` sources every visible string. A
+a new skill or hook), `look` drives headless Chrome, `orchestrate` hands several tasks to agents, `design-round` runs a design decision through a variants page, `strings` sources every visible string. A
 hook refuses hand edits to the generated files and names the command that regenerates them.
 
 - `npm test` — `node --test`, no dependencies. `test/i18n.test.js` fails if a Spanish accent
@@ -139,6 +139,14 @@ hook refuses hand edits to the generated files and names the command that regene
   `es/mapa/`… see `design/12-seo.md`) and `sitemap.xml` are generated from it, every page's
   scripts and stylesheets carry their content's version (`?v=`, so a deploy can't mix a cached
   file with a new one), and `test/pages.test.js` fails if one is behind.
+- To see a screen with a real save (or Free mode) in headless Chrome, console errors counted and
+  full-height screenshots taken:
+  `npm run drive -- --save <user#.dat> --view home,map --width 1440,390 --out <dir>`
+  (`tools/drive.js`; its header has the options: `--prev` for "Since last time", `--slot` for an
+  old slot's keys, `--lang`, `--eval`, `--port`). It seeds the slot through the site's own code
+  and exits 1 on a console error. Over `file://`, no flags needed.
+- If the Map's sheets (`assets/map/`) change, `npm run clean-map` redraws `map/hallownest-map.png`,
+  the whole Map as one picture with no marks (needs Chrome).
 - To look at the page: `debug-smoke.html` drives the site and writes the result; `debug.html`
   sets the preferences for screenshots; `debug-overflow.html` lists what spills past the width; `debug-benches.html` shows every bench
   of Your game with the Knight on it (`?seat=1` marks the seat);
@@ -173,6 +181,11 @@ From the Hunter's Journal (the wiki's table, `js/hunter.js`):
 - **The entry is added with the first defeat**: encountered leaves K−1 at most, and the 45
   single-defeat ones are yes or no.
 - **Flukemunga**: one is enough for the Mark (the wiki says so; not checked in the game).
+
+- **A picture from the game is never drawn larger than its own pixels**, only at its size or
+  smaller: a charm's sprite is 123 to 138 px wide and a Journal portrait 84, and a card that
+  showed one at 260 would blur it. Size its box in CSS px from the file's width, not from the
+  layout's room.
 
 The accent is already decided (`design/00-system.md`, §3): **it doesn't decorate data**. The
 figures go in bone and `--accent` only marks what responds to the finger. And **numbers don't go
