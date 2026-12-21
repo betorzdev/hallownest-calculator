@@ -20,6 +20,7 @@
     "rooms": "node tools/fetch-rooms.js",
     "walk": "node tools/extract-walk.js",
     "collectibles": "node tools/fetch-collectibles.js",
+    "requires": "node tools/gen-requires.js",
     "admin": "node tools/admin.js",
     "drive": "node tools/drive.js",
     "clean-map": "node tools/clean-map.js",

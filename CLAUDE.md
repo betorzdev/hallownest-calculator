@@ -27,7 +27,8 @@ Before touching anything, check whether it's already solved:
   in `js/hunter.js`. The same goes for `js/rooms.js` (`npm run rooms`; its `DOORS`, the doors
   between rooms, are what the Knight walks on the map, `js/app-knight.js`) and `js/collectibles.js`
   (`npm run collectibles`): generated from the community's randomizer data and the game's
-  texts, never edited by hand. And `js/map.js` with `assets/map/`: the game's own map, drawn
+  texts, never edited by hand, and `js/requires.js` (`npm run requires`): what each place needs,
+  the randomizer's logic solved for the plain game (its keys named in `js/needs.js`, by hand). And `js/map.js` with `assets/map/`: the game's own map, drawn
   from its files by `tools/extract-map.py` (Python + UnityPy, with the game installed; once per
   game patch). The same goes for `js/benches.js` with `assets/benches/`, each bench as the game
   draws it (`tools/extract-benches.py`), and `js/scene-objects.js` with `assets/world/`, what
@@ -62,7 +63,7 @@ Neither folder is part of the page: `index.html` doesn't load them.
 
 ## Hard constraints
 
-- **No framework and no build.** `index.html` loads **forty-four classic scripts**, not modules.
+- **No framework and no build.** `index.html` loads **forty-six classic scripts**, not modules.
   The page is `js/app.js` (the core) and one script per screen (`js/app-*.js`), sharing the
   `HK.app` object, and `js/app-boot.js` starts it; the rules for sharing are in `js/app.js`'s header.
   Plus Footworn's (`async`, external; github.com/betorzdev/footworn), the visit counter: the

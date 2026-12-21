@@ -4632,24 +4632,67 @@ html:has(.pg.is-full:not([hidden])) { overflow: hidden; }
 .pgm-svg.is-mid .pgm-name.is-place { display: block; }
 .pgm-svg.is-mid .pgm-name.is-area { display: none; }
 /* The card of the pin chosen, over it (below it near the top edge). */
-.pgm-card-wrap { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - var(--sp-4))); pointer-events: none; }
-.pgm-card-wrap.is-below { transform: translate(-50%, var(--sp-6)); }
+.pgm-card-wrap { position: absolute; z-index: 2; transform: translateX(-50%); pointer-events: none; }
+/* The Map's card (design/51, all A; the sister's design/119): the picture at 48 px over its
+   area's light (--area, js/app-map.js cardHtml), the map's tick on it once had; the name and one
+   line of where; then, under the picture's column, how it's had, «Needs» and the actions. */
 .pgm-card {
-  pointer-events: auto; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3);
-  background: var(--card); border: 1px solid var(--line-panel); box-shadow: var(--shadow-md); white-space: nowrap;
+  pointer-events: auto; position: relative; display: flex; flex-direction: column; gap: var(--sp-2);
+  width: max-content; max-width: min(30rem, 86vw); box-sizing: border-box; padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  background: color-mix(in oklab, var(--scene-bg) 94%, transparent); border: 1px solid var(--line-ctl); box-shadow: var(--shadow-md); color: var(--ink-2);
 }
-.pgm-card-art { display: inline-grid; place-items: center; width: 32px; height: 32px; }
-.pgm-card-art img, .pgm-card-art svg { width: 32px; height: 32px; object-fit: contain; }
-.pgm-card-t { display: flex; flex-direction: column; font-size: var(--fs-sm); color: var(--ink-2); }
-/* A lore tablet's text, as the game writes it: its line breaks kept, under the card's row and as
-   wide as the card, which never passes the map's box (js/app-map.js, paintCard). */
-.pgm-card.has-text { flex-wrap: wrap; white-space: normal; }
-.pgm-card-text { flex-basis: 100%; white-space: pre-line; max-height: 14em; overflow-y: auto; margin: 0; font-size: var(--fs-sm); color: var(--ink); line-height: 1.45; }
-.pgm-card-t b { color: var(--ink-strong); font-weight: 600; }
-/* Two buttons on one card (a Grimmkin flame: Mark, and its Grimmkin in the Journal), one over the other. */
-.pgm-card-btns { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+/* On a phone, along the map's foot, scrolling inside (paintCard moves the mark into the room above). */
+.pgm-card-wrap.is-sheet { left: var(--sp-2); right: var(--sp-2); bottom: var(--sp-2); top: auto; transform: none; display: flex; flex-direction: column; max-height: 60%; }
+.pgm-card-wrap.is-sheet .pgm-card { width: auto; max-width: none; min-height: 0; overflow-y: auto; }
+.pgm-card-x { position: absolute; top: var(--sp-1); right: var(--sp-1); }
+.pgm-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); padding-right: var(--sp-6); }
+.pgm-card-pic { position: relative; display: grid; place-items: center; width: calc(var(--sp-12) + var(--sp-2)); height: calc(var(--sp-12) + var(--sp-2));
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--area, transparent) 45%, transparent), transparent); }
+.pgm-card-pic > img, .pgm-card-pic > svg.pgm-ico, .pgm-card-pic > .pg-glyph { width: var(--sp-12); height: var(--sp-12); object-fit: contain; }
+.pgm-card-seal { position: absolute; z-index: 1; width: calc(var(--sp-12) / 2); height: calc(var(--sp-12) / 2); overflow: visible; pointer-events: none;
+  left: calc(50% + var(--sp-12) * 0.36 - var(--sp-12) / 4); top: calc(50% - var(--sp-12) * 0.36 - var(--sp-12) / 4); }
+.pgm-card-seal circle { fill: var(--scene-bg); stroke: var(--good); stroke-width: 0.026; }
+.pgm-card-seal path { fill: none; stroke: var(--good); stroke-width: 0.042; stroke-linecap: round; stroke-linejoin: round; }
+.pgm-card-t { display: grid; gap: var(--sp-half); min-width: 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.pgm-card-name { font-size: var(--fs-md); font-weight: 600; line-height: 1.25; color: var(--ink-strong); }
+.pgm-card-where { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--muted); }
+.pgm-card-sw { flex: none; display: inline-block; width: var(--sp-2); height: var(--sp-2); margin-right: var(--sp-1); background: color-mix(in oklab, var(--area, var(--muted)) 35%, transparent);
+  border: 1px solid var(--area, var(--muted)); transform: rotate(45deg); }
+.pgm-card-body { display: grid; gap: var(--sp-2); min-width: 0; margin-left: calc(var(--sp-12) + var(--sp-2) + var(--sp-3)); }
+.pgm-card-wrap.is-sheet .pgm-card-body { margin-left: 0; }
+.pgm-card-note { margin: 0; font-size: var(--fs-xs); color: var(--ink-2); }
+/* A lore tablet's text, as the game writes it: its line breaks kept (design/51, 10 A). */
+.pgm-card-text { white-space: pre-line; max-height: 14em; overflow-y: auto; margin: 0; font-size: var(--fs-sm); color: var(--ink); line-height: 1.45; }
+/* How it's had: who, as the Map's own picture, and the price, each a way to its mark. */
+.pgm-card-how { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); color: var(--ink-2); }
+.pgm-hi { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--ink); }
+button.pgm-hi > span { text-decoration: underline; text-decoration-color: var(--line-ctl); text-underline-offset: 3px; }
+button.pgm-hi:hover > span { color: var(--ink-strong); text-decoration-color: var(--accent-line); }
+.pgm-hi > img, .pgm-hi > svg { width: calc(var(--sp-4) + var(--sp-2)); height: calc(var(--sp-4) + var(--sp-2)); object-fit: contain; flex: none; }
+.pgm-price { display: inline-flex; align-items: center; gap: var(--sp-half); font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--ink-strong); }
+.pgm-price img { width: var(--sp-4); height: var(--sp-4); object-fit: contain; }
+/* Needs (5 A, 6 A, 7 A): a hairline above, a chip each, an «or» bracketed; a chip with no mark dashed. */
+.pgm-card-needs { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-1) var(--sp-2); min-width: 0; padding-top: var(--sp-2); border-top: 1px solid var(--line); }
+.pgm-needs-l { font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 600; letter-spacing: var(--track-label); text-transform: uppercase; line-height: calc(var(--sp-6) + var(--sp-1)); color: var(--label); }
+.pgm-needs-c { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); min-width: 0; }
+.pgm-chip { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: calc(var(--sp-6) + var(--sp-1)); padding: var(--sp-half) var(--sp-2) var(--sp-half) var(--sp-1);
+  border: 1px solid var(--line-ctl); background: color-mix(in oklab, var(--card) 85%, transparent); font-size: var(--fs-xs); color: var(--ink); text-align: left; }
+button.pgm-chip:hover { border-color: var(--accent-line); background: var(--picked); color: var(--ink-strong); }
+.pgm-chip.is-plain { border-style: dashed; color: var(--ink-2); }
+.pgm-chip > img, .pgm-chip > svg { width: calc(var(--sp-4) + var(--sp-1)); height: calc(var(--sp-4) + var(--sp-1)); object-fit: contain; flex: none; }
+.pgm-or { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); padding: var(--sp-half) 0 var(--sp-half) var(--sp-2); border-left: 1px solid var(--bracket); }
+.pgm-alt { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.pgm-alt > i { font-style: normal; font-size: var(--fs-xs); color: var(--muted); }
+/* The actions, a picture and one word each (4 A); the whole words their name and tooltip. */
+.pgm-card-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.pgm-ab { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--ctl-sm); padding: 0 var(--sp-2) 0 var(--sp-1);
+  border: 1px solid var(--line-ctl); font-family: var(--font-num); font-size: var(--fs-2xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-2); }
+.pgm-ab:hover { border-color: var(--accent-line); background: var(--picked); color: var(--ink-strong); }
+.pgm-ab img { width: calc(var(--sp-6) - var(--sp-half)); height: calc(var(--sp-6) - var(--sp-half)); object-fit: contain; }
+.pgm-ab-box { width: var(--sp-3); height: var(--sp-3); margin: 0 var(--sp-1); border: 1px solid currentColor; transform: rotate(45deg); }
+.pgm-ab[aria-pressed="true"] .pgm-ab-box { background: currentColor; }
 /* The achievement the pin is the place of: its icon small, «Logro:», and its name to its detail. */
-.pgm-card-feat { display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--muted); }
+.pgm-card-feat { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--muted); }
 .pgm-card-feat img { width: 16px; height: 16px; object-fit: contain; }
 .pgm-card-feat .text-btn { font-size: var(--fs-xs); }
 
