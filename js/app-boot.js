@@ -11,7 +11,8 @@
   const PARTS = [
     ['js/i18n.js', 'i18n'], ['js/data.js', 'data'], ['js/enemies.js', 'foes'], ['js/journal.js', 'journal'],
     ['js/pantheons.js', 'pantheons'], ['js/hall.js', 'hall'], ['js/hunter.js', 'hunter'], ['js/rooms.js', 'rooms'],
-    ['js/collectibles.js', 'collectibles'], ['js/map.js', 'map'], ['js/map-fixes.js', 'mapFixes'],
+    ['js/collectibles.js', 'collectibles'], ['js/requires.js', 'requires'], ['js/needs.js', 'needs'],
+    ['js/map.js', 'map'], ['js/map-fixes.js', 'mapFixes'],
     ['js/benches.js', 'benches'], ['js/scene-objects.js', 'sceneObjects'], ['js/map-walk.js', 'mapWalk'],
     ['js/walk.js', 'walk'], ['js/people.js', 'people'], ['js/hornet-moves.js', 'HORNET'],
     ['js/progress.js', 'progress'], ['js/completion.js', 'completion'], ['js/achievements.js', 'achievements'],

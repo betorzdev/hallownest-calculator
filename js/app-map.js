@@ -288,6 +288,8 @@
   // drawing, a dark stag cut by its circle, can't be read at a pin's size).
   const kindArt = (k) => (k === 'stag' ? { pin: 'stag' } : { src: D.art(...D.COLLECTIBLE_KINDS[k].art) });
   // What it asks for, when it isn't found: a shop's price, the Seer's essence, the Grubfather's grubs.
+  // What Sly asks for the two key items he sells (wiki, each item's page).
+  const KEY_PRICE = { 'lumafly-lantern': 1800, 'elegant-key': 800 };
   const priceOf = (it) => {
     if (!it.src) return '';
     const [who, n] = it.src, num = App.NF[0].format(n);
@@ -383,7 +385,7 @@
       who.stops.forEach(([scene, x, y, flag], i) => {
         const p = scenePoint(scene, x, y);
         if (p) out.push({ id: `n:${who.id}:${i}`, layer: 'npcs', sub: who.id, p, scene, art: { glyph: 'npc' }, name: pick(who), where: where(scene),
-          on: met.has(PE.keyOf(flag)), note: t('pgmMeet', { i: App.NF[0].format(i + 1), n: App.NF[0].format(who.stops.length) }), act: { state: true } });
+          on: met.has(PE.keyOf(flag)) });   // its card: who and where (design/51, 11 A), no met state
       });
     }
     return out;
@@ -394,12 +396,12 @@
       if (!COL_POS[it.id]) continue;
       // A flame: its phase is its member in the set, and its card says who guards it.
       const phase = it.kind === 'grimmkin-flame' && FLAME_PHASE[it.scene];
-      out.push({ id: it.id, layer: layerOfKind(it.kind), sub: phase || it.kind, p: COL_POS[it.id], scene: it.scene, art: kindArt(it.kind),
+      out.push({ id: it.id, layer: layerOfKind(it.kind), sub: phase || it.kind, p: COL_POS[it.id], scene: it.scene, art: kindArt(it.kind), ic: it.ic, src: it.src,
         name: pick(D.COLLECTIBLE_KINDS[it.kind]), where: where(it.scene), act: { find: it.id, ...(phase && phase !== 'brumm' ? { journal2: phase } : {}) },
         // A stag station is a place too: always on the map, saying whether it's open yet.
         ...(it.kind === 'stag' ? { on: null, closed: !P.hasFound(App.progress, it.id) && !!App.progress.mapped.length, found: P.hasFound(App.progress, it.id),
           note: App.progress.mapped.length ? t(P.hasFound(App.progress, it.id) ? 'pgmOpen' : 'pgmClosed') : '' }
-          : { on: P.hasFound(App.progress, it.id), note: phase ? phaseName(phase) : priceOf(it) }) });
+          : { on: P.hasFound(App.progress, it.id), note: phase ? phaseName(phase) : '' }) });
     }
     // The 112%'s, read as the tablet reads them (js/app-progress.js).
     const cats = Object.fromEntries(App.pgCount().categories.map((c) => [c.id, c]));
@@ -410,7 +412,7 @@
       const at = p ? { p, scene: key } : markOf('c:' + id) ? { p: markOf('c:' + id), scene: key } : placeAt(key);
       if (!it || !at) return;
       const pt = at.p, scene = at.scene;
-      out.push({ id: 'c:' + id, layer, p: pt, scene, art: m.art ? { src: m.art } : { pin: 'colosseum' }, name: m.name, where: where(scene),
+      out.push({ id: 'c:' + id, layer, p: pt, scene, art: m.art ? { src: m.art } : { pin: 'colosseum' }, name: m.name, where: where(scene), ic: key,
         on: it.got >= it.max, act: mark(cat, id) });
     };
     for (const it of cats.charms.items) if (CHARM_AT[it.id]) add112('charms', 'charms', it.id, CHARM_AT[it.id]);
@@ -442,7 +444,7 @@
         const at = placeAt(EQUIP_AT[it.id + '-' + lvl]);
         if (!at) continue;
         const pt = at.p, scene = at.scene;
-        out.push({ id: 'c:' + it.id + lvl, layer: 'spells', p: pt, scene, art: { src: D.art('spells', lvl === 2 ? it.id + '2' : it.id) },
+        out.push({ id: 'c:' + it.id + lvl, layer: 'spells', p: pt, scene, art: { src: D.art('spells', lvl === 2 ? it.id + '2' : it.id) }, ic: EQUIP_AT[it.id + '-' + lvl],
           name: pick(D.SPELLS[it.id].levels[lvl]), where: where(scene), on: it.got >= lvl, act: { game: true } });
       }
     }
@@ -454,8 +456,8 @@
       if (!at) continue;
       const inInv = D.KEY_ITEMS.includes(it);
       out.push({ id: 'k:' + it.id, layer: 'keys', p: at.p, scene: at.scene, art: { src: D.art('items', it.id) }, name: pick(it), where: where(at.scene),
-        // Sly's prices (wiki, each item's page).
-        on: P.has(App.progress, it.id), note: it.id === 'lumafly-lantern' ? '1800 geo' : it.id === 'elegant-key' ? '800 geo' : '',
+        // Sly's prices (wiki, each item's page): its card's «how it's had».
+        on: P.has(App.progress, it.id), ic: KEY_AT[it.id], src: KEY_PRICE[it.id] ? ['sly', KEY_PRICE[it.id]] : null,
         act: inInv ? { game: true } : { state: true } });
     }
     for (const [id, scene] of Object.entries(DREAM_BOSS_AT)) {
@@ -932,18 +934,26 @@
      collectible or a thing of the 112%, or taking you to the Inventory for what's marked there) ── */
   // Whether you have it: a stag station says so in found (on is for what hides once you have it).
   const hasIt = (th) => (th.found !== undefined ? th.found : !!th.on);
+  /* The card's actions (design/51, 4 A, the sister's): a picture and one word each, the whole words
+     its name and tooltip. A Journal entry's page; the Inventory, for what's marked there; marking
+     a thing by hand (Got), never in a save from the game (App.saveLock): its tick says it. */
+  const ab = (icon, word, long, attrs) => `<button type="button" class="pgm-ab" ${attrs} aria-label="${esc(long)}" title="${esc(long)}">${icon}<span aria-hidden="true">${esc(word)}</span></button>`;
+  const abImg = (src) => `<img src="${src}" alt="">`;
+  const BOX = '<span class="pgm-ab-box" aria-hidden="true"></span>';
   function btnHtml(th) {
     const a = th.act;
+    if (!a || a.state) return '';
+    const journal = (id) => ab(abImg('assets/hunter/book.png'), t('navJournal'), t('pgmInJournal'), `data-act="pgmJournal" data-id="${esc(id)}"`);
     // A flame's card also opens its Grimmkin's entry in the Journal.
-    if (a && a.journal2) return `<span class="pgm-card-btns">${btnHtml({ ...th, act: { ...a, journal2: null } })}${btnHtml({ ...th, act: { journal: a.journal2 } })}</span>`;
-    return !a ? ''
-      : a.journal ? `<button type="button" class="text-btn" data-act="pgmJournal" data-id="${esc(a.journal)}">${esc(t('pgmInJournal'))}</button>`
-      : a.state ? `<span class="pgm-card-state">${esc(t(hasIt(th) ? STATE_ON[th.layer] || 'pgmGot' : STATE_OFF[th.layer] || 'notFound'))}</span>`
-      : a.game && !App.saveLock() && invMark(th) ? invBtn(th)
-      : a.game ? `<button type="button" class="text-btn" data-act="view" data-value="inventory" title="${esc(t('pgInGameHint'))}">${esc(t('pgmGoInv'))}</button>`
-        // In a save from the game (App.saveLock, js/app.js) the card says whether you have it, and marks nothing.
-        : App.saveLock() ? `<span class="pgm-card-state">${esc(t(hasIt(th) ? 'pgmGot' : 'notFound'))}</span>`
-        : `<button type="button" class="text-btn" ${a.find ? `data-act="pgFind" data-id="${esc(a.find)}"` : `data-act="pgMark" data-key="${a.cat}" data-id="${esc(a.id)}"`} aria-pressed="${hasIt(th)}">${esc(t(hasIt(th) ? 'pgUnmark' : 'pgMark'))}</button>`;
+    if (a.journal2) return btnHtml({ ...th, act: { ...a, journal2: null } }) + journal(a.journal2);
+    if (a.journal) return journal(a.journal);
+    // In free mode what the Inventory keeps is marked here too, with its own action (invMark).
+    if (a.game && !App.saveLock() && invMark(th)) return invBtn(th);
+    if (a.game) return ab(abImg(D.art('hud', 'knight')), t('navGame'), t('pgmGoInv'), `data-act="view" data-value="inventory"`);
+    // In a save from the game (App.saveLock, js/app.js) the card marks nothing: its tick says whether you have it.
+    if (App.saveLock()) return '';
+    return ab(BOX, t('pgGotShort'), t(hasIt(th) ? 'pgUnmark' : 'pgMark'),
+      `${a.find ? `data-act="pgFind" data-id="${esc(a.find)}"` : `data-act="pgMark" data-key="${a.cat}" data-id="${esc(a.id)}"`} aria-pressed="${hasIt(th)}"`);
   }
   /* In free mode a thing the Inventory keeps is marked on its card too, with the Inventory's own
      action (design/47-free-mode-variants.html, 5 A, as the sister's): a spell by its level (marking
@@ -963,7 +973,8 @@
   }
   const invBtn = (th) => {
     const m = invMark(th), on = hasIt(th);
-    return `<button type="button" class="text-btn" data-act="${m.act}"${m.key ? ` data-key="${m.key}"` : ''}${m.value != null ? ` data-value="${m.value}"` : ''}${m.id ? ` data-id="${esc(m.id)}"` : ''} aria-pressed="${on}">${esc(t(on ? 'pgUnmark' : 'pgMark'))}</button>`;
+    return ab(BOX, t('pgGotShort'), t(on ? 'pgUnmark' : 'pgMark'),
+      `data-act="${m.act}"${m.key ? ` data-key="${m.key}"` : ''}${m.value != null ? ` data-value="${m.value}"` : ''}${m.id ? ` data-id="${esc(m.id)}"` : ''} aria-pressed="${on}"`);
   };
   /* "How to get there": the way from your bench to the pin, on foot through the doors
      (js/app-knight.js, the same way the Knight walks); drawn under the pins while its card is open. */
@@ -985,9 +996,8 @@
     return `<g class="pgm-route" aria-hidden="true"><polyline points="${pts.map((p) => `${p[0].toFixed(3)},${(-p[1]).toFixed(3)}`).join(' ')}"/>
       <circle cx="${pts[0][0].toFixed(3)}" cy="${(-pts[0][1]).toFixed(3)}" r="0.12"/></g>`;
   }
-  // What the card says of those that aren't picked up: broken, opened, met.
-  const STATE_ON = { walls: 'pgmOpened', hidden: 'pgmFoundPlace', chests: 'pgmOpened', rocks: 'pgmBroken', npcs: 'pgmMet' };
-  const STATE_OFF = { walls: 'pgmNotOpened', hidden: 'pgmNotFoundPlace', chests: 'pgmNotOpened', rocks: 'pgmNotBroken', npcs: 'pgmNotMet' };
+  // What the tick says to a screen reader, of those that aren't picked up: broken, opened.
+  const STATE_ON = { walls: 'pgmOpened', hidden: 'pgmFoundPlace', chests: 'pgmOpened', rocks: 'pgmBroken' };
   /* The achievements a pin is the place of (js/achievements.js, GUIDE's map): a boss, a trial, a
      Dreamer, a Pantheon, a meeting. Not a layer's or a collectible kind's (each grub would say
      Grubfriend): only the ones that point at a few things, and among many sources the people
@@ -1010,16 +1020,82 @@
   // «Logro: Liberar» on the card: the name takes you to its detail on the achievements tab.
   const featLine = (th) => featsOf(th.id).map((a) => `<span class="pgm-card-feat"><img src="${D.art('achievements', a.id)}" alt="">${esc(t('pgmFeat'))}
     <button type="button" class="text-btn" data-act="pgFeatGo" data-id="${a.id}"${NT}>${esc(pick(a.name))}</button></span>`).join('');
+  /* ── The card (design/51, all A; the sister's design/119): the mark's picture at 48 px with its
+     area's light, the map's tick on it once had; the name over one line of where; how it's had,
+     as pictures and names (who sells it and the price, the boss its place asks beaten), each a
+     way to its mark; «Needs» under a hairline, a chip for each thing the place still waits on
+     (js/requires.js, the randomizer's logic solved; js/needs.js), an «or» bracketed; the
+     actions, a picture and a word. With a game followed (a save, or Free mode's marks), the
+     Needs list only what it lacks and go once it has it; with none, all of it. ── */
+  const RQ = HK.requires, NE = HK.needs;
+  const following = () => !!(App.activeSlot() || (App.freeMarked && App.freeMarked()));
+  // A thing's place in js/requires.js: ItemChanger's name, the Grubfather's and the Seer's rewards theirs.
+  const PLACE_OF = { RestingGrounds_04: 'Dream_Nail' };
+  const placeOf = (ic) => (!ic ? null : RQ.PLACES[ic] ? ic : PLACE_OF[ic] || aliasOf(ic));
+  const placeRow = (th) => { const pl = placeOf(th.ic); return (pl && RQ.PLACES[pl]) || null; };
+  function needsOf(th) {
+    const p = placeRow(th);
+    if (!p || !p.n.length) return [];
+    if (!following()) return p.n;
+    if (hasIt(th)) return [];
+    const g = NE.gameOf(P.normalize(App.progress), App.state);
+    return p.n.filter((c) => !NE.met(c, g));
+  }
+  const needPic = (n) => (n.art ? `<img src="${D.art(...n.art.split('/'))}" alt="">` : artHtml({ pin: n.pin }));
+  // A chip: a way to where the need is had; with no mark for it, dashed and still.
+  function chipHtml(k) {
+    const n = NE.NEEDS[k], name = pick(n);
+    return mapTargets(n.to).length
+      ? `<button type="button" class="pgm-chip" data-act="pgmGoTo" data-value="${esc(n.to)}" data-name="${esc(name)}" title="${esc(t('seeOnMap') + ' · ' + name)}">${needPic(n)}<span${NT}>${esc(name)}</span></button>`
+      : `<span class="pgm-chip is-plain">${needPic(n)}<span${NT}>${esc(name)}</span></span>`;
+  }
+  function needsHtml(th) {
+    const cs = needsOf(th);
+    if (!cs.length) return '';
+    const group = (c) => {
+      const ks = c.split('|');
+      return ks.length === 1 ? chipHtml(ks[0])
+        : `<span class="pgm-or">${ks.map((k, i) => `<span class="pgm-alt">${i ? `<i>${esc(t('pgmOr'))}</i>` : ''}${chipHtml(k)}</span>`).join('')}</span>`;
+    };
+    return `<div class="pgm-card-needs"><span class="pgm-needs-l">${esc(t('pgmNeeds'))}</span><div class="pgm-needs-c">${cs.map(group).join('')}</div></div>`;
+  }
+  // Who a thing is had from: the sellers and givers of ItemChanger's places, as the Map's people.
+  const GIVER = { Sly: 'sly', 'Sly_(Key)': 'sly', Salubra: 'salubra', Iselda: 'iselda', Leg_Eater: 'legeater', Grubfather: 'grubfather', Seer: 'seer' };
+  const PRICE_ICON = { sly: 'geo', salubra: 'geo', seer: 'essence' };
+  function howHtml(th) {
+    const out = [];
+    const way = (target, art, name) => (mapTargets(target).length
+      ? `<button type="button" class="pgm-hi" data-act="pgmGoTo" data-value="${esc(target)}" data-name="${esc(name)}" title="${esc(t('seeOnMap') + ' · ' + name)}">${artHtml(art)}<span${NT}>${esc(name)}</span></button>`
+      : `<span class="pgm-hi">${artHtml(art)}<span${NT}>${esc(name)}</span></span>`);
+    const person = (w) => { const row = PEOPLE.find((x) => x[0] === w); return row ? way('people:' + w, row[2], t('pgmW_' + w)) : ''; };
+    const price = (icon, n) => `<span class="pgm-price"><img src="${icon}" alt="">${App.NF[0].format(n)}</span>`;
+    const [src, n] = th.src || [];
+    if (src === 'colosseum') out.push(person('colosseum'), `<span>${esc(pick(D.COMPLETION_NAMES['trial-' + n]))}</span>`);
+    else if (src === 'grubs') out.push(person('grubfather'), price(kindArt('grub').src, n));
+    else if (src) out.push(person(src), price(D.art('items', PRICE_ICON[src]), n));
+    else if (th.ic && GIVER[placeOf(th.ic)] && !th.layer.startsWith('my')) out.push(person(GIVER[placeOf(th.ic)]));
+    const p = placeRow(th);
+    if (p && p.boss && 'c:' + p.boss !== th.id) out.push(way('foe:' + p.boss, { src: D.art('journal', p.boss) }, foeName(p.boss)));
+    const html = out.filter(Boolean).join('');
+    return html ? `<div class="pgm-card-how">${html}</div>` : '';
+  }
+  const TICK = '<svg class="pgm-card-seal" viewBox="-0.5 -0.5 1 1" aria-hidden="true"><circle r="0.36"/><path d="M-0.17 0.01 L-0.04 0.14 L0.19 -0.13"/></svg>';
   function cardHtml(th) {
-    const btn = btnHtml(th) + routeHtml(th);
-    return `<div class="pgm-card${th.text ? ' has-text' : ''}" role="dialog" aria-label="${esc(th.name)}">
-      <span class="pgm-card-art">${artHtml(th.art)}</span>
-      <span class="pgm-card-t"><b${NT}>${esc(th.name)}</b>${th.where ? `<span${NT}>${esc(th.where)}</span>` : ''}${th.note ? `<span>${esc(th.note)}</span>` : ''}${featLine(th)}</span>
-      ${btn}
+    // Had: the map's tick on the picture, its words for a screen reader (3 A); never a person's (11 A).
+    const had = th.on !== null && !th.ref && th.layer !== 'npcs' && hasIt(th);
+    const sr = had ? t(STATE_ON[th.layer] || 'pgmGot') : '';
+    const area = R.areaOf(th.scene), light = area && R.AREAS[area] && R.AREAS[area].light;
+    const acts = btnHtml(th) + routeHtml(th);
+    const body = (th.note ? `<p class="pgm-card-note">${esc(th.note)}</p>` : '') + howHtml(th) + needsHtml(th) + featLine(th)
+      + (th.text ? `<p class="pgm-card-text"${NT}>${esc(th.text)}</p>` : '') + (acts ? `<div class="pgm-card-acts">${acts}</div>` : '');
+    return `<div class="pgm-card" role="dialog" aria-label="${esc(th.name)}"${light ? ` style="--area: var(--area-${light}-light)"` : ''}>
       <button type="button" class="icon-btn pgm-card-x" data-act="pgmPick" data-id="" aria-label="${esc(t('importHintOff'))}">${App.cross}</button>
-      ${th.text ? `<p class="pgm-card-text"${NT}>${esc(th.text)}</p>` : ''}
+      <div class="pgm-card-head"><span class="pgm-card-pic">${artHtml(th.art)}${had ? TICK : ''}</span>
+        <span class="pgm-card-t"><b class="pgm-card-name"${NT}>${esc(th.name)}</b>${th.where ? `<span class="pgm-card-where"><i class="pgm-card-sw" aria-hidden="true"></i><span${NT}>${esc(th.where)}</span></span>` : ''}${sr ? `<span class="sr-only">, ${esc(sr)}</span>` : ''}</span></div>
+      ${body ? `<div class="pgm-card-body">${body}</div>` : ''}
     </div>`;
   }
+  let keptClear = '';   // the mark the phone's card last moved the map for
   function paintCard() {
     const b = box();
     if (!b) return;
@@ -1031,13 +1107,29 @@
     const [x, y] = pinAt(th);
     const r = svg().getBoundingClientRect(), br = b.getBoundingClientRect();
     const sx = ((x - vb.x) / vb.w) * r.width + (r.left - br.left), sy = ((-y - vb.y) / vb.h) * r.height + (r.top - br.top);
+    /* On a phone the card lies along the map's foot and scrolls inside (css .pgm-card-wrap.is-sheet;
+       design/51, the sister's): the map moves its mark into the room above it, once per mark. */
+    const sheet = br.width < 600;
+    c.classList.toggle('is-sheet', sheet);
+    c.style.left = c.style.top = '';
+    if (sheet) {
+      const room = br.height - c.firstElementChild.offsetHeight;
+      if (keptClear !== th.id && room > 40 && (sy < 16 || sy > room - 16 || sx < 0 || sx > br.width)) {
+        keptClear = th.id;
+        vb = { ...vb, x: vb.x + ((sx - br.width / 2) / r.width) * vb.w, y: vb.y + ((sy - room / 2) / r.height) * vb.h };
+        applyView();
+      }
+      keptClear = th.id;
+      return;
+    }
     // A card with a text: 30 em wide at most, and never wider than the box.
     if (th.text) c.firstElementChild.style.width = Math.min(br.width - 16, 30 * parseFloat(getComputedStyle(c.firstElementChild).fontSize)) + 'px';
-    // Whole inside the box: centred on its pin unless that would cut it at an edge.
-    const half = c.firstElementChild.offsetWidth / 2 + 8;
+    /* Whole inside the box: centred on its pin unless that would cut it at an edge; above it, or
+       below where there's no room above, or else as near it as the box lets it be. */
+    const half = c.firstElementChild.offsetWidth / 2 + 8, ch = c.firstElementChild.offsetHeight, gap = 24;
     c.style.left = (half * 2 > br.width ? br.width / 2 : Math.max(half, Math.min(br.width - half, sx))) + 'px';
-    c.style.top = sy + 'px';
-    c.classList.toggle('is-below', sy < c.firstElementChild.offsetHeight + 24);
+    const top = sy - gap - ch >= 8 ? sy - gap - ch : sy + gap + ch <= br.height - 8 ? sy + gap : Math.max(8, Math.min(br.height - 8 - ch, sy - ch / 2));
+    c.style.top = top + 'px';
   }
   const MINE = { 'my-bench': 1, shade: 1, gate: 1, markers: 1 };
 
@@ -1561,6 +1653,8 @@
 
   Object.assign(actions, {
     pgmFull() { setFull(!full); },
+    // A way from the card (how it's had, Needs) to where that is on the Map.
+    pgmGoTo(node) { showOnMap(node.dataset.value, node.dataset.name); },
     pgmPick(node) {
       selected = node.dataset.id && node.dataset.id !== selected ? node.dataset.id : '';
       if (!route || route.id !== selected) route = null;
