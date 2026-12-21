@@ -6,7 +6,8 @@
    was before the last sync, hollow.prev), what you carry (the charms worn and what they give) and
    what's missing in the area of your bench; your shade, a line under the area's map. The Inventory (js/app-game.js) is its own screen, next in the bar.
    In free mode (nobody's game) the screen is an invitation instead: an example game, connect
-   yours (a button, or dropping the file on the screen), or just try builds.
+   yours (a button, or dropping the file on the screen), or just try builds; once Free mode holds
+   a game marked by hand, its card in the example's place.
    Shares HK.app with js/app.js (see there). */
 (() => {
   'use strict';
@@ -331,7 +332,7 @@
         <button type="button" class="btn btn-primary btn-lg" data-act="homeImport">${esc(t('saveImport'))}</button>
         ${desk ? `<span class="hmI-drop">${esc(t('homeDrop'))}</span>` : ''}
       </div>
-      <div class="hmI-demo" aria-hidden="true" inert>
+      ${App.freeMarked && App.freeMarked() ? freeCard() : `<div class="hmI-demo" aria-hidden="true" inert>
         <div class="hmC-hero${map ? ' has-map' : ''}" style="${areaVars(DEMO.area)}">
           ${SCENE}
           <span class="tag hmI-tag">${esc(t('homeExample'))}</span>
@@ -349,13 +350,32 @@
           ${map}
           <div class="hmI-since"><span class="block-head">${esc(t('homeSince'))}</span><ul class="hm-list">${gained}</ul></div>
         </div>
-      </div>
+      </div>`}
       <div class="hmI-feats">${feats}</div>
       <div class="hmI-or">
         <button type="button" class="hmI-way" data-act="view" data-value="charms"><img src="assets/charms/quickslash.png" alt="">
           <b>${esc(t('homeBuildsTitle'))}</b><span>${esc(t('homeBuildsText'))}</span></button>
       </div>
     </div>`;
+  }
+
+  /* Free mode holding a game marked by hand (App.freeMarked; design/47-free-mode-variants.html,
+     3 A, as the sister's): the card a save shows, in the example's place, «Free mode» over the
+     kingdom, the Knight lit on the town bench, and the marks' figures as Progress, the Inventory and
+     the Journal count them. No place, time, scene or map: no save told them. */
+  function freeCard() {
+    const r = CP.count({ build: App.state, owned: App.owned, book: App.hjBook(), progress: App.progress });
+    const hj = HJ.counts(App.hjBook()), geo = (App.progress.counts || {}).geo || 0;
+    return `<div class="hmF"><div class="hmC-hero" style="${areaVars('')}"><div class="hmC-card">
+        ${orn(' is-top')}<span class="hmC-sup">${esc(t('freeMode'))}</span><h3 class="hmC-area"${NT}>${esc(t('homeKingdom'))}</h3>${orn('')}
+        ${benchHtml('')}
+        <div class="hm-figs hmC-figs">
+          ${fig(t('pgCompletion'), `${num(r.total)}<span class="u">${esc(pctSpace())} / ${num(r.max)}</span>`, true, r.total >= r.max)}
+          ${fig('Geo', num(geo))}
+          ${fig(t('navJournal'), `${num(hj.completed)}<span class="u">/ ${num(hj.total)}</span>`)}
+        </div>
+        ${pctBar(r.total, r.total, r.max)}
+      </div></div></div>`;
   }
 
   /* The arrival plays when the screen opens, and again when the game saves something new while

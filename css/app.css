@@ -3836,6 +3836,9 @@ button.tl-go:focus-visible { outline-offset: 3px; }
   max-width: var(--measure); margin: var(--sp-6) auto 0; padding: var(--sp-3) var(--sp-4);
   border-left: 2px solid var(--bracket); background: var(--card); font-size: var(--fs-sm); color: var(--ink-2);
 }
+/* For console players, under the title (design/47-free-mode-variants.html, 1 A, as the sister's). */
+.imp-console { margin: var(--sp-3) auto 0; max-width: var(--measure); font-size: var(--fs-sm); color: var(--ink-2); text-align: center; text-wrap: balance; }
+.imp-console .text-btn { font-size: inherit; }
 .imp-grid {
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--sp-8);
   align-items: stretch; margin-top: var(--sp-8);
@@ -4090,6 +4093,8 @@ kbd {
 .ho-pick span { font-size: var(--fs-sm); }
 .ho-pick:is(:hover, :focus-visible) { border-color: var(--accent-line); background: var(--picked); color: var(--ink-strong); }
 .ho-ask-acts { display: flex; justify-content: center; margin: 0; }
+/* Free mode's question: no list above, its two answers side by side. */
+.ho-ask-acts.is-two { flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-4); }
 @media (max-width: 699px) {
   .ho-btn, .save-act.is-phone { display: none; }
 }
@@ -4834,6 +4839,10 @@ html:has(.pg.is-full:not([hidden])) { overflow: hidden; }
 .hmI-demo { pointer-events: none; user-select: none; opacity: 0.8; container-type: inline-size;
   -webkit-mask: linear-gradient(to bottom, var(--bg) 60%, transparent 95%); mask: linear-gradient(to bottom, var(--bg) 60%, transparent 95%); }
 .hmI-demo .hmC-hero { margin: 0; padding-bottom: var(--sp-8); }
+/* Free mode holding a game marked by hand (design/47-free-mode-variants.html, 3 A): the example's
+   card, lit, alone in its place. */
+.hmF { margin-top: var(--sp-8); }
+.hmF .hmC-hero { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .hmI-tag { margin-bottom: var(--sp-2); justify-self: center; }
 .hmI-since { display: none; width: min(100%, 420px); margin-top: var(--sp-6); text-align: left; flex-direction: column; gap: var(--sp-2); }
 .hmI-since .hm-list { align-self: stretch; }

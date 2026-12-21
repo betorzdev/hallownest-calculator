@@ -369,6 +369,7 @@
       <div class="imp-bar"><button type="button" class="text-btn imp-back" data-act="importClose">${BACK}${esc(t('savesTitle'))}</button></div>
       ${screenHead(esc(t('impTitle', { n: imp.n })))}
       ${isMobile() ? `<p class="imp-mobile">${esc(t('impMobile'))}</p>` : ''}
+      <p class="imp-console">${esc(t('impConsole')).replace('{pg}', `<a class="text-btn" href="#view=progress" data-act="view" data-value="progress">${esc(t('navProgress'))}</a>`)}</p>
       <div class="imp-grid">${steps()}${drop()}</div>
     </div>`;
   }
