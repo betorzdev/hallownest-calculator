@@ -20,3 +20,6 @@ kb/data/all_text.json
 tools/trailer/out/
 tools/trailer-v2/out/
 tools/trailer-v3/out/
+
+# Agents' git worktrees (Claude Code)
+.claude/worktrees/
