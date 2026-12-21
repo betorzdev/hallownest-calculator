@@ -21,6 +21,7 @@
     "walk": "node tools/extract-walk.js",
     "collectibles": "node tools/fetch-collectibles.js",
     "admin": "node tools/admin.js",
-    "site-icons": "python3 tools/site-icons.py"
+    "site-icons": "python3 tools/site-icons.py",
+    "site-card": "python3 tools/site-card.py"
   }
 }

@@ -18,8 +18,15 @@ python3 -m http.server 8000    # then http://localhost:8000
 The site is made of **screens, like the pages of the game's pause menu**: one shows at a time.
 
 - **Header**, in two lines (`design/30-top-variants.html`, chosen 6 Oct 2026). **The strip**,
-  thin and at the right: what belongs to the site, the language and *Share*, which copies the
-  site's bare address (`https://hallownestcalculator.com/`). The language is a
+  thin and at the right: what belongs to the site, the language, *Share* and, from 1200 px, the
+  repo on **GitHub** (narrower, the title would leave the middle). *Share* sends the site to
+  someone: its front page in your language (`https://hallownestcalculator.com/` or `…/es/`), with
+  no screen or build. On a phone or a tablet it opens the device's own sheet, with the apps it has;
+  on a computer (or where the browser has no sheet) a short list like the language's: *Copy link*,
+  WhatsApp, Telegram, Discord, Reddit and X. Each opens with the link in it, except Discord, which
+  takes none: its entry copies the link and says «Enlace copiado: pégalo en Discord». One of the two
+  lists is open at a time; Esc closes it and the arrows walk it (`headMenu` in `js/app.js`;
+  `design/45`, ported from the sister site's #289 and #292). The language is a
   dropdown (`design/29-language-selector.html`): a text button with what's chosen and a chevron
   —its name on a wide screen, «Español ⌄», its code on a phone, «ES ⌄»— and under it a short
   list of the site's languages (`LANGS` in `js/i18n.js`), each by its own name as the game
@@ -600,7 +607,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
 - `index.html` — the page; forty-four classic scripts (it works over `file://`) and Footworn's,
   the visit counter: no cookies, one visit per page load and, as events, the screen switches
   (`screen`, with the view and the language as properties), the language (`lang`), a part that
-  failed to render (`error`, with the part, `msg`: the first 64 characters of what went wrong, and `at`: the script and line), *Share*, a click on the Knight, who focuses soul (`knight`), the
+  failed to render (`error`, with the part, `msg`: the first 64 characters of what went wrong, and `at`: the script and line), *Share* (`share`, with `via`: how the site was sent: `sheet`, the phone's own; `copy`, `whatsapp`, `telegram`, `discord`, `reddit` or `x`; until December 2026, plain: the link copied), the repo's links (`github`, with `at`: `header`, `footer` ("Code on GitHub"), `star`, `issue` or `other`; the same as the sister site's), a click on the Knight, who focuses soul (`knight`), the
   sister site's link (`sister`, with `to`: the sister's Footworn id), a donation link (`support`,
   with `at`: `header`, `frame` (the grub on the screen's frame), `ask` (the plaque under Home's completion), `footer`, `about` (the About
   block's answer) or `other`, the one clicked; the same as the sister site's), a game picked on Saves (`save-pick`, with `slot`: `free` for
@@ -630,7 +637,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   language selector goes to the other language's page ("Languages" below).
   On its own screen and language a page keeps its title and description; elsewhere the site
   writes them as always. A bare hash there means that page's screen (Charms on the homes), and
-  *Share* copies the site's bare address, whatever the screen or language. They're
+  *Share* sends the home in the language you read it in, whatever the screen. They're
   generated with `npm run pages` (`tools/pages.js`, the texts in `tools/pages-text.js`), which
   also writes `index.html`'s own head fields, its About block, `sitemap.xml`, `robots.txt` and `CNAME` (the site lives at `hallownestcalculator.com`: `SITE` there); never edited by
   hand, and `test/pages.test.js` fails if one falls behind. `debug.html` and
@@ -884,12 +891,16 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   are laid down 90°. `enemies/` are the combat portraits and `pantheon/` the icons of the
   bindings, the Godseeker, the bench and the three corners of the rest room, cropped from their
   screenshots on the wiki (`npm run pantheon`).
-  `site/` is what search engines and link previews show: `og.jpg` (1200 × 630, the top of
-  `docs/screenshots/charms.webp`) and the icons, Void Heart on the page's background (opaque:
-  a search result draws a transparent one on whatever it has) at 48 and 192 px and as
-  `apple-touch-icon.png`, and `favicon.ico` at the root (16, 32 and 48: what asks for
-  `/favicon.ico` without reading the page), all by `npm run site-icons` (`tools/site-icons.py`).
-  Regenerate `og.jpg` if the Charms screen changes.
+  `site/` is what search engines and link previews show: each language's preview card,
+  `card.jpg` and `card-es.jpg` (1200 × 630: the Knight resting on Dirtmouth's bench over the Map
+  with every mark, and the site's name; drawn from the site's own Map by `npm run site-card`,
+  `tools/site-card.py`, so run it again when the Map changes; a new picture goes under a new name,
+  so that the apps that cached the old one fetch it), and the icons, Void Heart on the page's
+  background (opaque: a search result draws a transparent one on whatever it has) at 48 and 192 px
+  (`icon-voidheart-48.png`, `-192.png`: renamed in December 2026 so that search engines fetch the
+  opaque ones) and as `apple-touch-icon.png`, and `favicon.ico` at the root (16, 32 and 48: what
+  asks for `/favicon.ico` without reading the page), all by `npm run site-icons`
+  (`tools/site-icons.py`).
   `knight/` is the artwork for your side of the arena: the Knight, his Shade and the HUD's
   overcharm aura (`npm run knight`; with python3 and Pillow they're quantised on download),
   and the three strips of the Knight who walks the page (`idle.png`, `run.png`, `sit.png`:
@@ -2203,9 +2214,8 @@ on the Spanish one (`es/`). `view` isn't part of the build either: it's the scre
 link with a build and no `view` opens Charms; without a build, the site opens where you left
 it. Each screen change leaves a history entry marked by the site (`{hk: 1}`), and going back
 to one of them changes the screen without touching the build; a link typed or pasted by hand
-does bring its own. "Share" doesn't copy any of this: it copies the bare address of the page the
-screen you're on has (`…/map/`, `…/es/mapa/`), or the language's home, so the link is short and
-doesn't replace the build of whoever opens it; to show a build, copy the address bar. The build is also saved in
+does bring its own. "Share" doesn't send any of this: it sends the language's home, so the link
+is short and doesn't replace the build of whoever opens it; to show a build, copy the address bar. The build is also saved in
 `localStorage` (`hollow.build`, `hollow.baseline`, `hollow.prefs`, and separately the half-done
 pantheon run in `hollow.run`, the Hall of Gods symbols in `hollow.hall` and your game's
 Hunter's Journal in `hollow.journal`); on
@@ -2276,9 +2286,8 @@ from the wikis. The rules are in `CLAUDE.md`, "Translations".
 [Team Cherry](https://www.teamcherry.com.au/). *Hollow Knight*, its artwork, sprites, texts and
 names are © Team Cherry; they're used here only to show the game's own information, and
 belong to their owners.
-The site says so too, with the wikis, their licence and the contact (the mail and a GitHub mark
-linking to the repo), in the footer under every screen
-(`renderColophon` in `js/app.js`).
+The site says so too, with the wikis, their licence and the contact (the mail, or reporting it
+on GitHub), in the footer under every screen (`renderColophon` in `js/app.js`).
 
 - **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev), "Donate" in the header after
   Share (what for in its hover text) ("Ko-fi" alone on a phone), a line in the footer and the end of
@@ -2293,6 +2302,9 @@ linking to the repo), in the footer under every screen
   `hollow.fresh` in the session; leaving Home spends it) and on every visit from 85% on; the frame
   has no grub there then (`askHtml` in `js/app.js`; ported from the sister's design/121). Never Ko-fi's widget: it loads third-party scripts, and the privacy
   notice says there are none.
+- **The repo**: plain links to GitHub (`REPO` in `js/app.js`): the header's, from 1200 px, and the
+  footer's three: reporting a bug, a star beside Ko-fi, and "Code on GitHub" in its last row, with
+  Privacy and the legal notice (design/45, as the sister site's step 1j).
 
 - **Numbers and data**: [hollowknight.wiki](https://hollowknight.wiki/) and the
   [Spanish wiki on Fandom](https://hollowknight.fandom.com/es/), both under
@@ -2323,6 +2335,7 @@ linking to the repo), in the footer under every screen
   [SIL Open Font License 1.1](../assets/fonts/OFL.txt).
 - **The QR code**: [Project Nayuki's QR Code generator](https://www.nayuki.io/page/qr-code-generator-library)
   (MIT), vendored in `js/vendor/qrcodegen.js` with its licence at the top.
+- **The apps' marks in Share**: [Simple Icons](https://simpleicons.org/) (CC0); each is its owner's trademark.
 - **Code**: MIT ([`LICENSE`](../LICENSE)). It covers only the code, not any of the above.
 
 If you hold rights over something here and want it removed, open an issue or write to
