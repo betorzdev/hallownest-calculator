@@ -27,15 +27,13 @@
     presetMax:      { es: 'Todo al máximo', en: 'Everything maxed' },
     presetMaxHint:  { es: 'Todas las mejoras permanentes al máximo, todos los amuletos conseguidos y todo el equipo y los objetos clave; conserva los amuletos que llevas', en: 'Every permanent upgrade maxed, every charm found and all the equipment and key items; keeps the charms you wear' },
     share:          { es: 'Compartir', en: 'Share' },
-    shareHint:      { es: 'Copia el enlace a la web', en: 'Copy the link to the site' },
-    // The donation link after Share (as the sister site, its design/03-redesign.md step 1d): the full
-    // label on a wide screen, Ko-fi alone on a phone.
-    // Short; what the money is for goes in its hint (ported from the Silksong sibling's design/121;
-    // Hollow Knight's text has no donation, so written for context).
+    shareHint:      { es: 'Envía la web a alguien', en: 'Send the site to someone' },
+    copyLink:       { es: 'Copiar enlace', en: 'Copy link' },
+    // The donation link (js/app.js, KOFI), the same word at every width: short; what the money is for
+    // goes in its hint, and on the plaques (askLink) under it (ported from the Silksong sibling's
+    // design/121 and #242; Hollow Knight's text has no donation, so written for context).
     support:        { es: 'Donar', en: 'Donate' },
     supportHint:    { es: 'Donar en Ko-fi para mantener la web al día', en: 'Donate on Ko-fi to keep the site up to date' },
-    // The ask under Home's completion (js/app.js, askHtml): the word, then what it's for.
-    supportAsk:     { es: 'Donar', en: 'Donate' },
     supportWhy:     { es: 'para mantener la web al día', en: 'to keep the site up to date' },
     // The sister site's link (js/app-sister.js): the game's title, as it's sold in both languages; its
     // hint names the sister in each (Telalejana is Pharloom in the game's Spanish: HEART_OF_PHARLOOM_NAME).
@@ -50,9 +48,13 @@
     footData:       { es: 'Datos de {wiki} y de la {wikiEs}, bajo {lic}.',
                       en: 'Data from {wiki} and the {wikiEs}, under {lic}.' },
     footWikiEs:     { es: 'wiki en español', en: 'Spanish wiki' },
-    footMade:       { es: 'Hecho por Albert. ¿Un número mal, una traducción rara o un fallo? Escribe a {mail}.',
-                      en: 'Made by Albert. A wrong number, an odd translation or a bug? Write to {mail}.' },
-    footSupport:    { es: '¿Te es útil? Dona en {kofi} para mantener la web al día.', en: 'Is it useful to you? Donate on {kofi} to keep the site up to date.' },
+    footMade:       { es: 'Hecho por Albert. ¿Un número mal, una traducción rara o un fallo? Escribe a {mail} o {issue}.',
+                      en: 'Made by Albert. A wrong number, an odd translation or a bug? Write to {mail} or {issue}.' },
+    footIssue:      { es: 'avisa en GitHub', en: 'report it on GitHub' },
+    footSupport:    { es: '¿Te es útil? Dona en {kofi} para mantener la web al día, o déjale una {star}.',
+                      en: 'Is it useful to you? Donate on {kofi} to keep the site up to date, or leave it a {star}.' },
+    footStar:       { es: 'estrella en GitHub', en: 'star on GitHub' },
+    footCode:       { es: 'Código en GitHub', en: 'Code on GitHub' },
     // The privacy notice under it, folded (docs/guide.md, "Privacy"). No game source: written for context.
     footPrivacy:    { es: 'Privacidad', en: 'Privacy' },
     // The legal notice, folded beside it (LSSI art. 10; docs/guide.md, "Privacy"): who runs the site, now that it takes donations.
@@ -63,8 +65,8 @@
                       en: 'Donations on {kofi} are voluntary and unlock nothing: the site is the same for everyone.' },
     footPrivNone:   { es: 'Esta web no usa cookies ni rastreadores.',
                       en: 'This site uses no cookies and no trackers.' },
-    footPrivLocal:  { es: 'Lo que marcas (partidas, amuletos, diario, preferencias) se guarda solo en este navegador; si pones «Seguir al juego», también el acceso a tu archivo de guardado.',
-                      en: 'What you mark (saves, charms, journal, preferences) is kept only in this browser; if you turn on "Follow the game", so is the access to your save file.' },
+    footPrivLocal:  { es: 'Lo que marcas (partidas, amuletos, diario, preferencias) se guarda solo en este navegador, con una copia de cada partida que importas; si pones «Seguir al juego», también el acceso a tu archivo de guardado.',
+                      en: 'What you mark (saves, charms, journal, preferences) is kept only in this browser, with a copy of each save you import; if you turn on "Follow the game", so is the access to your save file.' },
     footPrivSaves:  { es: 'Tus archivos de guardado se leen aquí mismo y no se suben a ningún sitio; el código que lleva tu partida al móvil la lleva en el propio enlace, que no llega a ningún servidor.',
                       en: 'Your save files are read right here and never uploaded anywhere; the code that takes your game to your phone carries it in the link itself, which reaches no server.' },
     footPrivCount:  { es: 'Las visitas se cuentan con {gc}: páginas, desde dónde llegas, navegador y sistema, ancho de pantalla, idioma, país, qué pantallas abres y qué botones y enlaces pulsas. Si has cargado una partida, cada uno de esos registros lleva también tu porcentaje de completado. El dueño las ve como recuentos por día y, las de hoy, una a una con la hora al minuto. No guarda tu IP ni usa cookies.',
@@ -90,41 +92,25 @@
     homeTime:       { es: 'Tiempo', en: 'Time' },
     homeSince:      { es: 'Desde la última vez', en: 'Since last time' },
     homeSinceNote:  { es: 'desde el guardado de {when}', en: 'since the save {when}' },
-    homeSinceNone:  { es: 'Aún nada: cuando el juego vuelva a guardar con algo nuevo (al sentarte en un banco), aquí verás lo que hayas conseguido.',
-                      en: 'Nothing yet: when the game saves again with something new (when you sit on a bench), what you got shows here.' },
     homeJournalSeen:{ es: 'Diario', en: 'Journal' },
     homeCharm:      { es: 'Amuleto', en: 'Charm' },
     homeJournalDone:{ es: 'Diario, completa', en: 'Journal, complete' },
     homeFeat:       { es: 'Logro', en: 'Achievement' },
     homeMore:       { es: 'y {n} más', en: 'and {n} more' },
     homeToastAt:    { es: 'Banco en {area}:', en: 'Bench in {area}:' },
-    homeOnMap:      { es: 'Verlo en el mapa', en: 'See it on the map' },
-    homeShadeLine:  { es: 'Tu sombra te espera en {area} con {geo} geo.', en: 'Your shade waits in {area} with {geo} geo.' },
-    homeBuild:      { es: 'Lo que llevas', en: 'What you carry' },
-    homeBuildNote:  { es: '{n} amuletos · {used}/{max} muescas', en: '{n} charms · {used}/{max} notches' },
-    homeBuildNoteOne: { es: '1 amuleto · {used}/{max} muescas', en: '1 charm · {used}/{max} notches' },
-    homeBuildNone:  { es: 'No llevas ningún amuleto.', en: "You aren't wearing any charm." },
-    homeBuildNail:  { es: '{nail} · {n} por golpe', en: '{nail} · {n} a hit' },
     homeBuildBody:  { es: '{masks} máscaras · {soul} de alma', en: '{masks} masks · {soul} soul' },
-    homeToCharms:   { es: 'Ver en Amuletos', en: 'See them on Charms' },
-    homeNear:       { es: 'Te falta cerca', en: 'Missing nearby' },
-    homeMapLabel:   { es: 'Mapa de {area}: tu banco, tu sombra y lo que te falta', en: 'Map of {area}: your bench, your shade and what you are missing' },
-    homeMapLeft:    { es: '{n} por encontrar', en: '{n} left to find' },
-    homeNearNone:   { es: 'Nada: ya lo tienes todo en esta zona.', en: 'Nothing: you have everything in this area.' },
-    homeNearUnknown:{ es: 'Con tu partida importada, aquí verás lo que te falta en la zona donde descansas.', en: 'With your game imported, what you are missing in the area where you rest shows here.' },
-    homeConnect:    { es: 'Conecta tu partida', en: 'Connect your game' },
-    homeConnectLine:{ es: 'Importa tu partida y, con Chrome o Edge, se pone al día sola cada vez que te sientas en un banco.',
-                      en: 'Import your game and, with Chrome or Edge, it catches up by itself every time you sit on a bench.' },
-    homeConnectLineFile:{ es: 'Importa el archivo de tu partida y verás aquí todo lo que te falta.',
-                      en: 'Import your save\'s file and see here everything you are missing.' },
+    homeSinceAll:   { es: 'Mostrar todo ({n})', en: 'Show all ({n})' },
+    homeGoProgress: { es: 'Lo que te falta para el 112 %', en: 'What you are missing for 112%' },
+    homeAllParts:   { es: 'Todo en Progreso', en: 'Everything in Progress' },
+    // Free mode: the empty profile and, under it, the doors into what works without a save.
+    homeKingdom:    { es: 'Hallownest', en: 'Hallownest' },   // UI_CHALLENGE_TITLE_MAIN_5
+    homeGhost:      { es: 'Aquí irá tu partida', en: 'Your game goes here' },
+    homeDoors:      { es: 'Más en la web', en: 'More on the site' },   // read aloud only
+    homeDoorMap:    { es: 'Cada larva, fragmento de máscara y fragmento de vasija, en su sala', en: 'Every grub, Mask Shard and Vessel Fragment, in its room' },   // the names: INV_NAME_HEARTPIECE_1 and INV_NAME_SOULORBS_1
+    homeDoorProgress: { es: 'Todo lo que cuenta para el 112 %, pieza a pieza', en: 'Everything that counts for 112%, piece by piece' },
+    homeDoorJournal: { es: 'Las {n} entradas, y dónde está cada una', en: 'All {n} entries, and where each one is' },
+    homeDoorCharms: { es: 'Cómo cambia cada stat del Caballero con cada amuleto', en: 'How each of the Knight\'s stats changes with each charm' },
     homeDrop:       { es: 'o suelta aquí tu user1.dat', en: 'or drop your user1.dat here' },
-    homeExample:    { es: 'Ejemplo', en: 'Example' },
-    homeFeatPct:    { es: 'Lo que te falta para el 112 %', en: 'What you are missing for 112%' },
-    homeFeatMap:    { es: 'Dónde está, en el mapa del juego', en: 'Where it is, on the game\'s map' },
-    homeFeatShade:  { es: 'Dónde te espera', en: 'Where it is waiting for you' },
-    homeFeatJournal:{ es: 'El Diario del Cazador, entrada a entrada', en: 'The Hunter\'s Journal, entry by entry' },
-    homeBuildsTitle:{ es: 'Solo probar builds', en: 'Just try builds' },
-    homeBuildsText: { es: 'Todo desbloqueado: cómo cambia cada stat con cada amuleto.', en: 'Everything unlocked: how every stat changes with each charm.' },
     navFight:       { es: 'Combate', en: 'Combat' },
     navJournal:     { es: 'Diario', en: 'Journal' },           // PANE_JOURNAL
     presetsLbl:     { es: 'Empezar desde', en: 'Start from' },
@@ -154,7 +140,6 @@
     handoff:        { es: 'Tu partida en el móvil', en: 'Your game on your phone' },
     handoffShort:   { es: 'En el móvil', en: 'On your phone' },
     handoffScan:    { es: 'Apunta la cámara del móvil al código', en: 'Point your phone\'s camera at it' },
-    handoffCopy:    { es: 'Copiar enlace', en: 'Copy link' },
     handoffSaved:   { es: 'guardada el {when}', en: 'saved {when}' },
     handoffMaking:  { es: 'Preparando el código…', en: 'Making the code…' },
     handoffNoCode:  { es: 'No se ha podido preparar el código', en: 'The code couldn\'t be made' },
@@ -215,6 +200,7 @@
     liveFollows:    { es: 'Sigue a {file}', en: 'Follows {file}' },
     liveState_live: { es: 'en vivo', en: 'live' },
     liveState_paused: { es: 'en pausa', en: 'paused' },
+    liveState_blocked: { es: 'sin acceso', en: 'no access' },
     liveState_lost: { es: 'sin archivo', en: 'file missing' },
     liveFollow:     { es: 'Seguir al juego', en: 'Follow the game' },
     liveFollowShort: { es: 'Seguir', en: 'Follow' },                 // the same, on a phone
@@ -225,6 +211,8 @@
        es translation; es-419 says «Permitir en cada visita»). */
     livePaused:     { es: 'Esta partida sigue a {file}, pero el navegador vuelve a pedir permiso para leerlo. Elige «Permitir en todas las visitas» y no lo pedirá más.',
                       en: 'This save follows {file}, but the browser asks again for permission to read it. Choose "Allow on every visit" and it won\'t ask again.' },
+    liveBlocked:    { es: 'Este navegador no deja que una web lea {file} por su cuenta en la carpeta donde está. Vuelve a importarlo, arrastrándolo, para poner la partida al día.',
+                      en: 'This browser doesn\'t let a site read {file} by itself in the folder it\'s in. Import it again, dragging it in, to bring the save up to date.' },
     liveResume:     { es: 'Reanudar', en: 'Resume' },
     liveResumeNo:   { es: 'Sin permiso, la partida no sigue al juego', en: 'Without permission, the save doesn\'t follow the game' },
     liveLost:       { es: 'No se encuentra {file}: la partida conserva lo que tenía y vuelve a seguir al juego en cuanto el archivo aparezca.',
@@ -518,7 +506,8 @@
     admCopied:      { es: 'Líneas copiadas: pégalas dentro de FIXES en js/map-fixes.js', en: 'Lines copied: paste them inside FIXES in js/map-fixes.js' },
     admNoServer:    { es: 'Sin servidor (npm run admin): solo copiar', en: 'No server (npm run admin): copy only' },
     pgmG_hunt:      { es: 'Enemigos y jefes', en: 'Enemies and bosses' },
-    pgmG_secrets:   { es: 'Secretos y geo', en: 'Secrets and geo' },
+    pgmG_secrets:   { es: 'Secretos', en: 'Secrets' },
+    pgmL_geo:       { es: 'Geo', en: 'Geo' },   // INV_NAME_GEO: the chests and rocks, one switch (design/52)
     pgmL_foes:      { es: 'Enemigos', en: 'Enemies' },
     'pgmL_other-bosses': { es: 'Otros jefes', en: 'Other bosses' },
     pgmL_npcs:      { es: 'Encuentros con personajes', en: 'Meetings with characters' },
@@ -680,6 +669,7 @@
 
     /* Notices */
     linkCopied:     { es: 'Enlace copiado', en: 'Link copied' },
+    linkCopiedDiscord: { es: 'Enlace copiado: pégalo en Discord', en: 'Link copied: paste it in Discord' },
     copyThis:       { es: 'Copia este enlace:', en: 'Copy this link:' },
     toastOvercharm: { es: 'Sobrecarga: recibes el doble de daño', en: 'Overcharmed: you take double damage' },
     toastPinned:    { es: 'Build fijada como referencia', en: 'Build pinned as the reference' },

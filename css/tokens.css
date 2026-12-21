@@ -262,9 +262,26 @@
   --dur-step: 100ms;
   --dur-run: 500ms;
   --kn-bar: 26px;      /* sitting under a tab's title without touching its letters */
-  --dur-sister-call: 1.6s;  /* the sister's link breathing after Hornet's thread (js/app-sister.js), three times */
   --kn-bench: 96px;    /* sitting on his bench on Your game (the bench at the game's scale to him) */
   --kn-bench-max: 180px; /* the tallest a bench is drawn there (a bigger one shrinks, him with it) */
+  /* Your game's calm scene (design/49-your-game-variants.html, 1 A, 2 A, 3 A). */
+  --hm-scene-min: 520px;  /* the scene's height on a computer, its area's map behind it */
+  --hm-map-faint: 0.45;   /* that map: a picture behind the card */
+  --hm-since-max: 640px;  /* «Since last time» under it, a list's measure */
+  --hm-flank-max: 760px;  /* the Knight between his HUD and his charms */
+  --hm-orb: 52px;         /* the HUD beside him: the sheet's (84 px orb, 30 px masks), smaller */
+  --hm-orb-sm: 44px;
+  --hm-pip: 20px;
+  --hm-pip-sm: 17px;
+  --hm-hud-row: 180px;
+  --hm-charm: 38px;       /* the charms he wears beside him: the Charms screen's 54 px, smaller */
+  --hm-notch: 14px;
+  --hm-door-art: 230px;   /* the doors under Your game without a save: the height of their art */
+  --hm-door-art-sm: 140px;
+  --hm-door-charm: 56px;  /* the charms in the Charms door, and its notches */
+  --hm-door-charm-sm: 30px;
+  --hm-door-notch: 16px;
+  --hm-door-notch-sm: 10px;
 
   --page-max: 1216px;
   --page-pad: var(--sp-8);
@@ -408,6 +425,13 @@
      shadow doesn't dim it away), and a faint light behind a small one. */
   --dark-art-rim: drop-shadow(0 0 1px rgba(236, 236, 236, 0.55)) drop-shadow(0 0 5px rgba(236, 236, 236, 0.12));
   --dark-art-rim-off: drop-shadow(0 0 1px rgba(236, 236, 236, 0.35));
+  /* A Map layer that's off (design/52, 2 A, the sister's #193): its name and count a step below
+     --muted (4.9:1 on the page, still AA) and its picture grey, darker and half faded, so it reads
+     off at a glance. A picture too dark to read even on (the Simple Key, the lore tablet) is lit
+     while its switch is on (--lit-art). */
+  --ink-off: #757d98;
+  --layer-off-art: grayscale(1) brightness(0.3) opacity(0.55);
+  --lit-art: brightness(2.2) var(--dark-art-rim);
   --halo-dark: radial-gradient(closest-side, rgba(236, 236, 236, 0.16), transparent);
 
   /* The charm screen (design/02-hollow-knight.md §5 and §7.7).

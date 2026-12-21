@@ -83,7 +83,7 @@
       <p class="ho-h">${esc(t('handoff'))}</p>
       <span class="ho-qr">${code}</span>
       <p class="ho-cap">${CAMERA}${esc(t('handoffScan'))}</p>
-      <p class="ho-foot"><button type="button" class="text-btn" data-act="handoffCopy">${esc(t('handoffCopy'))}</button>
+      <p class="ho-foot"><button type="button" class="text-btn" data-act="handoffCopy">${esc(t('copyLink'))}</button>
         <span class="ho-when">${esc(t('saveSlot', { n }))}${m.saved ? ' · ' + esc(t('handoffSaved', { when: whenOf(m.saved) })) : ''}</span></p>
     </div>`;
   }
@@ -189,6 +189,8 @@
   async function landed(o) {
     // A file this browser followed for that save would be read again over it (js/live.js).
     try { if (HK.live) await HK.live.links.drop(o.n); } catch (e) { /* none kept */ }
+    // And the save it kept of it would be read again over it at the next start (js/app-saves.js refreshSlots).
+    try { if (HK.live) await HK.live.games.drop(o.n); } catch (e) { /* none kept */ }
     try {
       sessionStorage.setItem(DONE_KEY, JSON.stringify({ n: o.n, result: o.result, via: o.via }));
       // Your game asks for a donation on the visit a new game lands on (js/app.js, askHtml), as after an import.

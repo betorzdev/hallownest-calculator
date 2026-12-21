@@ -219,7 +219,7 @@
 
   /* Where it is: each area the Map has it in, as tags (four at most), the nearest from your bench
      lit and named under them while it's still to do; with none on the Map, its region (js/enemies.js
-     zone), not for what has no place. Then the way to the Map. */
+     zone), not for what has no place; the round pin to the Map at the end of their line. */
   function hjWhereHtml(r, s, name) {
     const areas = App.mapAreasOf ? App.mapAreasOf('foe:' + r.id) : [];
     const foe = F.FOE_BY_ID[r.id];
@@ -229,11 +229,13 @@
     const near = !s.done && at && areas.length ? areas.reduce((x, y) => (dist(y) < dist(x) ? y : x)) : null;
     const tags = areas.length ? areas.slice(0, 4) : zone ? [{ name: zone }] : [];
     if (near && !tags.includes(near)) tags[tags.length < 4 ? tags.length : 3] = near;
-    const map = App.mapLinkHtml ? App.mapLinkHtml('foe:' + r.id, name) : '';
-    if (!tags.length && !map) return '';
-    return `<div class="hj-where">${tags.length ? `<ul class="hj-areas"${NT}>${tags.map((a) => `<li${a === near ? ' class="is-near"' : ''}>${esc(pick(a.name))}</li>`).join('')}</ul>` : ''}
-      ${near ? `<p class="hj-near"><span class="lbl">${esc(t('hjNearest'))}</span><span${NT}>${esc(pick(near.name))}</span></p>` : ''}
-      ${map ? `<p class="hj-map">${map}</p>` : ''}</div>`;
+    // The way onto the Map: the round pin the lists carry, at the end of the areas' line; alone in
+    // that place with none (design/52, 4 A, the sister's #86).
+    const pin = App.mapPinHtml ? App.mapPinHtml('foe:' + r.id, name) : '';
+    if (!tags.length && !pin) return '';
+    const list = tags.length ? `<ul class="hj-areas"${NT}>${tags.map((a) => `<li${a === near ? ' class="is-near"' : ''}>${esc(pick(a.name))}</li>`).join('')}</ul>` : '';
+    return `<div class="hj-where">${list ? `<div class="hj-areas-row">${list}${pin}</div>` : `<p class="hj-map">${pin}</p>`}
+      ${near ? `<p class="hj-near"><span class="lbl">${esc(t('hjNearest'))}</span><span${NT}>${esc(pick(near.name))}</span></p>` : ''}</div>`;
   }
 
   /* The Hunter and the counts, loose on the black like the Charms sheet. He says what he'd say if you went to see him (hunterLine); the
