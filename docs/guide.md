@@ -1292,6 +1292,7 @@ doesn't have its HUD icon, so it's the game's blue shell (`Baldur_Shell_Trigger.
 
 **Godhome** (`view=godhome`) is its own screen, in your game's group, with two tabs, **PANTHEONS |
 HALL OF GODS**, the rule between them over the diamond: in the game both are in the same place.
+From the keyboard, Tab reaches the selected tab and the arrows, Home and End move to the other and open it.
 Combat, the arena, stays with the tools.
 
 The Hall of Gods is the second tab. As in the game: one
@@ -1925,7 +1926,8 @@ on Cornifer's map). It's the tablet chosen among three variants in
   enemy's rooms): **focus** — only those on the map, fitted to them, and the search field over it
   saying what they are (its picture, its name, how many and how many you're missing; on a phone
   the counts go to the row under it), with a × to leave (*Exit*), as a map app keeps your search in
-  its box. A tap on the field types a new search: picking a result replaces the focus, and leaving
+  its box. Escape leaves it too (once the search's own Escape or full screen have taken theirs), and
+  so does the Map's tab in the bar while you're on the Map. A tap on the field types a new search: picking a result replaces the focus, and leaving
   it empty (or Escape) brings the focus back. Beside it, ‹ i of n › steps through them (the missing
   first, the nearest to your bench first), reading «– of n» before the first step. Either way, the pins you came to see ring out three
   times as you arrive (a ring in the pins' bone swelling out and fading, `--dur-arrive` each; with
@@ -2336,7 +2338,10 @@ for (LSSI art. 22.2, ePrivacy art. 5.3), and never leaves it:
 
 - `localStorage`: the `hollow.*` keys (saves, charms, journal, progress, preferences).
 - `sessionStorage`: `hollow.cleared` and `hollow.entered`, for the screen transitions, and
-  `hollow.handoff`, where a game handed to a phone went, through the reload.
+  `hollow.handoff`, where a game handed to a phone went, through the reload; `hollow.mended`, so
+  the page reloads itself only once when a screen fails to draw (an old file next to a new one
+  after a deploy: `mend()` in `js/app.js` downloads the page's scripts and styles again past the
+  cache first).
 - IndexedDB: the save-file handle, only after "Follow the game" (`js/live.js`).
 - Save files are read in the browser; nothing is uploaded. The game handed to a phone travels in
   the link's hash, which no server receives (GitHub Pages and Footworn see only the path).
