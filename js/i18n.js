@@ -153,6 +153,10 @@
     handoffBad:     { es: 'No se puede leer este código: escanéalo otra vez', en: 'This code can\'t be read: scan it again' },
     handoffOld:     { es: 'Este navegador no puede leer el código: actualízalo o prueba con otro', en: 'This browser can\'t read the code: update it or try another one' },
     handoffAsk:     { es: 'Las cuatro partidas están ocupadas. ¿Cuál sustituye?', en: 'All four saves are taken. Which one does it replace?' },
+    // Free mode's marks handed over (js/app-handoff.js): they replace the phone's Free mode's (as the sister's).
+    handoffFreeAsk: { es: 'El Modo libre de este móvil ya tiene cosas marcadas. ¿Las sustituyes por las de tu PC?', en: 'Free mode on this phone already has things marked. Replace them with your PC\'s?' },
+    handoffFreeReplace: { es: 'Sustituir', en: 'Replace' },
+    handoffFreeArrived: { es: 'Modo libre, al día desde tu PC', en: 'Free mode, up to date from your PC' },
     cancel:         { es: 'Cancelar', en: 'Cancel' },   // CTRL_CANCEL
     /* The notice for a first visit on a computer */
     importHintTag:  { es: 'Tu partida real', en: 'Your real game' },
@@ -160,6 +164,10 @@
     saveImportBad:  { es: 'Ese archivo no es una partida del juego: busca user1.dat, user2.dat…', en: 'That file isn\'t a save from the game: look for user1.dat, user2.dat…' },
     /* The import view: how to get the game's file, and the file itself */
     impTitle:       { es: 'Importar a la Partida {n}', en: 'Import into Save {n}' },
+    /* For console players (no save file they can reach): Free mode is how they follow their game
+       (design/47-free-mode-variants.html, 1 A). {pg} is the link to Progress (navProgress). */
+    impConsole:     { es: '¿Juegas en consola? Marca tu partida a mano en el Modo libre: en {pg}, el Inventario y el Mapa.',
+                      en: 'Playing on a console? Mark your game by hand in Free mode: on {pg}, the Inventory and the Map.' },
     impMobile:      { es: 'Tus partidas están en el ordenador donde juegas: abre esta web allí, importa tu partida y escanea su código con el móvil, o pásate el archivo a este dispositivo.',
                       en: 'Your saves are on the computer you play on: open this site there, import your game and scan its code with your phone, or send the file to this device.' },
     impOs:          { es: 'Tu sistema', en: 'Your system' },

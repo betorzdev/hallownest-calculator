@@ -25,7 +25,9 @@
    fingerprint of every list above (both ends must have the same data to agree on what a bit is:
    a page opened before the site changed can't be read by today's, and the phone says so), and the
    game's id (four bytes of the computer's own, kept in its storage, and the slot's number: the
-   same game handed again goes back to the save it went to the first time).
+   same game handed again goes back to the save it went to the first time). Slot 0 is Free mode's
+   marks (freeKeys: the keys it marks by hand in), packed the same way, which go to the phone's
+   Free mode (toFree; ported from the sister's, pharloom #311).
    Measured on the author's 63 saves (1-Dec-2026): 217 to 958 bytes, against 0.9 to 4.8 KB for
    the slot's keys deflated (as one code, no). In the QR code the bytes go as decimal digits (QR
    numeric mode: 7 bytes → 17 digits, as dense as binary), a code of version 10 to 23 at the lowest
@@ -40,6 +42,7 @@
   const S = HK.saves || require('./saves.js');
   const F = HK.savefile || require('./savefile.js');
   const D = HK.data || require('./data.js');
+  const C = HK.codec || require('./codec.js');
   const HJ = HK.hunter || require('./hunter.js');
   const HG = HK.hall || require('./hall.js');
   const P = HK.progress || require('./progress.js');
@@ -293,6 +296,7 @@
     if (!found.bytes) return { result: 'bad', via };
     const d = await decode(found.bytes);
     if (!d.ok) return { result: d.why, via };
+    if (d.id.endsWith('00')) return toFree(freeKeys(d.snap), via, { store, S: Sv });
     const snap = withId(d.snap, d.id, now);
     const slots = Sv.list(store).filter((x) => x.n !== Sv.FREE);
     const own = slots.find((x) => x.snap && handoffOf(x.snap).id === d.id);
@@ -301,15 +305,60 @@
     if (empty) { Sv.importTo(store, empty.n, snap); Sv.select(store, empty.n); return { result: 'ok', via, n: empty.n }; }
     return { result: 'ask', via, snap };
   }
-  // All four held other games: the one picked takes it.
+  /* Free mode's marks: what it keeps of a game marked by hand (the build is its Knight: masks,
+     nail, spells…). Not the pantheon run nor the pinned build (the site's), nor a profile. */
+  const MARKS = ['hollow.build', 'hollow.owned', 'hollow.journal', 'hollow.hall', 'hollow.bindings', 'hollow.progress', 'hollow.feats'];
+  const freeKeys = (snap) => Object.fromEntries(MARKS.filter((k) => typeof (snap || {})[k] === 'string').map((k) => [k, snap[k]]));
+  /* Whether Free mode holds a game marked by hand: something of its own beyond a first visit
+     (everything unlocked: no keys) and beyond a New Game with nothing marked. Changing the build
+     alone is trying builds, not marking. Every key read as its screen reads it. */
+  function marked(snap) {
+    const k = freeKeys(snap);
+    if (k['hollow.owned'] != null) {
+      const own = C.ownNormalize(json(k['hollow.owned'], []));
+      if (own.length && !(own.length === C.OWN_MAX.length && C.OWN_MAX.every((id) => own.includes(id)))) return true;
+    }
+    if (Object.keys(HJ.normalize(json(k['hollow.journal'], {}) || {})).length) return true;
+    if (Object.keys(HG.normalizeMarks(json(k['hollow.hall'], {}))).length) return true;
+    if (k['hollow.progress'] != null && !P.isEmpty(json(k['hollow.progress'], {}))) return true;
+    // The door and the achievements by hand are only kept with something in them.
+    return k['hollow.bindings'] != null || k['hollow.feats'] != null;
+  }
+  // The same marks: the same body (it reads every key as the screens do, whatever its spelling).
+  const sameKeys = (a, b) => { const x = body(a), y = body(b); return x.length === y.length && x.every((v, i) => v === y[i]); };
+  function putFree(keys, Sv, store) {
+    Sv.select(store, Sv.FREE);
+    for (const k of MARKS) try { if (k in keys) store.setItem(k, keys[k]); else store.removeItem(k); } catch (e) { /* no storage */ }
+  }
+  /* Free mode's marks (the game's id ends in slot 0): they go to the phone's Free mode, replacing
+     its marks, and the phone is left in Free mode; its saves are never touched. A phone whose Free
+     mode holds a game marked by hand of its own is asked first ('ask'), unless it's these marks
+     already ('same'). */
+  function toFree(keys, via, { store, S: Sv }) {
+    const free = Sv.list(store).find((x) => x.n === Sv.FREE);
+    const here = freeKeys(free && free.snap);
+    if (marked(here)) {
+      if (sameKeys(here, keys)) { putFree(keys, Sv, store); return { result: 'same', via, from: 'free', n: Sv.FREE }; }
+      return { result: 'ask', via, from: 'free', snap: keys };
+    }
+    putFree(keys, Sv, store);
+    return { result: 'ok', via, from: 'free', n: Sv.FREE };
+  }
+  // All four held other games: the one picked takes it. Or Free mode held marks: n is FREE, and they're replaced.
   function pick(asked, n, { store, S: Sv }) {
+    if (asked && asked.from === 'free') {
+      if (n !== Sv.FREE || !asked.snap) return null;
+      putFree(asked.snap, Sv, store);
+      return { result: 'pick', via: asked.via, from: 'free', n };
+    }
     if (!Sv.SLOT_IDS.includes(n) || !asked || !asked.snap) return null;
     Sv.importTo(store, n, asked.snap);
     Sv.select(store, n);
     return { result: 'pick', via: asked.via, n };
   }
-  // The Footworn event an outcome is told as: what happened and how it came, never the game.
-  const eventOf = (o) => (o.result === 'pick' ? ['phone-pick', { via: o.via }] : ['phone-arrive', { result: o.result, via: o.via }]);
+  // The Footworn event an outcome is told as: what happened and how it came, never the game; from: 'free' for Free mode's marks, as the sister's.
+  const eventOf = (o) => { const from = o.from === 'free' ? { from: 'free' } : {};
+    return o.result === 'pick' ? ['phone-pick', { via: o.via, ...from }] : ['phone-arrive', { result: o.result, via: o.via, ...from }]; };
   // A slot handed over keeps where it came from: { id, at } (the game's id, when it arrived).
   const parse = (v) => { const x = json(v || 'null', null); return x && typeof x === 'object' ? x : {}; };
   function withId(snap, id, at) {
@@ -323,7 +372,7 @@
   // The rooms of a list that travel: the Map's (the rest stay behind, as above).
   const kept = (list) => { const at = schema().at.mapped; return (Array.isArray(list) ? list : []).filter((x) => at.has(x)); };
 
-  HK.handoff = { FORMAT, SITE, KEYS, kept, arrive, pick, eventOf, handoffOf, fingerprint: () => schema().print, body, unbody, encode, decode, canDeflate, canInflate,
+  HK.handoff = { FORMAT, SITE, KEYS, MARKS, kept, freeKeys, marked, arrive, pick, eventOf, handoffOf, fingerprint: () => schema().print, body, unbody, encode, decode, canDeflate, canInflate,
     toDigits, fromDigits, toB64, fromB64, fromHash, siteFor, linkFor, codeFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = HK.handoff;
 })();

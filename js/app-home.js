@@ -10,7 +10,9 @@
    nearby and the shade the Map's.
    In free mode (nobody's game) the empty profile: the same card unlit, waiting for a game (a
    button, or dropping the file on the screen), and under the frame four doors with the game's
-   art into the screens that work without a save. Shares HK.app with js/app.js (see there). */
+   art into the screens that work without a save. Once Free mode holds a game marked by hand
+   (App.freeMarked), its card, lit, in the empty profile's place (freeCard). Shares HK.app with
+   js/app.js (see there). */
 (() => {
   'use strict';
   const HK = globalThis.HK;
@@ -287,6 +289,10 @@
      sheet's. Under the frame, the doors (doorsHtml). */
   function inviteHtml() {
     const wait = (k, u, big) => fig(k, `?${u ? `<span class="u">${esc(u)}</span>` : ''}`, big);
+    const acts = `<button type="button" class="btn btn-primary btn-lg" data-act="homeImport">${esc(t('saveImport'))}</button>
+        ${App.isDesktop && App.isDesktop() ? `<span class="hmI-drop">${esc(t('homeDrop'))}</span>` : ''}`;
+    // Free mode holding a game marked by hand: its card, lit, in the empty profile's place.
+    if (App.freeMarked && App.freeMarked()) return `<div class="hmI">${freeCard(acts)}</div>`;
     return `<div class="hmI">
       <div class="hmC-hero hm-ghost"><div class="hmC-card">
         ${orn(' is-top')}<span class="hmC-sup">${esc(t('homeRestingAt'))}</span><h3 class="hmC-area"${NT}>${esc(t('homeKingdom'))}</h3>${orn('')}
@@ -297,8 +303,7 @@
           ${wait(t('navJournal'), '/ ' + num(HJ.counts({}).total))}
         </div>
         <p class="hm-ghost-t">${esc(t('homeGhost'))}</p>
-        <button type="button" class="btn btn-primary btn-lg" data-act="homeImport">${esc(t('saveImport'))}</button>
-        ${App.isDesktop && App.isDesktop() ? `<span class="hmI-drop">${esc(t('homeDrop'))}</span>` : ''}
+        ${acts}
       </div></div>
     </div>`;
   }
@@ -319,6 +324,26 @@
         ${door('journal', 'navJournal', t('homeDoorJournal', { n: num(HJ.counts({}).max) }), [D.art('journal', 'mantis-lords'), D.art('journal', 'false-knight'), D.art('items', 'hunters-journal')].map((s, i) => pic(s, i + 1)).join(''))}
         ${door('charms', 'navCharms', t('homeDoorCharms'), `<span class="hm-door-charms"><span class="eq-row">${charms}</span><span class="notches">${notches}</span></span>`)}
       </nav>`;
+  }
+
+  /* Free mode holding a game marked by hand (App.freeMarked; design/47-free-mode-variants.html,
+     3 A, as the sister's): the empty profile's card, lit: «Free mode» over the kingdom, the Knight
+     on the town bench, and the marks' figures as Progress, the Inventory and the Journal count
+     them, with the way in still under them (acts). No place, time, scene or map: no save told them. */
+  function freeCard(acts) {
+    const r = CP.count({ build: App.state, owned: App.owned, book: App.hjBook(), progress: App.progress });
+    const hj = HJ.counts(App.hjBook()), geo = (App.progress.counts || {}).geo || 0;
+    return `<div class="hmC-hero hm-free"><div class="hmC-card">
+        ${orn(' is-top')}<span class="hmC-sup">${esc(t('freeMode'))}</span><h3 class="hmC-area"${NT}>${esc(t('homeKingdom'))}</h3>${orn('')}
+        ${benchHtml('Town')}
+        <div class="hm-figs hmC-figs">
+          ${fig(t('pgCompletion'), `${num(r.total)}<span class="u">${esc(pctSpace())} / ${num(r.max)}</span>`, true, r.total >= r.max)}
+          ${fig('Geo', num(geo))}
+          ${fig(t('navJournal'), `${num(hj.completed)}<span class="u">/ ${num(hj.total)}</span>`)}
+        </div>
+        ${pctBar(r.total, r.total, r.max)}
+        ${acts}
+      </div></div>`;
   }
 
   /* The arrival plays when the screen opens, and again when the game saves something new while

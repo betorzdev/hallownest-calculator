@@ -246,3 +246,59 @@ test('every real save comes back as the slot had it, in one QR code', { skip: !f
   assert.ok(top <= 30, `the densest code is version ${top}`);
   console.log(`# ${n} saves: ${least} to ${most} bytes, QR version up to ${top}`);
 });
+
+/* Free mode's marks (ported from the sister's, pharloom #311): what counts as marked, and the
+   phone puts them in its Free mode, asking first when that one has marks of its own. */
+test('Free mode counts as marked only past a first visit and an empty New Game', () => {
+  assert.strictEqual(H.marked({}), false, 'a first visit: no keys');
+  assert.strictEqual(H.marked({ 'hollow.build': 'v=1&masks=9' }), false, 'a build tried');
+  assert.strictEqual(H.marked({ 'hollow.owned': '[]', 'hollow.journal': '{}', 'hollow.progress': JSON.stringify({ counts: { geo: 0 } }) }), false, 'a New Game');
+  assert.strictEqual(H.marked({ 'hollow.owned': JSON.stringify(C.OWN_MAX) }), false, 'every charm, as a first visit');
+  assert.strictEqual(H.marked({ 'hollow.owned': '["fury"]' }), true);
+  assert.strictEqual(H.marked({ 'hollow.owned': '[]', 'hollow.journal': '{"vengefly":0}' }), true);
+  assert.strictEqual(H.marked({ 'hollow.progress': JSON.stringify({ found: [CO.ITEMS[0].id] }) }), true);
+  assert.strictEqual(H.marked({ 'hollow.feats': '["MASKED"]' }), true);
+});
+
+test("the phone: Free mode's marks go to its Free mode, asked first over marks of its own", async () => {
+  const marks = { 'hollow.build': 'v=1&masks=6&nail=1', 'hollow.owned': '["fury","steady"]', 'hollow.journal': JSON.stringify({ vengefly: 0, gruzzer: 3 }),
+    'hollow.progress': JSON.stringify({ ids: [P.ID_LIST[0]], found: every(CO.ITEMS, 9).map((it) => it.id), counts: { geo: 120 } }) };
+  // What travels: the marks, never the site's own keys nor a profile.
+  assert.deepStrictEqual(Object.keys(H.freeKeys({ ...marks, 'hollow.run': '{}', 'hollow.baseline': 'v=1', 'hollow.meta': '{}' })).sort(), Object.keys(marks).sort());
+  const code = H.fromHash('#n=' + H.toDigits(await H.encode(H.freeKeys(marks), [1, 2, 3, 4, S.FREE])));
+  const store = memory();
+  // The phone is in a save of its own: the marks go to Free mode, and it's left there; the save untouched.
+  S.importTo(store, 2, { 'hollow.owned': '["grubsong"]' });
+  S.select(store, 2);
+  const { track, sent } = trackOf();
+  const tell = (o) => { const [name, props] = H.eventOf(o); track(name, props); };
+  const first = await H.arrive(code, { store, S });
+  assert.deepStrictEqual(first, { result: 'ok', via: 'qr', from: 'free', n: S.FREE });
+  tell(first);
+  assert.strictEqual(S.read(store).active, S.FREE);
+  assert.strictEqual(store.getItem('hollow.owned'), '["fury","steady"]');
+  assert.strictEqual(store.getItem('hollow.build'), marks['hollow.build']);
+  assert.strictEqual(S.list(store).find((x) => x.n === 2).snap['hollow.owned'], '["grubsong"]');
+  // The same marks again: nothing to ask.
+  const again = await H.arrive(code, { store, S });
+  assert.deepStrictEqual(again, { result: 'same', via: 'qr', from: 'free', n: S.FREE });
+  tell(again);
+  // Marks of its own: asked, and replaced only on the pick.
+  store.setItem('hollow.owned', '["grubsong","fury"]');
+  const asked = await H.arrive(code, { store, S });
+  assert.strictEqual(asked.result, 'ask');
+  assert.strictEqual(asked.from, 'free');
+  tell(asked);
+  assert.strictEqual(store.getItem('hollow.owned'), '["grubsong","fury"]', 'nothing replaced before the answer');
+  assert.strictEqual(H.pick(asked, 1, { store, S }), null, 'only Free mode takes them');
+  const picked = H.pick(asked, S.FREE, { store, S });
+  assert.deepStrictEqual(picked, { result: 'pick', via: 'qr', from: 'free', n: S.FREE });
+  tell(picked);
+  assert.strictEqual(store.getItem('hollow.owned'), '["fury","steady"]');
+  assert.deepStrictEqual(sent, [
+    { name: 'phone-arrive', props: { result: 'ok', via: 'qr', from: 'free' } },
+    { name: 'phone-arrive', props: { result: 'same', via: 'qr', from: 'free' } },
+    { name: 'phone-arrive', props: { result: 'ask', via: 'qr', from: 'free' } },
+    { name: 'phone-pick', props: { via: 'qr', from: 'free' } },
+  ]);
+});

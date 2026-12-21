@@ -235,6 +235,14 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
     Map (the whole kingdom as the Map draws it), Progress, the Journal and Charms. A save is never
     made by hand, since it's the game's and isn't changed here ([Saves](#saves)). The About block
     under it comes folded, as with a save. The steps (the folder, the file) are the import view's.
+    **Once Free mode holds a game marked by hand** (more than a first visit or an empty New Game:
+    charms, Journal entries, Hall marks, the Progress list or a binding of its own; a build alone,
+    trying builds, isn't one; `js/handoff.js` `marked`), the empty profile gives way to **Free
+    mode's card**, lit: *Free mode* over *Hallownest*, the Knight on the town's bench, and the
+    marks' Completion out of 112 (as Progress counts it), Geo and the Journal, with the bar under
+    them and *Import from the game* still there; the doors stay under the frame
+    (`design/47-free-mode-variants.html`, 3 A, 21 December 2026, as the sister's). No area, time
+    or scene: no save told them.
   - The **Inventory** is its own screen (`view=inventory`, `#gear`, `js/app-game.js`), next in the bar (below).
 - **The screens' frame** (every screen: `brackets` and `screenHead` in `js/app.js`, `.frame-line`,
   `.bk` and `.screen-head` in `css/app.css`), the sister site's (`../pharloom-calculator`; chosen
@@ -610,7 +618,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
   (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
-  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused`, `blocked` (the browser refuses the file with the permission given) or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
+  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused`, `blocked` (the browser refuses the file with the permission given) or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`); each of the four carries `from`: `free` when it's Free mode's marks, as on the sister site. The hash with the build, or with a handed game, is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
   same (`track()` in `js/app.js`).
 - The other pages — the same page again at the addresses people search for, since search
@@ -1832,7 +1840,9 @@ on Cornifer's map). It's the tablet chosen among three variants in
   stag stations, trams, shops and characters, your game's own and the area names, about 250 pins;
   the rest starts off, to switch on. Which are hidden is remembered (`pgMapOff`). With no save
   (free mode, everything unlocked) the map is a reference: the 112%'s things show, not hidden or
-  dimmed as had, though the filter counts them as the sandbox has them.
+  dimmed as had, though the filter counts them as the sandbox has them. Once Free mode holds a game
+  marked by hand (the same rule as Your game's card) the map follows its marks as a save's: what
+  it has is hidden or dimmed as for a save (`design/47-free-mode-variants.html`, 4 A).
   - **Collectibles** (the stag stations always on the map, each saying whether it's open yet in
     your game; the game's own purple pin for them): the 202 —Captive Grub 46, Mask Shard 16, Vessel Fragment 9, Pale Ore 6,
     Charm Notch 8, Simple Key 4, Rancid Egg 21, the four relics (14, 17, 8, 4), Whispering Root
@@ -1853,7 +1863,11 @@ on Cornifer's map). It's the tablet chosen among three variants in
     object in the room ItemChanger's `locations.json` gives it, with whoever sells or gives it for
     what's bought or given, a boss at the middle of its own objects in its arena) and counts as
     the 112% tablet counts it; its card marks it as the tablet does, or, for
-    what's marked on the Inventory (spells, arts, cloaks, the Dream Nail), takes you there.
+    what's marked on the Inventory (spells, arts, cloaks, the Dream Nail), takes you there. In
+    Free mode those are marked on the card too, with the Inventory's own action (`design/47`, 5
+    A): a spell by its level (marking an upgrade brings its first level, unmarking the first takes
+    the upgrade), a nail art, a cloak (the Shade Cloak brings the Mothwing; unmarking the Mothwing
+    takes both), the Dream Nail, and a key item.
     Kingsoul is its two White Fragments, each where it's picked up: the left from the White Lady
     (Queen's Gardens), the right from the Pale King's body at the end of the White Palace, which
     the map doesn't draw, so its pin stands where you dream your way in (Palace Grounds). Each
@@ -2229,6 +2243,16 @@ masks, the nails and the buttons line up from one slot to the next.
   data's fingerprint differs) asks to reload the site on the computer and scan again; a broken one,
   to scan again; a browser without `DecompressionStream`, to update. On a phone the import view's
   note says the same: import on the computer and scan its code.
+  **In Free mode** the header's button hands over Free mode's marks instead, once it holds a game
+  marked by hand (the rule of Your game's card; the plate says *Free mode* where a save says its
+  number; the Free row on Saves has no button of its own). Only its marks travel (build, charms
+  owned, Journal, Hall, bindings, Progress list, feats), and they go to the phone's Free mode (the
+  id's last byte is the slot, 0 for Free mode): straight in if its Free mode isn't marked or holds
+  the same marks; else it asks first, *Replace* or *Cancel* (`design/47-free-mode-variants.html`, 2
+  A, ported from the sister's #311). The notice says *Free mode, up to date from your PC*.
+  **For console players** (no save file they can reach), the import view says under its title to
+  mark the game by hand in Free mode, on Progress (a link), the Inventory and the Map (`design/47`,
+  1 A).
 
 ## State and link
 

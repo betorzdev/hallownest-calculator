@@ -786,8 +786,10 @@
   function pinsSvg(layers) {
     const showFound = !!prefs.pgMapFound;
     /* With no save (free mode, everything unlocked) the map is a reference: the 112%'s things show,
-       not hidden nor dimmed as had (th.ref); the filter still counts them as the sandbox has them. */
-    const ref = !App.activeSlot();
+       not hidden nor dimmed as had (th.ref); the filter still counts them as the sandbox has them.
+       Once Free mode holds a game marked by hand (App.freeMarked, js/app-handoff.js) the map
+       follows it as a save's (design/47-free-mode-variants.html, 4 A, as the sister's). */
+    const ref = !App.activeSlot() && !(App.freeMarked && App.freeMarked());
     const all = allThings().map((th) => (ref && REF_LAYERS.has(th.layer) ? { ...th, ref: true } : th));
     /* In focus, only its things, whatever the filter (what you have, dimmed as always); the one
        picked, whatever its layer: what another screen or the search opened shows with your layers
@@ -937,11 +939,32 @@
     return !a ? ''
       : a.journal ? `<button type="button" class="text-btn" data-act="pgmJournal" data-id="${esc(a.journal)}">${esc(t('pgmInJournal'))}</button>`
       : a.state ? `<span class="pgm-card-state">${esc(t(hasIt(th) ? STATE_ON[th.layer] || 'pgmGot' : STATE_OFF[th.layer] || 'notFound'))}</span>`
+      : a.game && !App.saveLock() && invMark(th) ? invBtn(th)
       : a.game ? `<button type="button" class="text-btn" data-act="view" data-value="inventory" title="${esc(t('pgInGameHint'))}">${esc(t('pgmGoInv'))}</button>`
         // In a save from the game (App.saveLock, js/app.js) the card says whether you have it, and marks nothing.
         : App.saveLock() ? `<span class="pgm-card-state">${esc(t(hasIt(th) ? 'pgmGot' : 'notFound'))}</span>`
         : `<button type="button" class="text-btn" ${a.find ? `data-act="pgFind" data-id="${esc(a.find)}"` : `data-act="pgMark" data-key="${a.cat}" data-id="${esc(a.id)}"`} aria-pressed="${hasIt(th)}">${esc(t(hasIt(th) ? 'pgUnmark' : 'pgMark'))}</button>`;
   }
+  /* In free mode a thing the Inventory keeps is marked on its card too, with the Inventory's own
+     action (design/47-free-mode-variants.html, 5 A, as the sister's): a spell by its level (marking
+     an upgrade brings its first level, unmarking the first takes the upgrade), a Nail Art, a cloak
+     (the Shade Cloak brings the Mothwing; unmarking the Mothwing takes both), the Dream Nail (its
+     awakening goes with it) and a key item. */
+  function invMark(th) {
+    const id = th.id.slice(2), on = hasIt(th), b = App.state;
+    const sp = /^(vs|dd|hw)([12])$/.exec(id);
+    if (th.id.startsWith('c:') && sp) return { act: 'seg', key: 'spells.' + sp[1], value: on ? Number(sp[2]) - 1 : Math.max(b.spells[sp[1]], Number(sp[2])) };
+    if (th.id.startsWith('c:') && D.ARTS[id]) return { act: 'art', key: id };
+    if (th.id === 'c:mothwing-cloak') return { act: 'seg', key: 'cloak', value: on ? 0 : Math.max(1, b.cloak) };
+    if (th.id === 'c:shade-cloak') return { act: 'seg', key: 'cloak', value: on ? 1 : 2 };
+    if (th.id === 'c:dream-nail') return { act: 'dreamLevel', value: on ? 0 : 1 };
+    if (th.id.startsWith('k:')) return { act: 'progToggle', id };
+    return null;
+  }
+  const invBtn = (th) => {
+    const m = invMark(th), on = hasIt(th);
+    return `<button type="button" class="text-btn" data-act="${m.act}"${m.key ? ` data-key="${m.key}"` : ''}${m.value != null ? ` data-value="${m.value}"` : ''}${m.id ? ` data-id="${esc(m.id)}"` : ''} aria-pressed="${on}">${esc(t(on ? 'pgUnmark' : 'pgMark'))}</button>`;
+  };
   /* "How to get there": the way from your bench to the pin, on foot through the doors
      (js/app-knight.js, the same way the Knight walks); drawn under the pins while its card is open. */
   let route = null;   // { id, pts } of the way drawn, or { id, pts: null } when there's none

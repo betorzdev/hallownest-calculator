@@ -3,8 +3,10 @@
    opens the site with it, and the phone keeps it in a save. Shares HK.app with js/app.js (see there).
    On the computer: a square button with a QR code's drawing left of the header's save selector (on
    every screen) and one more item in the save's row on Saves, only for a save imported from the
-   game (not Free mode, not a copy handed over) and only on a computer (App.isDesktop: a phone is
-   the end it arrives at). It opens a plate under it, framed as the screens are: the code on a bone
+   game (not a copy handed over) and only on a computer (App.isDesktop: a phone is the end it
+   arrives at). In Free mode the header's button hands over Free mode's marks instead, once it
+   holds a game marked by hand (js/handoff.js marked), to the phone's Free mode (ported from the
+   sister's, pharloom #311; design/47-free-mode-variants.html, 2 A). It opens a plate under it, framed as the screens are: the code on a bone
    plate, Copy link (the same game as a link, to send yourself), the save and when the game saved.
    The code is made when the plate opens (Nayuki's library, js/vendor/qrcodegen.js, loaded then)
    and made again whenever the slot changes while it's open (the live link reads a new save).
@@ -12,10 +14,11 @@
    here, before js/app-boot.js reads the hash and before anything else could keep it; it never
    goes anywhere. It goes into its save (js/handoff.js arrive) and the page reloads into Your
    game, where the toast says so. All four saves holding other games, it asks which one it
-   replaces. Its row then says it's a copy, from when, and how to bring it up to date.
+   replaces. Its row then says it's a copy, from when, and how to bring it up to date. Free mode's
+   marks replace the phone's Free mode's, asked first if it holds marks of its own.
    Footworn hears phone-open, phone-copy, phone-arrive (result, via) and phone-pick (via), as on
    the sister: what was done and how the game came, never the game (track() adds pct, as for
-   every event). */
+   every event); each with from: 'free' when it's Free mode's marks. */
 (() => {
   'use strict';
   const HK = globalThis.HK;
@@ -50,10 +53,14 @@
   }
 
   /* ── The computer ─────────────────────────────────────────────────────── */
-  const slotSnap = (n) => { if (!store) return null; const x = S.list(store).find((s) => s.n === n); return x ? x.snap : null; };
-  // Offered for a save imported from the game, on a computer whose browser can compress.
-  const offered = (n, snap) => n !== S.FREE && !!snap && !!snap['hollow.meta'] && !H.handoffOf(snap).id
+  // A slot's keys; Free mode's, only its marks (js/handoff.js freeKeys).
+  const slotSnap = (n) => { if (!store) return null; const x = S.list(store).find((s) => s.n === n); return !x || !x.snap ? null : n === S.FREE ? H.freeKeys(x.snap) : x.snap; };
+  // Offered for a save imported from the game, or Free mode holding a game marked by hand, on a computer whose browser can compress.
+  const offered = (n, snap) => !!snap && (n === S.FREE ? H.marked(snap) : !!snap['hollow.meta'] && !H.handoffOf(snap).id)
     && !!App.isDesktop && App.isDesktop() && H.canDeflate();
+  const fromOf = (n) => (n === S.FREE ? { from: 'free' } : undefined);
+  // Whether Free mode holds a game marked by hand (Your game and the Map follow it then).
+  App.freeMarked = () => !App.activeSlot() && H.marked(slotSnap(S.FREE) || {});
   let open = null;   // 'head' (the header's) or a slot's number (its row's): where the plate is
   const openSlot = () => (open === 'head' ? App.activeSlot() : open);
   function device() {
@@ -84,7 +91,7 @@
       <span class="ho-qr">${code}</span>
       <p class="ho-cap">${CAMERA}${esc(t('handoffScan'))}</p>
       <p class="ho-foot"><button type="button" class="text-btn" data-act="handoffCopy">${esc(t('copyLink'))}</button>
-        <span class="ho-when">${esc(t('saveSlot', { n }))}${m.saved ? ' · ' + esc(t('handoffSaved', { when: whenOf(m.saved) })) : ''}</span></p>
+        <span class="ho-when">${esc(n === S.FREE ? t('freeMode') : t('saveSlot', { n }))}${m.saved ? ' · ' + esc(t('handoffSaved', { when: whenOf(m.saved) })) : ''}</span></p>
     </div>`;
   }
   let lib = null;
@@ -124,7 +131,7 @@
   }
   // Into the header, round the save selector (js/app.js renderMasthead).
   App.handoffWrap = (saveHtml) => {
-    const n = App.activeSlot ? App.activeSlot() : 0, snap = n ? slotSnap(n) : null;
+    const n = App.activeSlot ? App.activeSlot() : S.FREE, snap = slotSnap(n);
     if (!offered(n, snap)) return saveHtml;
     return `<div class="mh-end">${button('head')}${open === 'head' ? plate(n, snap) : ''}${saveHtml}</div>`;
   };
@@ -164,12 +171,12 @@
       open = v;
       node.setAttribute('aria-expanded', 'true');
       node.insertAdjacentHTML('afterend', plate(n, snap));
-      track('phone-open');
+      track('phone-open', fromOf(n));
     },
     handoffClose() { close(true); },
     handoffCopy() {
       if (!made.link) return;
-      track('phone-copy');
+      track('phone-copy', fromOf(openSlot()));
       const done = () => toast(t('linkCopied'));
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(made.link).then(done, () => prompt(t('copyThis'), made.link));
       else prompt(t('copyThis'), made.link);
@@ -187,14 +194,15 @@
   const MSG = { stale: 'handoffStale', bad: 'handoffBad', old: 'handoffOld' };
   // Into the save it went to: the page reloads into Your game, as entering any save does (js/app-saves.js enter).
   async function landed(o) {
+    const free = o.from === 'free';
     // A file this browser followed for that save would be read again over it (js/live.js).
-    try { if (HK.live) await HK.live.links.drop(o.n); } catch (e) { /* none kept */ }
+    try { if (HK.live && !free) await HK.live.links.drop(o.n); } catch (e) { /* none kept */ }
     // And the save it kept of it would be read again over it at the next start (js/app-saves.js refreshSlots).
-    try { if (HK.live) await HK.live.games.drop(o.n); } catch (e) { /* none kept */ }
+    try { if (HK.live && !free) await HK.live.games.drop(o.n); } catch (e) { /* none kept */ }
     try {
-      sessionStorage.setItem(DONE_KEY, JSON.stringify({ n: o.n, result: o.result, via: o.via }));
+      sessionStorage.setItem(DONE_KEY, JSON.stringify({ n: o.n, result: o.result, via: o.via, ...(free ? { from: 'free' } : {}) }));
       // Your game asks for a donation on the visit a new game lands on (js/app.js, askHtml), as after an import.
-      if (o.result !== 'same') sessionStorage.setItem('hollow.fresh', '1');
+      if (o.result !== 'same' && !free) sessionStorage.setItem('hollow.fresh', '1');
     } catch (e) { /* no toast after the reload */ }
     prefs.view = 'home';
     savePrefs();
@@ -206,6 +214,7 @@
   let asked = null;
   function ask(o) {
     asked = o;
+    if (o.from === 'free') { askFree(); return; }
     const rows = S.list(store).filter((x) => x.n !== S.FREE).map((x) => {
       const g = CH.fromSnap(x.snap), m = metaOf(x.snap), area = R.areaOf(g.progress.bench);
       const bits = [area && R.AREAS[area] ? `<span${NT}>${esc(pick(R.AREAS[area]))}</span>` : '',
@@ -216,6 +225,16 @@
     document.body.insertAdjacentHTML('beforeend', `<dialog class="ho-dialog" aria-labelledby="ho-ask-q">${CORNERS}
       <p class="ho-h" id="ho-ask-q">${esc(t('handoffAsk'))}</p><ul class="ho-picks">${rows}</ul>
       <p class="ho-ask-acts"><button type="button" class="save-act" data-act="handoffCancel">${FLEURS}<span class="save-act-t">${esc(t('cancel'))}</span></button></p></dialog>`);
+    const box = document.body.lastElementChild;
+    box.addEventListener('close', () => { box.remove(); asked = null; });
+    try { box.showModal(); } catch (e) { box.setAttribute('open', ''); }
+  }
+  // Free mode's marks, to a phone whose Free mode holds its own: replace them, or leave them be.
+  function askFree() {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="ho-dialog" aria-labelledby="ho-ask-q">${CORNERS}
+      <p class="ho-h" id="ho-ask-q">${esc(t('handoffFreeAsk'))}</p>
+      <p class="ho-ask-acts is-two"><button type="button" class="save-act" data-act="handoffPick" data-value="${S.FREE}">${FLEURS}<span class="save-act-t">${esc(t('handoffFreeReplace'))}</span></button>
+        <button type="button" class="save-act" data-act="handoffCancel">${FLEURS}<span class="save-act-t">${esc(t('cancel'))}</span></button></p></dialog>`);
     const box = document.body.lastElementChild;
     box.addEventListener('close', () => { box.remove(); asked = null; });
     try { box.showModal(); } catch (e) { box.setAttribute('open', ''); }
@@ -246,8 +265,9 @@
   function after() {
     let done = null;
     try { done = JSON.parse(sessionStorage.getItem(DONE_KEY) || 'null'); sessionStorage.removeItem(DONE_KEY); } catch (e) { done = null; }
-    if (!done || !S.SLOT_IDS.includes(done.n) || !['ok', 'same', 'pick'].includes(done.result) || !['qr', 'link'].includes(done.via)) return;
-    toast(t(done.result === 'same' ? 'handoffUpdated' : 'handoffArrived', { name: t('saveSlot', { n: done.n }) }));
+    const free = !!done && done.from === 'free' && done.n === S.FREE;
+    if (!done || !(free || S.SLOT_IDS.includes(done.n)) || !['ok', 'same', 'pick'].includes(done.result) || !['qr', 'link'].includes(done.via)) return;
+    toast(free ? t('handoffFreeArrived') : t(done.result === 'same' ? 'handoffUpdated' : 'handoffArrived', { name: t('saveSlot', { n: done.n }) }));
     tell(done);
   }
   // Once js/app-boot.js has painted the page.

@@ -3856,6 +3856,9 @@ button.tl-go:focus-visible { outline-offset: 3px; }
   max-width: var(--measure); margin: var(--sp-6) auto 0; padding: var(--sp-3) var(--sp-4);
   border-left: 2px solid var(--bracket); background: var(--card); font-size: var(--fs-sm); color: var(--ink-2);
 }
+/* For console players, under the title (design/47-free-mode-variants.html, 1 A, as the sister's). */
+.imp-console { margin: var(--sp-3) auto 0; max-width: var(--measure); font-size: var(--fs-sm); color: var(--ink-2); text-align: center; text-wrap: balance; }
+.imp-console .text-btn { font-size: inherit; }
 .imp-grid {
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--sp-8);
   align-items: stretch; margin-top: var(--sp-8);
@@ -4110,6 +4113,8 @@ kbd {
 .ho-pick span { font-size: var(--fs-sm); }
 .ho-pick:is(:hover, :focus-visible) { border-color: var(--accent-line); background: var(--picked); color: var(--ink-strong); }
 .ho-ask-acts { display: flex; justify-content: center; margin: 0; }
+/* Free mode's question: no list above, its two answers side by side. */
+.ho-ask-acts.is-two { flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-4); }
 @media (max-width: 699px) {
   .ho-btn, .save-act.is-phone { display: none; }
 }
@@ -4838,6 +4843,9 @@ html:has(.pg.is-full:not([hidden])) { overflow: hidden; }
 @media (hover: none), (max-width: 899px) { .hmI-drop { display: none; } }
 .hmI.is-drag .hm-ghost-t { text-shadow: 0 0 18px var(--focus-glow); }
 .hmI.is-drag .hmI-drop { color: var(--accent); }
+/* Free mode holding a game marked by hand (design/47, 3 A): the same card, lit, its figures from
+   the marks and their bar, the way in under them. */
+.hm-free .hmC-bar { margin-bottom: var(--sp-6); }
 /* Under the frame, the doors (design/49, 3 A; the sister's): the game's art large, each in its
    tab's light, into the screens that work without a save. The pictures' places are percents of
    the door's art. */
