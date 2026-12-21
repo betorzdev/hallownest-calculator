@@ -28,14 +28,11 @@
     presetMaxHint:  { es: 'Todas las mejoras permanentes al máximo, todos los amuletos conseguidos y todo el equipo y los objetos clave; conserva los amuletos que llevas', en: 'Every permanent upgrade maxed, every charm found and all the equipment and key items; keeps the charms you wear' },
     share:          { es: 'Compartir', en: 'Share' },
     shareHint:      { es: 'Copia el enlace a la web', en: 'Copy the link to the site' },
-    // The donation link after Share (as the sister site, its design/03-redesign.md step 1d): the full
-    // label on a wide screen, Ko-fi alone on a phone.
-    // Short; what the money is for goes in its hint (ported from the Silksong sibling's design/121;
-    // Hollow Knight's text has no donation, so written for context).
+    // The donation link (js/app.js, KOFI), the same word at every width: short; what the money is for
+    // goes in its hint, and on the plaques (askLink) under it (ported from the Silksong sibling's
+    // design/121 and #242; Hollow Knight's text has no donation, so written for context).
     support:        { es: 'Donar', en: 'Donate' },
     supportHint:    { es: 'Donar en Ko-fi para mantener la web al día', en: 'Donate on Ko-fi to keep the site up to date' },
-    // The ask under Home's completion (js/app.js, askHtml): the word, then what it's for.
-    supportAsk:     { es: 'Donar', en: 'Donate' },
     supportWhy:     { es: 'para mantener la web al día', en: 'to keep the site up to date' },
     // The sister site's link (js/app-sister.js): the game's title, as it's sold in both languages; its
     // hint names the sister in each (Telalejana is Pharloom in the game's Spanish: HEART_OF_PHARLOOM_NAME).

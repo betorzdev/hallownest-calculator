@@ -601,7 +601,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   (`screen`, with the view and the language as properties), the language (`lang`), a part that
   failed to render (`error`, with the part, `msg`: the first 64 characters of what went wrong, and `at`: the script and line), *Share*, a click on the Knight, who focuses soul (`knight`), the
   sister site's link (`sister`, with `to`: the sister's Footworn id), a donation link (`support`,
-  with `at`: `header`, `frame` (the grub on the screen's frame), `ask` (the plaque under Home's completion), `footer`, `about` (the About
+  with `at`: `header`, `bar` (the plaque at the right of the tabs; `frame`, the grub on the screen's frame, until 21 December 2026), `ask` (the plaque under Home's completion), `footer`, `about` (the About
   block's answer) or `other`, the one clicked; the same as the sister site's), a game picked on Saves (`save-pick`, with `slot`: `free` for
   free mode, `save` for a slot), the simulators (`fight-foe` with the enemy picked in Combat,
   `pantheon-run` with the pantheon entered, `hall-fight` with the statue's boss and difficulty)
@@ -2297,19 +2297,19 @@ The site says so too, with the wikis, their licence and the contact (the mail an
 linking to the repo), in the footer under every screen
 (`renderColophon` in `js/app.js`).
 
-- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev), "Donate" in the header after
-  Share (what for in its hover text) ("Ko-fi" alone on a phone), a line in the footer and the end of
-  the About block's "Is it free?" answer (`KOFI` in `js/app.js`, `tools/pages-text.js`; as the
-  sister site decided, its design/03-redesign.md step 1d). A grub (the game's own picture, out of
-  its jar, `assets/effects/grub-free.png`) perches on every screen's frame by its top-right corner,
-  sitting on the frame's line, a link to Ko-fi too: it hops once when a screen is arrived at and on
-  hover, never with reduced motion; on hover it shows the link's name beside it, on the frame's
-  line (none on a phone) (`renderPerch` in `js/app.js`; the sister site's is
-  its caravan flea). On Home the grub comes down to a small plaque under the completion's bar
-  ("Donate" and "to keep the site up to date") on the first visit after a save is read (the import leaves
-  `hollow.fresh` in the session; leaving Home spends it) and on every visit from 85% on; the frame
-  has no grub there then (`askHtml` in `js/app.js`; ported from the sister's design/121). Never Ko-fi's widget: it loads third-party scripts, and the privacy
-  notice says there are none.
+- **Donations**: a plain link to [Ko-fi](https://ko-fi.com/betorzdev). At the right of the tabs, on
+  every screen and in Free mode, in the bar that stays on top, a small plaque: Geo (the game's money),
+  "Donate" and "to keep the site up to date". On Home the same plaque is under the completion's bar
+  instead, on the first visit after a save is read (the import leaves `hollow.fresh` in the session;
+  leaving Home spends it) and on every visit from 85% on; the bar has none while that one shows
+  (`askLink`, `askHtml` and `renderBarAsk` in `js/app.js`). Its Geo hops once when the page opens
+  (Home's, each time it's arrived at) and on hover, never with reduced motion. Under 1160 px the bar
+  has no room, and on Charms and Combat its right holds the build's figures, so there it's "Donate"
+  in the header after Share, what for in its hover text. Also a line in the footer and the end of
+  the About block's "Is it free?" answer (`KOFI` in `js/app.js`, `tools/pages-text.js`). Ported from
+  the sister site (its #242), as Albert chose on design/46-donate-plaque-variants.html (21 December
+  2026). Never Ko-fi's widget: it loads third-party scripts, and the privacy notice says there are
+  none.
 
 - **Numbers and data**: [hollowknight.wiki](https://hollowknight.wiki/) and the
   [Spanish wiki on Fandom](https://hollowknight.fandom.com/es/), both under
