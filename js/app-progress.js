@@ -200,7 +200,15 @@
           <span class="gplate-val is-none"></span></button>`, `c112:spells:${k}${l}`, name);
       }).join('')}</div>`;
     }
-    const all = (target, n) => `<p class="pg-all">${App.mapLinkHtml(target, t('pgCat_' + cat), t('pgSeeAll', { n: num(n) }))}</p>`;
+    /* All of them on the Map: the lists' round pin at the end of the first group's line, where the
+       words «See all 16 on the map» were (design/52, 4 A, the sister's #86); they're its label. */
+    const all = (target, n, html) => {
+      const pin = App.mapPinHtml(target, t('pgCat_' + cat), '', t('pgSeeAll', { n: num(n) }));
+      const tag = '<p class="pg-sub">', at = html.indexOf(tag);
+      if (!pin || at < 0) return html;
+      const end = html.indexOf('</p>', at);
+      return html.slice(0, at) + '<p class="pg-sub has-pin">' + html.slice(at + tag.length, end) + pin + html.slice(end);
+    };
     if (cat === 'nail') {
       const ores = itemsOf('pale-ore'), held = !!App.saveLock();
       const nails = [1, 2, 3, 4].map((l) => {
@@ -211,17 +219,16 @@
           <span class="gplate-val is-none">${esc(ore ? t('pgNailCost', { geo: num(geo), ore: num(ore) }) : `${num(geo)} geo`)}</span></button>`;
       }).join('');
       // The upgrades aren't collectibles: their group counts your nail.
-      return all('c112:nail:nail', ores.length + 1)
-        + `<div class="pg-group${App.state.nail === 4 ? ' is-full' : ''}"><p class="pg-sub">${esc(t('pgUpgrades'))}<span>${num(App.state.nail)}/4</span></p><div class="pg-plates">${nails}</div></div>`
-        + group(pick(D.COLLECTIBLE_KINDS['pale-ore']), ores, ores.map((it) => piecePlate(it, D.art('items', 'pale-ore'))).join(''));
+      return all('c112:nail:nail', ores.length + 1, `<div class="pg-group${App.state.nail === 4 ? ' is-full' : ''}"><p class="pg-sub">${esc(t('pgUpgrades'))}<span>${num(App.state.nail)}/4</span></p><div class="pg-plates">${nails}</div></div>`
+        + group(pick(D.COLLECTIBLE_KINDS['pale-ore']), ores, ores.map((it) => piecePlate(it, D.art('items', 'pale-ore'))).join('')));
     }
     const pc = PIECES[cat], list = itemsOf(pc.kind), art = D.art(...pc.piece);
     const how = (it) => (!it.src ? 'world' : it.src[0] === 'sly' ? 'sly' : 'rewards');
     const LABEL = { world: t('pgByWorld'), sly: t('pgmW_sly'), rewards: t('pgByRewards') };
-    return all(`c112:${cat}:${cat}`, list.length) + ['world', 'sly', 'rewards'].map((g) => {
+    return all(`c112:${cat}:${cat}`, list.length, ['world', 'sly', 'rewards'].map((g) => {
       const of = list.filter((it) => how(it) === g);
       return of.length ? group(LABEL[g], of, of.map((it) => piecePlate(it, art)).join('')) : '';
-    }).join('');
+    }).join(''));
   }
   /* The pieces lead: Your game's figure is never below the pieces marked (here or on the Map).
      Marking one past it adds a piece, the fourth loose shard making a mask; unmarking one when

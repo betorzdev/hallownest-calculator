@@ -522,7 +522,8 @@
     admCopied:      { es: 'Líneas copiadas: pégalas dentro de FIXES en js/map-fixes.js', en: 'Lines copied: paste them inside FIXES in js/map-fixes.js' },
     admNoServer:    { es: 'Sin servidor (npm run admin): solo copiar', en: 'No server (npm run admin): copy only' },
     pgmG_hunt:      { es: 'Enemigos y jefes', en: 'Enemies and bosses' },
-    pgmG_secrets:   { es: 'Secretos y geo', en: 'Secrets and geo' },
+    pgmG_secrets:   { es: 'Secretos', en: 'Secrets' },
+    pgmL_geo:       { es: 'Geo', en: 'Geo' },   // INV_NAME_GEO: the chests and rocks, one switch (design/52)
     pgmL_foes:      { es: 'Enemigos', en: 'Enemies' },
     'pgmL_other-bosses': { es: 'Otros jefes', en: 'Other bosses' },
     pgmL_npcs:      { es: 'Encuentros con personajes', en: 'Meetings with characters' },

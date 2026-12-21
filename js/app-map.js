@@ -188,24 +188,36 @@
 
   /* ── The layers, in the filter's four groups ── */
   const PLACE_PINS = { benches: 'bench', trams: 'tram', lifts: 'lift', springs: 'spa', cocoons: 'cocoon' };
-  /* Seven sections, by what things are for (30 Sep 2026): what counts for the 112% (the shards and
-     the ore too: they're the masks, vessels and nail it counts), what's picked up and doesn't, what
-     moves a story on, the Journal's enemies, secrets and geo, places, and your game's own (only with
-     a save). The four relics are one layer. */
+  /* Six sections, by what things are for (30 Sep 2026; the places as the game's map key, 21 Dec
+     2026, design/52 1 A, the sister's #208): what counts for the 112% (the shards and the ore too:
+     they're the masks, vessels and nail it counts), what's picked up and doesn't (the geo among it,
+     one switch whose caret opens the chests and the rocks), what moves a story on, the Journal's
+     enemies, secrets (what a room hides or holds: breakable walls, hidden places, soul totems, lore
+     tablets), and the places: the game's map key (KEY_BENCH, KEY_STAG, KEY_TRAM, KEY_SHOP, KEY_SPA,
+     KEY_COCOON: the places Iselda sells pins for), the lifts, then yours, which the game's map shows
+     too (only with a save: in free mode their switches aren't there, MINE). The key's other pins
+     (grubs, roots, graves, dreamers) stay where they count. The four relics are one layer. No layer
+     changed its id: a stored list of switches (prefs.pgMapOff) reads as it did. */
   const RELICS = ['wanderers-journal', 'hallownest-seal', 'kings-idol', 'arcane-egg'];
   const layerOfKind = (k) => (RELICS.includes(k) ? 'relics' : k);
   const GROUPS = [
     // One layer per kind of thing (design/24, C: Equipment, spells and arts and Bosses and trials were two).
     { id: 'c112', layers: ['charms', 'equipment', 'spells', 'arts', 'dream-nail', 'bosses', 'trials', 'grimm-troupe', 'graves', 'dreamers', 'mask-shard', 'vessel-fragment', 'pale-ore'] },
-    { id: 'collect', layers: ['grub', 'charm-notch', 'simple-key', 'keys', 'rancid-egg', 'relics', 'map'] },
+    { id: 'collect', layers: ['grub', 'charm-notch', 'simple-key', 'keys', 'rancid-egg', 'relics', 'map', 'geo'] },
     { id: 'quests', layers: ['whispering-root', 'grimmkin-flame', 'npcs'] },
     { id: 'hunt', layers: ['foes', 'other-bosses'] },
-    { id: 'secrets', layers: ['walls', 'hidden', 'chests', 'rocks'] },
-    { id: 'places', layers: ['benches', 'stag', 'trams', 'lifts', 'people', 'springs', 'cocoons', 'totems', 'tablets'] },
-    { id: 'mine', layers: ['my-bench', 'shade', 'gate', 'markers'], save: true },
+    { id: 'secrets', layers: ['walls', 'hidden', 'totems', 'tablets'] },
+    { id: 'places', layers: ['benches', 'stag', 'trams', 'people', 'springs', 'cocoons', 'lifts', 'my-bench', 'shade', 'gate', 'markers'] },
   ];
+  /* Several layers under one switch (design/52, 1 A, as the sister's currencies): the geo, its
+     chests and its rocks. In a group's list a set stands for its layers; its caret opens them. */
+  const SETS = { geo: { layers: ['chests', 'rocks'], art: { src: D.art('items', 'geo') } } };
+  const layersOf = (ids) => ids.flatMap((l) => (SETS[l] ? SETS[l].layers : [l]));
+  // Yours (MINE) only with a save: a group's switches, and so what it counts and switches, without them in free mode.
+  const shownIds = (g) => (App.activeSlot() ? g.layers : g.layers.filter((l) => !MINE[l]));
+  const groupLayers = (g) => layersOf(shownIds(g));
   // The areas' names are a layer too, switched by their own box beside the filter's two choices.
-  const LAYERS = [...GROUPS.flatMap((g) => g.layers), 'names'];
+  const LAYERS = [...GROUPS.flatMap((g) => layersOf(g.layers)), 'names'];
   /* Hidden until you show them, the ones with hundreds of pins: the enemies, the hidden places,
      the geo rocks, the totems. Once: a layer that came later (prefs.pgMapSeen) starts so, then it's
      yours to show or hide. */
@@ -228,6 +240,10 @@
     trams: { pin: 'tram' }, lifts: { glyph: 'lift' }, springs: { pin: 'spa' }, cocoons: { pin: 'cocoon' }, 'my-bench': { pin: 'bench' },
     shade: { pin: 'shade' }, gate: { pin: 'dreamgate' }, markers: { pin: 'marker-y' },
   };
+  /* The two pictures too dark to read even on (design/52, 2 A: the Simple Key and the lore tablet,
+     77 and 51 of 255 at their brightest), lit while their switch is on (css .pgm-kind-art.is-lit),
+     as the sister lit its line art (its #193). */
+  const LIT = new Set(['simple-key', 'tablets']);
   // A layer's name in the filter, in the plural (a thing's own name is on its card).
   const layerName = (id) => t('pgmL_' + id);
   const shownLayers = () => {
@@ -773,11 +789,13 @@
        not hidden nor dimmed as had (th.ref); the filter still counts them as the sandbox has them. */
     const ref = !App.activeSlot();
     const all = allThings().map((th) => (ref && REF_LAYERS.has(th.layer) ? { ...th, ref: true } : th));
-    // In focus, only its things, whatever the filter (what you have, dimmed as always).
+    /* In focus, only its things, whatever the filter (what you have, dimmed as always); the one
+       picked, whatever its layer: what another screen or the search opened shows with your layers
+       as you left them (the sister's #215). */
     const list = focus ? all.filter((th) => focus.ids.includes(th.id))
-      : all.filter((th) => layers.has(th.layer) && !subHidden(th) && (th.on !== true || th.ref || showFound || th.id === selected));
+      : all.filter((th) => th.id === selected || (layers.has(th.layer) && !subHidden(th) && (th.on !== true || th.ref || showFound)));
     arrange(list);
-    const mine = mineThings().filter((th) => layers.has(th.layer) && !subHidden(th));
+    const mine = mineThings().filter((th) => th.id === selected || (layers.has(th.layer) && !subHidden(th)));
     shown = new Map([...list, ...mine].map((th) => [th.id, th]));
     const since = arrive && performance.now() - arrive.at;
     if (arrive && since > ARRIVE_MS) arrive = null;
@@ -1048,10 +1066,23 @@
       return [of.filter(hasIt).length, of.length];
     };
     const n = kindN;
+    const artOf = (l) => (D.COLLECTIBLE_KINDS[l] ? kindArt(l) : LAYER_ART[l]);
+    // A set of layers (SETS): one switch, on while any of them is; its caret opens them, each a switch.
+    const setChip = (id) => {
+      const ids = SETS[id].layers, nOn = ids.filter((l) => layers.has(l)).length, open = insideOpen.has(id);
+      const name = layerName(id), label = t('pgmChoose') + ' · ' + name;
+      const tot = ids.map(count).reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]);
+      const inside = ids.map((l) => `<button type="button" class="pgm-sub${layers.has(l) ? ' is-on' : ''}" data-act="pgmLayer" data-value="${l}" aria-pressed="${layers.has(l)}">
+        <span class="pgm-inside-art">${artHtml(artOf(l))}</span><span${NT}>${esc(layerName(l))}</span>${n(...count(l))}</button>`).join('');
+      return `<span class="pgm-set${nOn && nOn < ids.length ? ' is-some' : ''}"><button type="button" class="pgm-kind${nOn ? ' is-on' : ''}" data-act="pgmSet" data-value="${id}" aria-pressed="${nOn > 0}">
+        <span class="pgm-kind-art">${artHtml(SETS[id].art)}</span><span class="pgm-kind-t"${NT}>${esc(name)}</span>${n(...tot)}</button><button type="button" class="pgm-more" data-act="pgmInside" data-value="${id}" aria-expanded="${open}" aria-label="${esc(label)}" title="${esc(label)}">${CARET}</button></span>`
+        + (open ? `<div class="pgm-inside" role="group" aria-label="${esc(label)}">${inside}</div>` : '');
+    };
     const chip = (l) => {
-      const art = D.COLLECTIBLE_KINDS[l] ? kindArt(l) : LAYER_ART[l];
+      if (SETS[l]) return setChip(l);
+      const art = artOf(l);
       const btn = `<button type="button" class="pgm-kind${layers.has(l) ? ' is-on' : ''}" data-act="pgmLayer" data-value="${l}" aria-pressed="${layers.has(l)}">
-        <span class="pgm-kind-art${App.darkCls(art && art.src)}">${art ? artHtml(art) : '<i class="pgm-ico is-name" aria-hidden="true">A</i>'}</span><span class="pgm-kind-t"${NT}>${esc(layerName(l))}</span>${n(...count(l))}</button>`;
+        <span class="pgm-kind-art${App.darkCls(art && art.src)}${LIT.has(l) ? ' is-lit' : ''}">${art ? artHtml(art) : '<i class="pgm-ico is-name" aria-hidden="true">A</i>'}</span><span class="pgm-kind-t"${NT}>${esc(layerName(l))}</span>${n(...count(l))}</button>`;
       if (!INSIDE.includes(l)) return btn;
       // A set of one kind: its caret opens its members as switches, in a row under the chips (insideHtml);
       // with some of them hidden, the set says so (is-some).
@@ -1062,9 +1093,10 @@
     const title = (g) => (g === 'c112' ? t('pgmG_c112', { pct: pctSpace() }) : t('pgmG_' + g));
     const open = openGroups();
     const group = (g) => {
-      const tot = g.layers.map(count).reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]);
-      const someSub = subOff().some((x) => g.layers.includes(x.slice(0, x.indexOf('|'))));
-      const isOpen = open.includes(g.id), on = g.layers.filter((l) => layers.has(l)).length, all = on === g.layers.length && !someSub;
+      const ls = groupLayers(g);
+      const tot = ls.map(count).reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]);
+      const someSub = subOff().some((x) => ls.includes(x.slice(0, x.indexOf('|'))));
+      const isOpen = open.includes(g.id), on = ls.filter((l) => layers.has(l)).length, all = on === ls.length && !someSub;
       const state = all ? 'is-all' : on ? 'is-some' : 'is-none';
       /* Its caret folds it; its title switches the whole group on or off (Albert, 1 Oct 2026: it
          was an "All · None" button at the end of the line). */
@@ -1075,7 +1107,7 @@
           <button type="button" class="pgm-sec-sw ${state}" role="switch" aria-checked="${all}" data-act="pgmGroup" data-value="${g.id}" title="${esc(t(all ? 'pgmGrpHide' : 'pgmGrpShow'))}">
             <span class="pgm-sec-t">${esc(title(g.id))}</span>${n(...tot)}</button>
         </div>
-        ${isOpen ? `<div class="pgm-kinds" role="group" aria-label="${esc(title(g.id))}">${g.layers.map(chip).join('')}</div>` : ''}
+        ${isOpen ? `<div class="pgm-kinds" role="group" aria-label="${esc(title(g.id))}">${shownIds(g).map(chip).join('')}</div>` : ''}
       </section>`;
     };
     return `<section class="pgm-filter" aria-label="${esc(t('pgMapKinds'))}">
@@ -1087,7 +1119,7 @@
           <button type="button" class="text-btn" data-act="pgmAll" data-value="hide">${esc(t('pgmHideAll'))}</button>
         </span>
       </div>
-      <div class="pgm-secs">${GROUPS.filter((g) => !g.save || App.activeSlot()).map(group).join('')}</div>
+      <div class="pgm-secs">${GROUPS.map(group).join('')}</div>
     </section>`;
   }
 
@@ -1179,9 +1211,7 @@
     const things = ids.map((id) => all.get(id)).filter(Boolean);
     query = ''; found = []; route = null; editing = false;
     if (things.length === 1) {
-      // Its layer shown, if you'd hidden it (as the search does).
-      const l = things[0].layer;
-      if (Array.isArray(prefs.pgMapOff) && prefs.pgMapOff.includes(l)) { prefs.pgMapOff = prefs.pgMapOff.filter((x) => x !== l); savePrefs(); }
+      // Shown and picked whatever its layer (pinsSvg): your switches stay as they were.
       focus = null; selected = things[0].id; lookAt(things[0].p);
     } else {
       // The missing first; among them, the nearest to your bench (when there's one) first.
@@ -1199,15 +1229,9 @@
   }
   // The pin to go there, or '' when it has no place on the map.
   const PIN = '<svg class="ic" width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M6 0.6a4.9 4.9 0 0 0-4.9 4.9c0 3.5 4.9 8 4.9 8s4.9-4.5 4.9-8A4.9 4.9 0 0 0 6 0.6zm0 6.7a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"/></svg>';
-  function mapPinHtml(target, name, cls = '') {
+  function mapPinHtml(target, name, cls = '', label = t('seeOnMap') + (name ? ' · ' + name : '')) {
     if (!mapTargets(target).length) return '';
-    const label = t('seeOnMap') + (name ? ' · ' + name : '');
     return `<button type="button" class="icon-btn map-pin${cls ? ' ' + cls : ''}" data-act="toMap" data-target="${esc(target)}" data-name="${esc(name || '')}" aria-label="${esc(label)}" title="${esc(label)}">${PIN}</button>`;
-  }
-  // The same as words, a text button with the pin before them (the Journal's page), or other words (Progress's "See all 16").
-  function mapLinkHtml(target, name, text = t('seeOnMap')) {
-    if (!mapTargets(target).length) return '';
-    return `<button type="button" class="text-btn map-link" data-act="toMap" data-target="${esc(target)}" data-name="${esc(name || '')}">${PIN}${esc(text)}</button>`;
   }
   // A plate with its pin beside it (css .gplate-wrap), or the plate as it was.
   const pinned = (plate, target, name) => { const pin = mapPinHtml(target, name); return pin ? `<span class="gplate-wrap">${plate}${pin}</span>` : plate; };
@@ -1256,8 +1280,9 @@
 
   /* ── The search, over the map: everything it can show (the hidden layers' and what you have
      too) and the map's own titles, matched by name and place, whatever the case and the accents.
-     Typing repaints only the list (a repaint would take the focus); picking one shows its layer
-     if hidden, centres the map on it close up and opens its card. A title only takes you there. */
+     Typing repaints only the list (a repaint would take the focus); picking one shows it even with
+     its layer hidden (your switches stay as they were), centres the map on it close up and opens
+     its card. A title only takes you there. */
   let query = '', found = [], cursor = 0;
   let editing = false;   // in focus, typing a new search: the field is the input again until it's left empty
   const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -1325,9 +1350,7 @@
   function go(r) {
     query = ''; found = []; cursor = 0; focus = null; editing = false;
     if (r.th) {
-      const l = r.th.layer;
-      if (Array.isArray(prefs.pgMapOff) && prefs.pgMapOff.includes(l)) { prefs.pgMapOff = prefs.pgMapOff.filter((x) => x !== l); savePrefs(); }
-      selected = r.th.id;
+      selected = r.th.id;   // shown whatever its layer (pinsSvg), your switches as they were
       lookAt(r.th.p);
     } else {
       lookAt(r.p);
@@ -1587,9 +1610,17 @@
     pgmGroup(node) {
       const g = GROUPS.find((x) => x.id === node.dataset.value);
       if (!g) return;
-      const shown = shownLayers(), all = g.layers.every((l) => shown.has(l)) && !subOff().some((x) => g.layers.includes(x.slice(0, x.indexOf('|'))));
-      prefs.pgMapOff = all ? [...new Set([...prefs.pgMapOff, ...g.layers])] : prefs.pgMapOff.filter((x) => !g.layers.includes(x));
-      setSubOff(subOff().filter((x) => !g.layers.includes(x.slice(0, x.indexOf('|')))));
+      const ls = groupLayers(g);
+      const shown = shownLayers(), all = ls.every((l) => shown.has(l)) && !subOff().some((x) => ls.includes(x.slice(0, x.indexOf('|'))));
+      prefs.pgMapOff = all ? [...new Set([...prefs.pgMapOff, ...ls])] : prefs.pgMapOff.filter((x) => !ls.includes(x));
+      setSubOff(subOff().filter((x) => !ls.includes(x.slice(0, x.indexOf('|')))));
+      savePrefs();
+      render();
+    },
+    // A set's switch (SETS): all of its layers on, or, when any is on, all of them off.
+    pgmSet(node) {
+      const ids = SETS[node.dataset.value].layers, shown = shownLayers(), any = ids.some((l) => shown.has(l));
+      prefs.pgMapOff = any ? [...new Set([...prefs.pgMapOff, ...ids])] : prefs.pgMapOff.filter((x) => !ids.includes(x));
       savePrefs();
       render();
     },
@@ -1623,7 +1654,7 @@
 
   // The map fitted to some points on the next paint (debug-walk.html fits it to a way).
   const fitTo = (pts) => { pendingFit = pts; vb = vb || { ...FIT }; render(); };
-  Object.assign(App, { renderPgMap, pgMapAfterPaint: afterPaint, pgmIsFull: () => full, pgmFullOff: fullOff, pgmBenchPoint: benchPoint, pgmDoorPoint: doorPoint, pgmFitTo: fitTo, mapTargets, mapPinHtml, mapLinkHtml, pinned, showOnMap,
+  Object.assign(App, { renderPgMap, pgMapAfterPaint: afterPaint, pgmIsFull: () => full, pgmFullOff: fullOff, pgmBenchPoint: benchPoint, pgmDoorPoint: doorPoint, pgmFitTo: fitTo, mapTargets, mapPinHtml, mapPin: PIN, pinned, showOnMap,
     // A room's area and place, and a collectible's price: the Progress plates of the shards say them too.
     placeName: where, priceOf,
     // One of the game's map pins as a picture (the Progress plates of the Dreamers and the Colosseum).

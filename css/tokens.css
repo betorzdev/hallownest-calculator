@@ -407,6 +407,13 @@
      shadow doesn't dim it away), and a faint light behind a small one. */
   --dark-art-rim: drop-shadow(0 0 1px rgba(236, 236, 236, 0.55)) drop-shadow(0 0 5px rgba(236, 236, 236, 0.12));
   --dark-art-rim-off: drop-shadow(0 0 1px rgba(236, 236, 236, 0.35));
+  /* A Map layer that's off (design/52, 2 A, the sister's #193): its name and count a step below
+     --muted (4.9:1 on the page, still AA) and its picture grey, darker and half faded, so it reads
+     off at a glance. A picture too dark to read even on (the Simple Key, the lore tablet) is lit
+     while its switch is on (--lit-art). */
+  --ink-off: #757d98;
+  --layer-off-art: grayscale(1) brightness(0.3) opacity(0.55);
+  --lit-art: brightness(2.2) var(--dark-art-rim);
   --halo-dark: radial-gradient(closest-side, rgba(236, 236, 236, 0.16), transparent);
 
   /* The charm screen (design/02-hollow-knight.md §5 and §7.7).
