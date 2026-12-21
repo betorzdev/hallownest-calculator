@@ -607,7 +607,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   and the way into a save, as a funnel: the import opened (`import-open`), its system tab changed
   (`import-os`, with the one picked and the one detected), a file read (`import-read`) or refused (`import-bad`, with `why`: `unreadable`, `notSave` or `io`; `ext`: the extension, `none` without one; `kind`: `user`, `restore`, `shared` or `other`; never the name), the game imported
   (`save-import`), its slot linked to the file (`save-link`) and a live update received
-  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused` or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
+  (`save-sync`, once per visit), the link dropping after being live in the page (`live-pause`, with `state`: `paused`, `blocked` (the browser refuses the file with the permission given) or `lost`; `after`: minutes since it went live, bucketed `<5`, `5-15`, `15-60`, `60+`; `hidden`: `1` if the page was in the background) and a paused link asked to go on (`live-resume`, with `result`: `ok` or `no`; `at`: `start` when the page started paused, `mid` when it dropped while open; `via`: `banner` for the notice's button, `import` for *Import from the game* on that save, `auto` when the permission came back with no click), and the game handed to a phone (Saves, *Your game on your phone*; the same four as the sister site's): its plate opened (`phone-open`), its link copied (`phone-copy`), the game arriving on the phone (`phone-arrive`, with `result`: `ok` into an empty save, `same` its own save again, `ask` all four full and the question shown, `stale` a code from another version of the site, `bad` one that can't be read, `old` a browser that can't inflate it; and `via`: `qr` or `link`) and the save picked when all four were full (`phone-pick`, with `via`). The hash with the build, or with a handed game, is never sent, and it
   counts nothing over `file://`, on `localhost` or in an iframe. Without it the site works the
   same (`track()` in `js/app.js`).
 - The other pages — the same page again at the addresses people search for, since search
@@ -2125,10 +2125,10 @@ masks, the nails and the buttons line up from one slot to the next.
   progress (which keeps its charms, as on opening a link) and the pinned build stay. A file
   caught mid-write is ignored and read again on the next check. Only the save you're in
   follows its file; another linked one catches up on entering it.
-  The slot's card says *Follows user1.dat* and, on the one you're in, **live**, **paused** or
-  **file missing**, with *Stop following*. The header's save selector says it on every screen:
+  The slot's card says *Follows user1.dat* and, on the one you're in, **live**, **paused**, **no
+  access** or **file missing**, with *Stop following*. The header's save selector says it on every screen:
   under *Save n*, the rule's diamond and the state, lit in bone and breathing while live,
-  hollow in the notice's tint when paused or missing (on a phone, the diamond before *Save n*,
+  hollow in the notice's tint when paused, without access or missing (on a phone, the diamond before *Save n*,
   under the Knight); its tooltip names the file. Chrome takes the permission to read the file back
   after a reload (or a new visit), 5 minutes with the page in the background or the site's last tab
   closed, and after 16 h at most: the link is **paused**, and a notice above the screen says so
@@ -2137,7 +2137,13 @@ masks, the nails and the buttons line up from one slot to the next.
   that save (refused, the import view opens as usual). The notice tells the player to choose
   «Permitir en todas las visitas» ("Allow on every visit"), after which the browser stops asking;
   and when the permission is back without a click (chosen so before, or given in another tab),
-  coming back to the tab resumes the link by itself. A file missing for a moment (the game, or
+  coming back to the tab resumes the link by itself. Since Chrome 159 the browser also refuses,
+  with the permission given, a file in a folder it keeps sites out of: `~/Library`, where the game
+  saves on macOS. A file dragged in from there is followed while that page stays open; after a
+  reload the link is **no access**, and the notice (and Your game's card) asks to import it again,
+  dragging it in, with *Import* (the import view for that slot; no *Resume*: it could never work).
+  The site looks at the file again only on coming back to the tab, never asking in a loop (ported
+  from the sister site's #281, 21 Dec 2026). A file missing for a moment (the game, or
   Steam Cloud, replacing it as it saves) changes nothing: only after about 10 s of misses in a row
   is it **file missing**, with a notice that the save keeps what it had and *Pick it again* (the
   import view for that slot), and the site still looks for it every 12 s and on coming back to

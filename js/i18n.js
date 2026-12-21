@@ -215,6 +215,7 @@
     liveFollows:    { es: 'Sigue a {file}', en: 'Follows {file}' },
     liveState_live: { es: 'en vivo', en: 'live' },
     liveState_paused: { es: 'en pausa', en: 'paused' },
+    liveState_blocked: { es: 'sin acceso', en: 'no access' },
     liveState_lost: { es: 'sin archivo', en: 'file missing' },
     liveFollow:     { es: 'Seguir al juego', en: 'Follow the game' },
     liveFollowShort: { es: 'Seguir', en: 'Follow' },                 // the same, on a phone
@@ -225,6 +226,8 @@
        es translation; es-419 says «Permitir en cada visita»). */
     livePaused:     { es: 'Esta partida sigue a {file}, pero el navegador vuelve a pedir permiso para leerlo. Elige «Permitir en todas las visitas» y no lo pedirá más.',
                       en: 'This save follows {file}, but the browser asks again for permission to read it. Choose "Allow on every visit" and it won\'t ask again.' },
+    liveBlocked:    { es: 'Este navegador no deja que una web lea {file} por su cuenta en la carpeta donde está. Vuelve a importarlo, arrastrándolo, para poner la partida al día.',
+                      en: 'This browser doesn\'t let a site read {file} by itself in the folder it\'s in. Import it again, dragging it in, to bring the save up to date.' },
     liveResume:     { es: 'Reanudar', en: 'Resume' },
     liveResumeNo:   { es: 'Sin permiso, la partida no sigue al juego', en: 'Without permission, the save doesn\'t follow the game' },
     liveLost:       { es: 'No se encuentra {file}: la partida conserva lo que tenía y vuelve a seguir al juego en cuanto el archivo aparezca.',

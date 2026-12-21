@@ -30,7 +30,13 @@
    'granted' (given in another tab, or for every visit). Nor does the picker's grant reach the copy
    read back from IndexedDB, even on the same page: whoever stores a handle asks on the stored
    copy, in the click, and hands that copy to the watcher (js/app-saves.js, link()). Ported from
-   the sister site (its #235 and #236, 1 Dec 2026). */
+   the sister site (its #235 and #236, 1 Dec 2026).
+   The permission isn't all: since Chrome 159 getFile() also refuses, with the permission granted, a
+   file in one of the folders it keeps sites out of (~/Library, where the game saves on macOS; on
+   Windows AppData\Local and Program Files, but not LocalLow, where the game saves there), as its
+   picker did. Only the handle of a file dragged in is let through, not its stored copy. Asking again
+   can't help, so that's 'blocked', never 'paused' (ported from the sister site's #281, 14 Dec 2026:
+   a player on a Mac pressed Resume 60 times there). */
 (() => {
   'use strict';
   const HK = globalThis.HK || (globalThis.HK = {});
@@ -119,15 +125,15 @@
 
   /* ── The file as a source ─────────────────────────────────────────────
      read(since) → { state: 'live' } when nothing changed since that stamp; { state: 'live', stamp,
-     data } when it did and parse() took it; { state: 'paused' } without permission; { state: 'lost' }
-     when the file is gone. A file that can't be read or that parse() refuses (caught mid-write)
-     counts as unchanged: the next tick tries again. */
+     data } when it did and parse() took it; { state: 'paused' } without permission; { state: 'blocked' }
+     when the browser refuses the file with the permission granted; { state: 'lost' } when it's gone.
+     A file that can't be read or that parse() refuses (caught mid-write) counts as unchanged: the
+     next tick tries again. */
   function fileSource(handle, parse) {
+    const permission = async () => { try { return await handle.queryPermission({ mode: 'read' }); } catch (e) { return 'denied'; } };
     return {
       name: handle.name,
-      async permission() {
-        try { return await handle.queryPermission({ mode: 'read' }); } catch (e) { return 'denied'; }
-      },
+      permission,
       async request() {
         try { return await handle.requestPermission({ mode: 'read' }); } catch (e) { return 'denied'; }
       },
@@ -136,7 +142,8 @@
         // Gone, or no permission; anything else (the game holding the file while it writes) is tried again.
         try { file = await handle.getFile(); } catch (e) {
           const why = e && e.name;
-          return { state: why === 'NotFoundError' ? 'lost' : why === 'NotAllowedError' || why === 'SecurityError' ? 'paused' : 'live' };
+          if (why === 'NotAllowedError' || why === 'SecurityError') return { state: await permission() === 'granted' ? 'blocked' : 'paused' };
+          return { state: why === 'NotFoundError' ? 'lost' : 'live' };
         }
         const stamp = stampOf(file);
         if (sameStamp(stamp, since)) return { state: 'live' };
@@ -149,8 +156,8 @@
 
   /* ── The watcher ──────────────────────────────────────────────────────
      watch({ source, since, onData(data, stamp), onState(state) }) → { resume(), stop(), check() }.
-     state: 'live' | 'paused' | 'lost'; paused goes back to live by itself when the permission
-     comes back (wake). onData is awaited before the next check, and whatever it
+     state: 'live' | 'paused' | 'blocked' | 'lost'; paused goes back to live by itself when the
+     permission comes back (wake); blocked is only read again on coming back to the tab. onData is awaited before the next check, and whatever it
      does with the stamp is its business: the watcher only remembers it to compare. A miss (the
      file not there) turns 'lost' only once the misses in a row span lostAfter; while lost it
      checks every slow, and the file found again is 'live' and taken in. ms, slow, lostAfter and
@@ -165,7 +172,7 @@
       try { onState(s); } catch (e) { /* the page's problem */ }
     };
     async function check() {
-      if (stopped || busy || (state !== 'live' && state !== 'lost')) return;
+      if (stopped || busy || (state !== 'live' && state !== 'lost' && state !== 'blocked')) return;
       busy = true;
       try {
         const r = await source.read(since);
@@ -189,9 +196,9 @@
       if (state === 'live') every(ms); else set('live');
       check();
     }
-    // Back on the tab: a read at once if live or lost; if paused, a look at the permission (asking needs a click).
+    // Back on the tab: a read at once if live, lost or blocked; if paused, a look at the permission (asking needs a click).
     const wake = () => {
-      if (state === 'live' || state === 'lost') { check(); return; }
+      if (state === 'live' || state === 'lost' || state === 'blocked') { check(); return; }
       if (state !== 'paused' || document.visibilityState === 'hidden') return;
       source.permission().then((p) => { if (!stopped && state === 'paused' && p === 'granted') run(); });
     };
