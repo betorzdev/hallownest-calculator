@@ -264,6 +264,24 @@
   --kn-bar: 26px;      /* sitting under a tab's title without touching its letters */
   --kn-bench: 96px;    /* sitting on his bench on Your game (the bench at the game's scale to him) */
   --kn-bench-max: 180px; /* the tallest a bench is drawn there (a bigger one shrinks, him with it) */
+  /* Your game's calm scene (design/49-your-game-variants.html, 1 A, 2 A, 3 A). */
+  --hm-scene-min: 520px;  /* the scene's height on a computer, its area's map behind it */
+  --hm-map-faint: 0.45;   /* that map: a picture behind the card */
+  --hm-since-max: 640px;  /* «Since last time» under it, a list's measure */
+  --hm-flank-max: 760px;  /* the Knight between his HUD and his charms */
+  --hm-orb: 52px;         /* the HUD beside him: the sheet's (84 px orb, 30 px masks), smaller */
+  --hm-orb-sm: 44px;
+  --hm-pip: 20px;
+  --hm-pip-sm: 17px;
+  --hm-hud-row: 180px;
+  --hm-charm: 38px;       /* the charms he wears beside him: the Charms screen's 54 px, smaller */
+  --hm-notch: 14px;
+  --hm-door-art: 230px;   /* the doors under Your game without a save: the height of their art */
+  --hm-door-art-sm: 140px;
+  --hm-door-charm: 56px;  /* the charms in the Charms door, and its notches */
+  --hm-door-charm-sm: 30px;
+  --hm-door-notch: 16px;
+  --hm-door-notch-sm: 10px;
 
   --page-max: 1216px;
   --page-pad: var(--sp-8);

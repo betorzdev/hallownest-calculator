@@ -1,17 +1,20 @@
-/* js/app-home.js — Your game, the start screen (design/10-restructure.md, variant C · the bench):
-   your real game at a glance. On top, the game's area title card for where you rest ("Resting
-   at" over the area's name, on the area's own light), the state of the link to the game's file
-   and the figures the game's profile screen shows (completion, time, geo) with the Journal's.
-   Under it, three columns: what you got since the last save (js/changes.js, over the game as it
-   was before the last sync, hollow.prev), what you carry (the charms worn and what they give) and
-   what's missing in the area of your bench; your shade, a line under the area's map. The Inventory (js/app-game.js) is its own screen, next in the bar.
-   In free mode (nobody's game) the screen is an invitation instead: an example game, connect
-   yours (a button, or dropping the file on the screen), or just try builds.
-   Shares HK.app with js/app.js (see there). */
+/* js/app-home.js: Your game, the start screen: a calm place that says only what no other tab says
+   (design/49-your-game-variants.html, 1 A, 2 A, 3 A, ported from the sister's calm round). With a
+   game: the area's title card where you rest, its map faint behind it, the save and the time
+   played, the Knight on his bench between what he is (the HUD: his soul and masks, as the game
+   draws them) and what he wears (the charms on their notches, as the Charms screen draws them,
+   into it), the completion as one figure into Progress, the link to the game's file; under it
+   only what you got since the last save (js/changes.js, over the game as it was before the last
+   sync, hollow.prev), short. What another tab owns isn't repeated here: Geo is the Inventory's,
+   the Journal's count the Journal's (and the bar's), the build's figures Charms', what's missing
+   nearby and the shade the Map's.
+   In free mode (nobody's game) the empty profile: the same card unlit, waiting for a game (a
+   button, or dropping the file on the screen), and under the frame four doors with the game's
+   art into the screens that work without a save. Shares HK.app with js/app.js (see there). */
 (() => {
   'use strict';
   const HK = globalThis.HK;
-  const D = HK.data, C = HK.codec, M = HK.map, HJ = HK.hunter, F = HK.foes, R = HK.rooms, CO = HK.collectibles, CP = HK.completion, CH = HK.changes, L = HK.live, I = HK.i18n, BE = HK.benches;
+  const D = HK.data, M = HK.map, HJ = HK.hunter, F = HK.foes, R = HK.rooms, CO = HK.collectibles, CP = HK.completion, CH = HK.changes, L = HK.live, I = HK.i18n, BE = HK.benches;
   const App = HK.app;
   const { t, pick, el, NT, esc, load, brackets, screenHead, actions, prefs, pctSpace } = App;
 
@@ -145,67 +148,36 @@
       default: return '';
     }
   }
+  /* What you got since the last save, short (the calm round: five rows, the rest behind
+     «Show all n»). The completion's points aren't a row: the list's sum, closing it (design/34, A).
+     With nothing new, nothing: the screen stays calm. */
+  const SINCE_CAP = 5;
+  let sinceAll = false;
   function changesBlock() {
     const g = gained();
-    // The completion's points aren't a row: the list's sum, closing it (design/34, A).
     const pct = g.list.find((c) => c.kind === 'pct');
-    const sum = pct ? `<li class="hm-sum" style="--i: ${g.list.length - 1}"><span class="hm-sum-k">${esc(t('pgCompletion'))}</span>
+    const list = g.list.filter((c) => c.kind !== 'pct');
+    if (!list.length && !pct) return '';
+    const shown = sinceAll ? list : list.slice(0, SINCE_CAP);
+    const sum = pct ? `<li class="hm-sum" style="--i: ${shown.length}"><span class="hm-sum-k">${esc(t('pgCompletion'))}</span>
         <span class="hm-sum-v"><b>${num(pct.from)} → ${num(pct.to)}</b><span class="u">${esc(pctSpace())} / ${num(CP.TOTAL)}</span></span>${pctBar(pct.from, pct.to, CP.TOTAL)}</li>` : '';
-    const rows = g.list.filter((c) => c.kind !== 'pct').map((c, i) => {
+    const rows = shown.map((c, i) => {
       const m = describe(c);
       return `<li class="hm-item" style="--i: ${i}"><span class="hm-item-art">${m.art ? `<img src="${m.art}" alt="" loading="lazy">` : m.pin ? App.pinArtHtml(m.pin) : ''}</span>
         <span class="hm-item-name"${NT}>${esc(m.name)}${m.sub ? `<small>${esc(m.sub)}</small>` : ''}</span>
         ${m.value ? `<span class="hm-item-v">${esc(m.value)}</span>` : m.note ? `<span class="tag hm-item-k">${esc(m.note)}</span>` : ''}${targetOf(c) ? App.mapPinHtml(targetOf(c), m.name) : ''}</li>`;
     }).join('') + sum;
-    const when = g.saved && g.list.length ? `<span class="block-note">${esc(t('homeSinceNote', { when: ago(g.saved) }))}</span>` : '';
-    return `<section class="hm-block"><h3 class="block-head">${esc(t('homeSince'))}${when}</h3>
-      ${rows ? `<ul class="hm-list">${rows}</ul>` : App.emptyHtml(esc(t('homeSinceNone')))}</section>`;
+    const more = list.length > SINCE_CAP && !sinceAll ? `<button type="button" class="text-btn" data-act="homeSinceAll">${esc(t('homeSinceAll', { n: num(list.length) }))}</button>` : '';
+    const when = g.saved ? `<span class="block-note">${esc(t('homeSinceNote', { when: ago(g.saved) }))}</span>` : '';
+    return `<section class="hm-block hm-since"><h3 class="block-head">${esc(t('homeSince'))}${when}</h3>
+      <ul class="hm-list">${rows}</ul>${more}</section>`;
   }
 
-  /* What you carry (design/23, A; it took your shade's place on 1 Oct 2026, now a line under the
-     area's map): the charms worn and the two figures they move most, the nail's damage per second
-     and the hits until you die, to the Charms screen. */
-  function buildBlock() {
-    const b = App.state, s = App.sheet.stats, n = b.charms.length;
-    const note = t(n === 1 ? 'homeBuildNoteOne' : 'homeBuildNote', { n: num(n), used: num(C.notchesUsed(b.charms)), max: num(b.notches) });
-    const worn = n ? `<div class="hm-worn">${b.charms.map((id) => `<img src="assets/charms/${id}.png" alt="${esc(pick(D.CHARM_BY_ID[id]))}" title="${esc(pick(D.CHARM_BY_ID[id]))}" loading="lazy">`).join('')}</div>`
-      : App.emptyHtml(esc(t('homeBuildNone')));
-    const fig = (label, v, sub) => `<div><dt>${esc(label)}</dt><dd>${esc(v)}<small>${esc(sub)}</small></dd></div>`;
-    return `<section class="hm-block"><h3 class="block-head">${esc(t('homeBuild'))}<span class="block-note">${esc(note)}</span></h3>
-      ${worn}
-      <dl class="hm-build">
-        ${fig(t('dps'), App.fmtStat(s['nail.dps']), t('homeBuildNail', { nail: pick(D.NAILS[b.nail]), n: App.fmtStat(s['nail.damage']) }))}
-        ${fig(t('hitsToDie'), App.fmtStat(s['health.hitsToDie']), t('homeBuildBody', { masks: num(b.masks), soul: App.fmtStat(s['soul.total']) }))}
-      </dl>
-      <button type="button" class="text-btn" data-act="view" data-value="charms">${esc(t('homeToCharms'))}</button></section>`;
-  }
-
-  // What you're missing in the area of your bench: the list under "Missing nearby" and the map's pins.
-  const NEAR_MAX = 12;
-  function nearLeft(area) {
-    const found = new Set(App.progress.found);
-    return CO.ITEMS.filter((it) => R.areaOf(it.scene) === area && !found.has(it.id));
-  }
-  function nearBlock() {
-    const area = R.areaOf(App.progress.bench);
-    if (!area) return `<section class="hm-block"><h3 class="block-head">${esc(t('homeNear'))}</h3>${App.emptyHtml(esc(t('homeNearUnknown')))}</section>`;
-    const left = nearLeft(area);
-    const cells = left.slice(0, NEAR_MAX).map((it) => {
-      const k = D.COLLECTIBLE_KINDS[it.kind];
-      // Each takes you to it on the Map; hovered, it lights its pin on the area's map (data-near).
-      return `<button type="button" class="hm-near-cell" data-near="${it.id}" data-act="toMap" data-target="collect:${it.id}" data-name="${esc(pick(k))}" title="${esc(pick(k) + ' · ' + t('seeOnMap'))}"><img src="${D.art(k.art[0], k.art[1])}" alt="${esc(pick(k))}" loading="lazy">${esc(placeName(it.scene))}</button>`;
-    }).join('');
-    // The way onto the Map: the lists' round pin after the area and its count (design/52, 4 A, the sister's #86).
-    const pin = `<button type="button" class="icon-btn map-pin" data-act="view" data-value="map" aria-label="${esc(t('homeOnMap'))}" title="${esc(t('homeOnMap'))}">${App.mapPin}</button>`;
-    return `<section class="hm-block"><h3 class="block-head">${esc(t('homeNear'))}<span class="block-note"><span${NT}>${esc(pick(R.AREAS[area]))}</span> · ${num(left.length)}${pin}</span></h3>
-      ${left.length ? `<div class="hm-near">${cells}</div>` : App.emptyHtml(esc(t('homeNearNone')))}</section>`;
-  }
-
-  /* ── The area's map (design/17-home-alive.html, B) ──
+  /* ── The area's map, faint behind the scene (design/17-home-alive.html, B; since the calm
+     round, design/49, 1 A, a picture: no pins, no caption, not a way in, the Map tab is) ──
      The game's own drawing of the area you rest in, as the Map screen draws it (js/app-map.js: the
-     rooms you've mapped whole, the rest sketched or a ghost), with your bench and the Knight on it,
-     your shade, and what you're missing there, each a way to it on the Map. An area the game's map
-     doesn't draw (the Hive, Godhome, the White Palace…): none, and the title card stays centred. */
+     rooms you've mapped whole, the rest sketched or a ghost). An area the game's map doesn't draw
+     (the Hive, Godhome, the White Palace…): none. */
   const AREA_BOX = {};
   function areaBox(i) {
     if (AREA_BOX[i] !== undefined) return AREA_BOX[i];
@@ -215,47 +187,37 @@
     const y0 = Math.min(...rs.map((r) => r[2] - r[4] / 2)), y1 = Math.max(...rs.map((r) => r[2] + r[4] / 2));
     return (AREA_BOX[i] = [x0, y0, x1 - x0, y1 - y0]);
   }
-  // Your shade, where it waits and with how much: a line under the area's map (its pin is on it when it's there).
-  function shadeLine() {
-    const sh = App.progress.shade, area = sh && R.AREAS[R.areaOf(sh.scene)];
-    return sh ? `<span class="hmB-shade">${esc(t('homeShadeLine', { area: area ? pick(area) : '?', geo: num(sh.geo) }))}</span>` : '';
+  const boxOf = (list) => {
+    const x0 = Math.min(...list.map((b) => b[0])), y0 = Math.min(...list.map((b) => b[1]));
+    return [x0, y0, Math.max(...list.map((b) => b[0] + b[2])) - x0, Math.max(...list.map((b) => b[1] + b[3])) - y0];
+  };
+  // The drawing of some areas (their indexes in M.AREA_IDS) in one box: the rooms, as the Map draws them.
+  function roomsSvg(ids, cls, fit) {
+    const boxes = ids.map(areaBox).filter(Boolean);
+    if (!boxes.length || !App.pgmRoomsSvg) return '';
+    const [x, y, w, h] = boxOf(boxes), pad = 0.4;
+    return `<svg class="${cls}" viewBox="${(x - pad).toFixed(3)} ${(-y - h - pad).toFixed(3)} ${(w + 2 * pad).toFixed(3)} ${(h + 2 * pad).toFixed(3)}" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true">
+      <g>${ids.map((i) => App.pgmRoomsSvg(i)).join('')}</g></svg>`;
   }
-  function areaMapHtml(area, benchScene) {
-    const i = M.AREA_IDS.indexOf(area), box = i >= 0 && areaBox(i);
-    if (!box || !App.pgmRoomsSvg) return '';
-    const [x, y, w, h] = box, pad = 0.4;
-    const at = (p, body, cls = '', attrs = '') => `<g class="hmB-pin${cls}"${attrs} transform="translate(${p[0].toFixed(3)} ${(-p[1]).toFixed(3)})">${body}</g>`;
-    const pr = App.progress, bench = benchScene && App.pgmBenchPoint(benchScene);
-    // Only the kinds the Map's filter shows; the pin and its cell under Missing nearby share data-near.
-    const left = nearLeft(area).filter((it) => App.pgmKindShown(it.kind));
-    const near = left.slice(0, NEAR_MAX).map((it) => {
-      const p = App.pgmItemPoint(it.id), k = D.COLLECTIBLE_KINDS[it.kind];
-      return p ? at(p, `<image href="${D.art(k.art[0], k.art[1])}" x="-0.3" y="-0.3" width="0.6" height="0.6"/>`, '', ` data-near="${it.id}" data-act="toMap" data-target="collect:${it.id}" data-name="${esc(pick(k))}"`) : '';
-    }).join('');
-    const shade = pr.shade && pr.shade.x !== undefined && R.areaOf(pr.shade.scene) === area ? at(App.pgmPlaced(pr.shade), App.pgmAtlasSvg('shade', 0.8)) : '';
-    // Not a bench (js/progress.js, away): you standing there, with no bench under you.
-    const seat = pr.away ? '' : App.pgmAtlasSvg('bench', 0.8);
-    const here = bench ? at(bench, `<circle class="hmB-ring" r="0.4"/>${seat}<image href="${D.art('hud', 'knight')}" x="-0.3" y="-1.25" width="0.6" height="0.7"/>`, ' is-here') : '';
-    return `<figure class="hmB-map">
-      <svg class="hmB-svg" viewBox="${(x - pad).toFixed(3)} ${(-y - h - pad).toFixed(3)} ${(w + 2 * pad).toFixed(3)} ${(h + 2 * pad).toFixed(3)}" role="img" aria-label="${esc(t('homeMapLabel', { area: pick(R.AREAS[area]) }))}">
-        <g>${App.pgmRoomsSvg(i)}</g>${near}${shade}${here}</svg>
-      <figcaption class="hmB-cap"${NT}>${esc(pick(R.AREAS[area]))} · ${esc(t('homeMapLeft', { n: num(left.length) }))}${shadeLine()}</figcaption></figure>`;
+  function areaMapHtml(area) {
+    const i = M.AREA_IDS.indexOf(area);
+    const svg = i >= 0 ? roomsSvg([i], 'hmB-svg', 'meet') : '';
+    return svg ? `<figure class="hmB-map" aria-hidden="true">${svg}</figure>` : '';
   }
 
   /* ── The arrival (design/17-home-alive.html, C) ──
-     What you had at the save before (hollow.prev), for the figures to count up from it and the
-     bar to light what you just gained. The geo isn't kept there: it only shows. */
+     What you had at the save before (hollow.prev), for the completion to count up from it. */
   function before() {
     let p = null;
     try { p = JSON.parse(load('hollow.prev') || 'null'); } catch (e) { p = null; }
     if (!p || !p.snap) return null;
     const g = CH.fromSnap(p.snap);
-    return { pct: CP.count({ build: g.build, owned: g.owned, book: g.book, progress: g.progress }).total, journal: HJ.counts(g.book).completed };
+    return { pct: CP.count({ build: g.build, owned: g.owned, book: g.book, progress: g.progress }).total };
   }
 
-  /* The pieces of the area alive (design/17-home-alive.html), shared by your game and the
-     invitation's example: the scene with its particles' canvas, the game's title ornament, and the
-     bar out of 112 (what you had, what you just gained). */
+  /* The area alive (design/17-home-alive.html): the scene with its particles' canvas and the
+     game's title ornament; the bar out of 112 (what you had, what you just gained) closes the
+     list of what changed. */
   const SCENE = '<div class="hmA-scene" aria-hidden="true"><canvas class="hmA-fx"></canvas></div>';
   const orn = (cls) => `<img class="hmA-orn${cls}" src="${D.art('hunter', 'fleur')}" alt="" width="237" height="37">`;
   const pctBar = (had, now, max) => {
@@ -263,102 +225,100 @@
     return `<div class="hmC-bar${now >= max ? ' is-done' : ''}" aria-hidden="true"><i class="is-had" style="width: ${w(had)}%"></i><i class="is-new" style="width: ${w(now - had)}%"></i></div>`;
   };
 
+  /* The Knight between what he is and what he wears (design/49, 2 A, the sister's summary round):
+     on his left the HUD as the game draws it (js/app.js, hudHtml: his soul and his masks, full);
+     on his right the charms he wears on their notches, as the Charms screen draws them, smaller
+     (js/app-charms.js, App.wornHtml), and the way into it. On a phone they go under him. */
+  function flank(bench) {
+    const s = App.sheet && App.sheet.stats;
+    if (!s || !App.hudHtml || !App.wornHtml) return bench;
+    const masks = s['health.masks'].value, lb = s['health.lifeblood'].value, main = s['soul.main'].value;
+    const hud = App.hudHtml({ masks, maxMasks: masks, lb, lbSlots: lb, soul: s['soul.total'].value, main, mainMax: main,
+      vessels: Math.round(s['soul.reserve'].value / D.SOUL.vesselSize), hive: App.sheetHas(App.sheet, 'hiveblood'),
+      lbJoni: App.sheet.joniLifeblood || 0, over: !!App.sheet.notches.overcharmed });
+    const label = t('homeBuildBody', { masks: num(masks + lb), soul: App.fmtStat(s['soul.total']) });
+    return `<div class="hm-flank">
+        <div class="hm-self" role="img" aria-label="${esc(label)}">${hud}</div>
+        ${bench}
+        <a class="hm-worn" href="${hrefOf('charms')}" data-act="view" data-value="charms" aria-label="${esc(t('navCharms'))}" title="${esc(t('navCharms'))}">${App.wornHtml()}</a>
+      </div>`;
+  }
+
+  // A screen's address, for the links that open it (a plain click goes through data-act="view").
+  const hrefOf = (v) => App.here(App.hashFor(v));
+
   /* ── The screen ── */
   function gameHtml(n, enter) {
     const meta = json('hollow.meta') || {};
     const area = R.areaOf(App.progress.bench);
     const r = CP.count({ build: App.state, owned: App.owned, book: App.hjBook(), progress: App.progress });
-    const hj = HJ.counts(App.hjBook());
     const was = enter && before();
-    const from = (k, v) => (was && was[k] < v ? was[k] : v);
     const pctFrom = was && was.pct < r.total ? was.pct : r.total;
     const slot = t('saveSlot', { n });
     const when = meta.saved ? ` · <span class="hm-ago" data-at="${meta.saved}">${esc(ago(meta.saved))}</span>` : '';
+    const time = meta.time ? ` · <span class="hm-played">${played(meta.time)}</span>` : '';
     const title = area
       ? `${orn(' is-top')}<span class="hmC-sup">${esc(t(App.progress.away ? 'homeRespawnAt' : 'homeRestingAt'))}</span><h3 class="hmC-area"${NT}>${esc(pick(R.AREAS[area]))}</h3>${orn('')}`
       : `<h3 class="hmC-area">${esc(slot)}</h3>`;
-    // A figure that counts up from the save before (data-from → its own value): App's arrive().
-    const up = (k, v) => `<b class="hm-up" data-from="${from(k, v)}" data-to="${v}">${num(enter ? from(k, v) : v)}</b>`;
-    const map = areaMapHtml(area, App.progress.bench);
-    const card = `<div class="hmC-card">
-        ${title}
-        ${App.progress.away ? '' : benchHtml(App.progress.bench)}
-        <div class="hm-link-row">${linkLine(n)}</div>
-        ${area ? `<span class="hm-when">${esc(slot)}${when}</span>` : ''}
-        <div class="hm-figs hmC-figs">
-          ${fig(t('pgCompletion'), `${up('pct', r.total)}<span class="u">${esc(pctSpace())} / ${num(r.max)}</span>`, true, r.total >= r.max)}
-          ${meta.time ? fig(t('homeTime'), played(meta.time)) : ''}
-          ${meta.geo != null && meta.time ? fig('Geo', num(meta.geo)) : ''}
-          ${fig(t('navJournal'), `${up('journal', hj.completed)}<span class="u">/ ${num(hj.total)}</span>`)}
+    const done = r.total >= r.max;
+    // The completion counts up from the save before (data-from → its own value): countUp().
+    const pct = `<a class="hm-pct${done ? ' is-done' : ''}" href="${hrefOf('progress')}" data-act="view" data-value="progress">
+          <span class="hm-fig-k">${esc(t('pgCompletion'))}</span>
+          <b><b class="hm-up" data-from="${pctFrom}" data-to="${r.total}">${num(enter ? pctFrom : r.total)}</b><span class="u">${esc(pctSpace())} / ${num(r.max)}</span></b>
+          <span class="hm-pct-go">${esc(t(done ? 'homeAllParts' : 'homeGoProgress'))}</span></a>`;
+    return `<div class="hmC-hero hm-scene">
+        ${area ? SCENE : ''}${areaMapHtml(area)}
+        <div class="hmC-card">
+          ${title}
+          <p class="hm-when">${area ? esc(slot) + when : when.replace(/^ · /, '')}${time}</p>
+          ${flank(App.progress.away ? '' : benchHtml(App.progress.bench))}
+          ${pct}
+          ${App.askHtml ? App.askHtml() : ''}
+          <div class="hm-link-row">${linkLine(n)}</div>
         </div>
-        ${pctBar(pctFrom, r.total, r.max)}
-        ${App.askHtml ? App.askHtml() : ''}
-      </div>`;
-    return `<div class="hmC-hero${map ? ' has-map' : ''}">
-        ${area ? SCENE : ''}
-        ${card}${map}
       </div>
-      <div class="hmC-cols">${changesBlock()}${buildBlock()}${nearBlock()}</div>`;
+      ${changesBlock()}`;
   }
 
-  /* Nobody's game: the invitation shows what a game looks like here (an example bench, its
-     figures and what it got last time, all from the site's own pieces) and asks for yours. Then
-     what the site keeps of it, each opening its screen, and the other way in: just trying builds
-     (a save is never made by hand: it's the game's, read here). The steps (the folder, the file)
-     are the import sheet's: js/app-saves.js. */
-  const DEMO = { area: 'city', bench: 'Ruins1_29', pct: 87, gainedPct: 2, time: 41 * 3600 + 12 * 60, geo: 2350, journal: [131, 146],
-    gained: [{ kind: 'spell', id: 'dd', to: 1 }, { kind: 'charm', id: 'twister' }, { kind: 'journal', id: 'soul-master', done: true }] };
-  const FEATS = [
-    { view: 'progress', title: 'navProgress', text: 'homeFeatPct', art: D.art('effects', 'grub') },
-    { view: 'map', title: 'navMap', text: 'homeFeatMap', art: D.art('effects', 'map') },
-    { view: 'map', title: 'shadeTag', text: 'homeFeatShade', art: D.art('knight', 'shade') },
-    { view: 'journal', title: 'navJournal', text: 'homeFeatJournal', art: D.art('hunter', 'book') },
-  ];
+  /* Nobody's game (design/49, 3 A, the sister's empty profile): the card a game shows, unlit,
+     waiting for one: «Resting at Hallownest», the Knight a silhouette on the town's bench, the
+     figures waiting and the way in (a button, or dropping the file on the screen: js/app-saves.js
+     lights .hmI while a file is dragged over). The steps (the folder, the file) are the import
+     sheet's. Under the frame, the doors (doorsHtml). */
   function inviteHtml() {
-    const desk = App.isDesktop();
-    const gained = DEMO.gained.map((c) => {
-      const m = describe(c);
-      return `<li class="hm-item"><span class="hm-item-art"><img src="${m.art}" alt=""></span>
-        <span class="hm-item-name"${NT}>${esc(m.name)}</span>${m.note ? `<span class="tag hm-item-k">${esc(m.note)}</span>` : ''}</li>`;
-    }).join('');
-    const feats = FEATS.map((f) => `<button type="button" class="hmI-feat" data-act="view" data-value="${f.view}">
-        <img src="${f.art}" alt=""><b>${esc(t(f.title))}</b><span>${esc(t(f.text))}</span></button>`).join('');
-    // The call first, as the screen's title card; then the example, as your game will look; then
-    // what the site keeps, and the other way in (design/18-connect-variants.html, A).
-    const map = areaMapHtml(DEMO.area, DEMO.bench);
+    const wait = (k, u, big) => fig(k, `?${u ? `<span class="u">${esc(u)}</span>` : ''}`, big);
     return `<div class="hmI">
-      <div class="hmI-cta">
-        ${orn(' is-top')}
-        <h3>${esc(t('homeConnect'))}</h3>
-        <p>${esc(t(L.canLive() ? 'homeConnectLine' : 'homeConnectLineFile'))}</p>
-        <button type="button" class="btn btn-primary btn-lg" data-act="homeImport">${esc(t('saveImport'))}</button>
-        ${desk ? `<span class="hmI-drop">${esc(t('homeDrop'))}</span>` : ''}
-      </div>
-      <div class="hmI-demo" aria-hidden="true" inert>
-        <div class="hmC-hero${map ? ' has-map' : ''}" style="${areaVars(DEMO.area)}">
-          ${SCENE}
-          <span class="tag hmI-tag">${esc(t('homeExample'))}</span>
-          <div class="hmC-card">
-            ${orn(' is-top')}<span class="hmC-sup">${esc(t('homeRestingAt'))}</span><h3 class="hmC-area"${NT}>${esc(pick(R.AREAS[DEMO.area]))}</h3>${orn('')}
-            ${benchHtml(DEMO.bench)}
-            <div class="hm-figs hmC-figs">
-              ${fig(t('pgCompletion'), `${num(DEMO.pct)}<span class="u">${esc(pctSpace())} / ${num(112)}</span>`, true)}
-              ${fig(t('homeTime'), played(DEMO.time))}
-              ${fig('Geo', num(DEMO.geo))}
-              ${fig(t('navJournal'), `${num(DEMO.journal[0])}<span class="u">/ ${num(DEMO.journal[1])}</span>`)}
-            </div>
-            ${pctBar(DEMO.pct - DEMO.gainedPct, DEMO.pct, 112)}
-          </div>
-          ${map}
-          <div class="hmI-since"><span class="block-head">${esc(t('homeSince'))}</span><ul class="hm-list">${gained}</ul></div>
+      <div class="hmC-hero hm-ghost"><div class="hmC-card">
+        ${orn(' is-top')}<span class="hmC-sup">${esc(t('homeRestingAt'))}</span><h3 class="hmC-area"${NT}>${esc(t('homeKingdom'))}</h3>${orn('')}
+        ${benchHtml('Town')}
+        <div class="hm-figs hmC-figs">
+          ${wait(t('pgCompletion'), pctSpace() + ' / ' + num(CP.TOTAL), true)}
+          ${wait(t('homeTime'), '')}
+          ${wait(t('navJournal'), '/ ' + num(HJ.counts({}).total))}
         </div>
-      </div>
-      <div class="hmI-feats">${feats}</div>
-      <div class="hmI-or">
-        <button type="button" class="hmI-way" data-act="view" data-value="charms"><img src="assets/charms/quickslash.png" alt="">
-          <b>${esc(t('homeBuildsTitle'))}</b><span>${esc(t('homeBuildsText'))}</span></button>
-      </div>
+        <p class="hm-ghost-t">${esc(t('homeGhost'))}</p>
+        <button type="button" class="btn btn-primary btn-lg" data-act="homeImport">${esc(t('saveImport'))}</button>
+        ${App.isDesktop && App.isDesktop() ? `<span class="hmI-drop">${esc(t('homeDrop'))}</span>` : ''}
+      </div></div>
     </div>`;
+  }
+  /* Under it, what the site is without a save (design/49, 3 A; the sister's doors): four pictures
+     from the game, each the way into a screen that works without a save, in its tab's light. The
+     map is the Map's own drawing of the whole kingdom. */
+  let worldSvg = null;
+  function doorsHtml() {
+    if (worldSvg === null) worldSvg = roomsSvg(M.AREA_IDS.map((a, i) => i), 'hm-door-map', 'slice');
+    const pic = (src, i) => `<img class="is-${i}" src="${src}" alt="" loading="lazy">`;
+    const door = (view, name, line, art) => `<a class="hm-door" data-tab="${view}" href="${hrefOf(view)}" data-act="view" data-value="${view}">
+          <span class="hm-door-art" aria-hidden="true">${art}</span><span class="hm-door-name"${NT}>${esc(t(name))}</span><span class="hm-door-line">${esc(line)}</span></a>`;
+    const charms = ['quickslash', 'ustrength', 'shaman', 'voidheart'].map((id) => `<span class="eq"><img src="${D.art('charms', id)}" alt="" loading="lazy"></span>`).join('');
+    const notches = '<i class="notch is-used"></i>'.repeat(8) + '<i class="notch is-free"></i>'.repeat(3);
+    return `<nav class="hm-doors" aria-label="${esc(t('homeDoors'))}">
+        ${door('map', 'navMap', t('homeDoorMap'), worldSvg)}
+        ${door('progress', 'navProgress', t('homeDoorProgress'), [D.art('effects', 'grub'), D.art('hud', 'mask-shard'), D.art('hud', 'vessel-frag'), D.art('items', 'pale-ore')].map((s, i) => pic(s, i + 1)).join(''))}
+        ${door('journal', 'navJournal', t('homeDoorJournal', { n: num(HJ.counts({}).max) }), [D.art('journal', 'mantis-lords'), D.art('journal', 'false-knight'), D.art('items', 'hunters-journal')].map((s, i) => pic(s, i + 1)).join(''))}
+        ${door('charms', 'navCharms', t('homeDoorCharms'), `<span class="hm-door-charms"><span class="eq-row">${charms}</span><span class="notches">${notches}</span></span>`)}
+      </nav>`;
   }
 
   /* The arrival plays when the screen opens, and again when the game saves something new while
@@ -369,15 +329,16 @@
     const n = App.activeSlot();
     const key = n + '|' + load('hollow.prev');
     const enter = !!n && key !== shownKey;
+    if (key !== shownKey) sinceAll = false;
     shownKey = key;
     /* With a game, the screen's light is the area of your bench (css: .hm.has-area): one light, the
        frame's, where the title card used to paint its own over the section's. */
     const area = R.areaOf(App.progress.bench);
     const lit = n ? ` has-area${enter ? ' is-enter' : ''}" style="${areaVars(area)}` : '';
-    el.home.innerHTML = `<div class="gear-body hm${lit}">${brackets}${screenHead(esc(t('navHome')))}${n ? gameHtml(n, enter) : inviteHtml()}</div>`;
-    // The particles: your bench's area, or the example's in the invitation.
+    el.home.innerHTML = `<div class="gear-body hm${lit}">${brackets}${screenHead(esc(t('navHome')))}${n ? gameHtml(n, enter) : inviteHtml()}</div>${n ? '' : doorsHtml()}`;
+    // The particles: your bench's area.
     const cv = el.home.querySelector('.hmA-fx');
-    if (cv) ambience(cv, n ? area : DEMO.area); else stopAmbience();
+    if (cv) ambience(cv, area); else stopAmbience();
     if (enter) countUp();
   }
 
@@ -486,15 +447,6 @@
     if (!document.hidden && fx && !fx.raf && fx.cv.isConnected && prefs.view === 'home' && !calm()) fx.raf = requestAnimationFrame(fx.draw);
   });
 
-  /* A place under "Missing nearby" and its pin on the area's map light each other. */
-  function lightNear(e) {
-    const on = e.type === 'pointerover' || e.type === 'focusin' ? e.target.closest('[data-near]') : null;
-    for (const x of el.home.querySelectorAll('[data-near].is-lit')) x.classList.remove('is-lit');
-    if (on) for (const x of el.home.querySelectorAll(`[data-near="${on.dataset.near}"]`)) x.classList.add('is-lit');
-  }
-  for (const ev of ['pointerover', 'pointerout', 'focusin', 'focusout']) el.home.addEventListener(ev, lightNear);
-
-
   /* The bar's tab: its name alone. The link's state isn't here (it was, as a diamond, and it
      drew the eye on every screen): the header's save selector carries it, and Your game itself. */
   function paintHomeNav() {
@@ -514,6 +466,7 @@
 
   Object.assign(actions, {
     homeImport() { App.importFirstEmpty(); },
+    homeSinceAll() { sinceAll = true; renderHome(); },
   });
 
   Object.assign(App, { renderHome, paintHomeNav, gainedLine });

@@ -154,14 +154,16 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   decorative: hidden from screen readers, never under the pointer. Chosen in three rounds,
   `design/26-sister-hornet.html`, `27-sister-hornet-moves.html` and `28-sister-hornet-clawline.html` (C).
 - **Your game**, the start screen (`view=home`, `js/app-home.js`; variant C, *the bench*, of
-  `design/10-home-variants.html`): your real game at a glance.
+  `design/10-home-variants.html`; since 21 Dec 2026 **a calm scene**, ported from the sister
+  site, `design/49`, 1 A, 2 A and 3 A, in `design/README.md`): your real game at a glance, and
+  only what no other tab says. Geo is the Inventory's, the Journal's count the Journal's (and the
+  bar's), the build's figures Charms', what's missing nearby and your shade the Map's.
   - **The area's title card**: *Resting at* over the name of the area of your bench, large, on
     that area's own light (`--area-*-mid/deep`), as the game shows an area's name on entering
     it: with a game, **the whole screen's frame takes the area of your bench** (`.hm.has-area`:
     its line, curls and plaque, from the area's light as any section's lamp; chosen in
     `design/15-tab-colours.html`), so it changes when you rest elsewhere; with no game (free mode) it's the Inventory's lavender.
-    The card has no light of its own (nor does the invitation's example: it shows your game as
-    it will look, on the frame's black). When the save wakes you where no bench is (after a
+    The card has no light of its own. When the save wakes you where no bench is (after a
     Dreamer, see the Map's *Your game* below) it says *You'll wake up in* and draws no bench.
     Under it the bench you rest at, as the game draws it (`js/benches.js`: the Salubra's,
     the toll bench, the Nailmasters', the Mantis Village's, Godhome's…; the town bench when no
@@ -177,72 +179,62 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
     the Wastes, the Hive and the Resting Grounds, ash on Kingdom's Edge, wind on the Cliffs and
     in Dirtmouth, bubbles in the Waterways and Fog Canyon, dust in Deepnest and the Basin. Soft,
     always on while the screen is shown; stopped when the tab hides or you leave, and one still
-    frame with *reduce motion*. Beside the card (under the figures on a phone), **the area's
+    frame with *reduce motion*. Behind the card, faint and fading out at its edges, **the area's
     map**, as the Map screen draws it (`App.pgmRoomsSvg`: mapped rooms whole, the rest sketched
-    or a ghost, a little stronger here), with your bench and the Knight on it (a ring beating),
-    your shade if it's in that area, and what you're missing there as pins, only of the kinds the
-    Map's filter shows (`App.pgMapOff`; the caption counts those, and under it a line says where
-    your shade waits and with how much geo): each opens it on the
-    Map, and hovering a cell of *Missing nearby* lights its pin (and the other way round). An area
-    the game's map doesn't draw (the Hive, Godhome, the White Palace…) has none. The Black Egg
-    Temple's bench counts as the Crossroads, where the game's map puts the Temple (the randomizer's
-    rooms list only its entrance: `EXTRA` in `tools/fetch-rooms.js`), and on the map it sits at the
-    Temple's door (`ALIAS` in `js/app-map.js`).
+    or a ghost, a little stronger here): a picture, with no pins or caption (the Map tab is the
+    way to it). An area the game's map doesn't draw (the Hive, Godhome, the White Palace…) has
+    none.
     **The arrival**: when the screen opens, and again when the game saves something new while
     it's open (`hollow.prev` changes), the name fades in like the game's title card, the
-    completion and the Journal **count up from the save before**, a bar out of 112 lights what
-    you just gained (one bar: what you had comes in with the bench, and the gain grows on from
-    its end in step with the count-up, `--delay-card-count`, `--dur-card-count`), and the rows of *Since last time* come in one by one with a shine
+    completion **counts up from the save before**, the bar out of 112 that closes *Since last
+    time* lights what you just gained (one bar: what you had comes in with the bench, and the gain
+    grows on from its end in step with the count-up, `--delay-card-count`, `--dur-card-count`),
+    and the rows of *Since last time* come in one by one with a shine
     (`.is-enter`; the timings are tokens, `--dur-card*`). The geo isn't kept in `hollow.prev`:
     it only shows. The Dreamers in *Since last time* carry their map pin as a picture.
   - **The link to the game's file**: *Live*, *Paused* with its *Resume* button (after a reload the
     browser asks for a click; the notice above the screen says so too, here as on the rest), *File
     missing* with *Pick it again*, or, following no file, *Imported from the game, not following
     it* with *Follow the game* (Chrome and Edge on a computer; never on phones and tablets, an iPad posing as a Mac included, where any stored link is dropped silently). A copy that came by the QR hand-off says *A copy of your game from your PC* and never offers it.
-    Under it, the save and **how long ago the game saved** (the file's `lastModified`,
-    counting on while the screen is open).
-  - **The figures** the game's profile screen shows —completion over 112, the time played, the
-    geo— and the Journal's completed entries (`hollow.meta`, written on every import and sync).
-  - **Since last time**: what you got between the save before and this one —Journal entries
+    Under the area's name, the save, **how long ago the game saved** (the file's `lastModified`,
+    counting on while the screen is open) and the time played (`hollow.meta`, written on every
+    import and sync).
+  - **The Knight between what he is and what he wears** (`design/49`, 2 A): on the bench's left
+    the HUD as the game draws it (`App.hudHtml`: the soul vessel, the masks, lifeblood and the
+    vessels, smaller than the Charms sheet's); on its right the charms he wears on their notches,
+    as the Charms screen draws them (`App.wornHtml` in `js/app-charms.js`, smaller and still), the
+    whole of it a link to Charms. On a phone both go under him.
+  - **The completion**, one figure over 112, a link to Progress: *What you are missing for 112%*
+    (*Everything in Progress* once it's all there). The Donate plaque (`App.askHtml`) sits under it.
+  - **Since last time**, under the scene at a list's measure: five rows and *Show all (n)* for the
+    rest; with nothing new the block isn't there. What you got between the save before and this one: Journal entries
     (encountered, or completed now), charms, equipment and key items, masks, vessels, notches,
     the nail, spells, arts, cloaks, the Dream Nail, each collectible with its place, Hall
     symbols, a pantheon cleared, the Colosseum's trials (with the Colosseum's map pin, as the
     Dreamers carry theirs), Kingsoul's two halves, and what only an achievement reads (Salubra's
     blessing, Zote dead, the Nailsmith's fate, Quirrel's farewell, the flower delivered, Mister
-    Mushroom met seven times) as that achievement, by its name and icon, tagged *Achievement*—
+    Mushroom met seven times) as that achievement, by its name and icon, tagged *Achievement*;
     each with its picture, and the completion's points closing the list as its sum line, apart
     from the rows: the label, «87 → 89 % / 112» and the gain's bar (design/34, A; `js/changes.js`,
     over the game as it was before the last sync, `hollow.prev`). Only gains: a charm given to the Divine or broken
     isn't told, nor what another row tells (the two endings are the Hollow Knight's and the
     Radiance's Journal entries) or the Map keeps (a tram line opened). `debug-since.html` lists
-    every row the block can show, with a game that has everything against an empty save, says
+    every row the block can show (it opens *Show all*), with a game that has everything against an empty save, says
     which has no picture and, at fifteen widths, which name runs into its tag: under 320 px of
-    list (the three columns between 900 and 1200 px, a small phone) the tag or the value goes
+    list (a small phone) the tag or the value goes
     under the name instead of squeezing it. A bench sat at with nothing new doesn't empty it. **The live notice says the
     same** when the game saves: "Bench in City of Tears: Watcher Knight, Lurien the Watcher,
     Captive Grub and 1 more, +2%".
-  - **What you carry** (1 Oct 2026, `design/23`, variant A; it took the place of *Your shade*,
-    now a line under the area's map): the charms worn in a row, with how many and the notches
-    used, and the two figures they move most, the nail's **damage per second** (under it, the nail
-    and its damage a hit) and **hits until you die** (the masks and the soul), and a link to
-    Charms; wearing none, it says so.
-  - **Missing nearby**: the collectibles of the area of your bench you haven't got (twelve in view,
-    the count alongside), each with its place, and the lists' round pin to the Map after the area
-    and its count.
-  - **With no game** (free mode, the first visit) the screen is an **invitation** instead, in one
-    column at every width (`design/18-connect-variants.html`, A, 30 September 2026). First,
-    centred as the screen's title card under the game's ornament, *Connect your game*: one line,
-    *Import from the game* (the import view of the first empty save) and, on a computer, *or drop
-    your user1.dat here* —dropping the file anywhere on the screen opens that import already
-    reading it—. Then an **example** game (resting in City of Tears, its figures and three things
-    it got since last time), dimmed and fading out at its foot, showing the area alive as your
-    game will (the City's scene and rain, the title ornament, the bar out of 112 and, on a
-    computer, the City's map beside the card); in a narrow window its figures go two by two, and
-    on a phone it has no list or map. Then four pieces with the game's art (Progress, Map, Your
-    shade, Journal: one row on a computer, two by two on a phone), each opening its screen. Under
-    everything, the other way in: *Just try builds* (Charms); a save is never made by hand, since
-    it's the game's and isn't changed here ([Saves](#saves)). The steps (the folder, the file) are
-    the import view's. It replaced the import notice that used to sit above every screen.
+  - **With no game** (free mode, the first visit) the screen is **the empty profile**
+    (`design/49`, 3 A): the same card unlit, waiting for a game. *Resting at Hallownest* in faint
+    ink, the Knight and the town's bench one silhouette, the figures as `?` (completion over 112,
+    time, the Journal), *Your game goes here* and *Import from the game* (the import view of the
+    first empty save) and, on a computer, *or drop your user1.dat here*: dropping the file
+    anywhere on the screen opens that import already reading it. Under the frame, **four doors**
+    with the game's art, each in its tab's light, into the screens that work without a save: the
+    Map (the whole kingdom as the Map draws it), Progress, the Journal and Charms. A save is never
+    made by hand, since it's the game's and isn't changed here ([Saves](#saves)). The About block
+    under it comes folded, as with a save. The steps (the folder, the file) are the import view's.
   - The **Inventory** is its own screen (`view=inventory`, `#gear`, `js/app-game.js`), next in the bar (below).
 - **The screens' frame** (every screen: `brackets` and `screenHead` in `js/app.js`, `.frame-line`,
   `.bk` and `.screen-head` in `css/app.css`), the sister site's (`../pharloom-calculator`; chosen
@@ -633,7 +625,7 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   loads the same files, `<html data-view>` with its screen, and its **About block** under the
   screens: the text search engines read (a heading with the query, two paragraphs, the questions
   and links to the other pages), in the page's language, shown only on its own screen (Your game on the homes) and language, and folded into «About
-  this site» while a save is loaded (its button opens it and folds it again; open without one, as
+  this site» while a save is loaded and always on Your game (its pages come folded) (its button opens it and folds it again; open without one, as
   search engines read it); the
   language selector goes to the other language's page ("Languages" below).
   On its own screen and language a page keeps its title and description; elsewhere the site
@@ -874,8 +866,9 @@ least one free; you become *overcharmed* (double damage taken) and can't equip a
   - `js/app-progress.js` — the Progress screen: the 112% as a tablet, category by category, and
     the collectibles.
   - `js/app-map.js` — the Map screen: the game's map with your collectibles on it, dragged and zoomed.
-  - `js/app-home.js` — Your game, the start screen: the area's title card, the link, the figures,
-    since last time, what you carry and what's missing nearby; or, with no game, the invitation.
+  - `js/app-home.js`: Your game, the start screen. The area's title card over its map, the
+    Knight between his HUD and his charms, the completion, the link and since last time; or,
+    with no game, the empty profile and the doors.
   - `js/app-saves.js` — the Saves screen: free mode, the four slots and their buttons, and the
     import view (steps, drop zone, preview), and the link with the game (the slot's line, the
     notice when it's paused, the watcher of the slot you're in).
@@ -1938,8 +1931,7 @@ on Cornifer's map). It's the tablet chosen among three variants in
   equipment, key items, spells, arts, abilities, what you carry, masks, vessels, notches and the
   nail, at the end of the area's line on each **Hunter's Journal** page, at the end of the first
   group's line of an open Progress row that has every piece (*See all 16 on the map* is its label),
-  and on **Your game** the
-  *Since last time* rows and the *Missing nearby* cells (the cell itself). What has no place on
+  and on **Your game** the *Since last time* rows. What has no place on
   the map (a pantheon's door, geo, essence) has no pin. One place: the map centres on it and
   opens its card, shown even if you'd hidden its layer, your switches left as they were (the
   sister's #215). Every way onto the Map is that round pin, never words (`design/52`, 4 A, the

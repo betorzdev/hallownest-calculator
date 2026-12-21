@@ -36,6 +36,9 @@ f.addEventListener('load', async () => {
     return;
   }
   await new Promise((r) => setTimeout(r, 600));
+  // The list shows five rows and «Show all (n)»: open it, every row is checked.
+  const all = d.querySelector('[data-act="homeSinceAll"]');
+  if (all) { all.click(); await new Promise((r) => setTimeout(r, 300)); }
   const rows = [...d.querySelectorAll('.hm-list .hm-item')];
   out.push('rows: ' + rows.length);
   const bad = [];

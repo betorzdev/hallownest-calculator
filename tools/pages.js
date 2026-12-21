@@ -40,14 +40,16 @@ const fullTitle = (page, lang) => page.title[lang] + ' · ' + BRAND[lang];
 /* What the site calls a page (js/app.js, pageKey): its view, and the tab it opens on if it has one. */
 const pageKey = (p) => (p.view || '') + (p.tab ? ':' + p.tab : '');
 
-/* The About block: the heading with the query, the text, the questions and the other pages. */
+/* The About block: the heading with the query, the text, the questions and the other pages.
+   Under Your game it comes folded (js/app.js, renderAbout; design/49, 3 A): still in the page for
+   search engines, its button put in by the script. */
 function about(page, lang) {
   const faq = page.faq.map((f) => `    <h3>${f.q[lang]}</h3>\n    <p>${f.a[lang]}</p>`).join('\n');
   const more = PAGES.filter((p) => p !== page)
     .map((p) => `      <li><a href="${rel(p, lang) || './'}" data-page="${pageKey(p)}">${p.link[lang]}</a></li>`).join('\n');
   // Indented to sit in index.html's .shell, where the region's markers are.
   return `<!-- about -->
-<section class="about" id="about" lang="${lang}" aria-labelledby="about-h">
+<section class="about${(page.view || 'home') === 'home' ? ' is-folded' : ''}" id="about" lang="${lang}" aria-labelledby="about-h">
   <h1 id="about-h">${(page.h1 || page.title)[lang]}</h1>
 ${page.body.map((p) => `  <p>${p[lang]}</p>`).join('\n')}
   <div class="about-faq">
