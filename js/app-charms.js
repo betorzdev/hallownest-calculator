@@ -187,6 +187,19 @@
   }
   const notchFreeText = (n) => (n.overcharmed ? t('overcharmed') : n.free === 1 ? t('notchesFreeOne') : t('notchesFree', { n: n.free }));
 
+  /* What the Knight wears, for Your game (js/app-home.js, beside him): the Equipped row and the
+     notches as this screen draws them, still (nothing in them to tap) and with no animation. */
+  App.wornHtml = () => {
+    const ctx = pageCharms(), n = ctx.notches;
+    const { white, over } = overcharmSplit(ctx);
+    const worn = ctx.st.charms.map((id) => D.CHARM_BY_ID[id]).filter(Boolean);
+    const tiles = worn.map((c) => `<span class="eq" title="${esc(pick(c))}"${NT}><img src="assets/charms/${c.id}.png" alt="${esc(pick(c))}"></span>`).join('');
+    const slot = !n.overcharmed && n.free > 0 ? '<span class="eq-slot" aria-hidden="true"></span>' : '';
+    let dots = '';
+    for (let i = 0; i < Math.max(n.max, n.used); i++) dots += `<i class="notch ${i < white ? 'is-used' : i < white + over ? 'is-over' : 'is-free'}"></i>`;
+    return `<span class="eq-row">${tiles}${slot}</span><span class="notches" aria-hidden="true">${dots}</span>`;
+  };
+
   /* The two blocks separately: a pantheon's bench joins them (renderLoadout) and the sheet
      spreads them over its two columns (charmBand). */
   function loadoutBlocks(ctx = pageCharms()) {

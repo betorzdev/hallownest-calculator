@@ -664,8 +664,10 @@
   function renderAbout() {
     if (!el.about) return;
     el.about.hidden = prefs.lang !== PAGE_LANG || !ownPage();
-    // With a save the block folds; its button opens it and, open, folds it again.
-    const foldable = !!(App.activeSlot && App.activeSlot());
+    /* With a save the block folds, and on Your game always (design/49, 3 A: the screen already has
+       the way in, and its doors); its button opens it and, open, folds it again. Your game's pages
+       come folded (tools/pages.js), so it isn't seen open for a moment. */
+    const foldable = !!(App.activeSlot && App.activeSlot()) || prefs.view === 'home';
     const folded = !aboutOpen && foldable;
     let btn = el.about.querySelector(':scope > .about-fold');
     if (foldable && !btn) {
@@ -1444,7 +1446,7 @@
   Object.assign(App, { t, pick, KEY, PAGE_LANG, PAGE_VIEW, PAGE_TAB, $, el, hoverable, VIEWS, TOOLS, SPELL_KEYS, ART_KEYS, ART_STAT, POSITIONAL,
     NEED_KEY, NT, namedSrc, esc, load, save, rebuildNF, pctSpace, fmtValue, fmtStat, fmtStatRich, sign,
     masksText, notchText, spellArt, shortOf, badgeText, goodClass, deltaChip, changeChip, prefs, loadPrefs,
-    savePrefs, justWorn, justFound, splitHash, here, loadState, persist, compareLabel, compute, impact, recompute, commit, bindAllFx,
+    savePrefs, justWorn, justFound, splitHash, here, hashFor, loadState, persist, compareLabel, compute, impact, recompute, commit, bindAllFx,
     brackets, corners, PLAQUE, switchHtml, chevron, cross, lens, tick, FLEURS, rule, emptyHtml, screenHead, hudHtml, restoreFocus, focusDescriptor, safely, render, go, navTo, screenOf,
     darkCls, underNav, toast, track, actions, isMaxOwned, loadOwned, saveOwned, isOwned, fragileAway, isBroken, charmArt, withFixed, isFixed, setOwned, loadProgress, saveProgress, setProgress, setFeats, loadAccount, setAccount, reloadGame,
     saveLock, edits });
