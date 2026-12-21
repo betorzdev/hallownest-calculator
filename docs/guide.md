@@ -221,7 +221,8 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
     and its damage a hit) and **hits until you die** (the masks and the soul), and a link to
     Charms; wearing none, it says so.
   - **Missing nearby**: the collectibles of the area of your bench you haven't got (twelve in view,
-    the count alongside), each with its place, and a link to the Map.
+    the count alongside), each with its place, and the lists' round pin to the Map after the area
+    and its count.
   - **With no game** (free mode, the first visit) the screen is an **invitation** instead, in one
     column at every width (`design/18-connect-variants.html`, A, 30 September 2026). First,
     centred as the screen's title card under the game's ornament, *Connect your game*: one line,
@@ -245,8 +246,9 @@ The site is made of **screens, like the pages of the game's pause menu**: one sh
   Inside the line, the plate is plain black.
   The colours are the sections' map tints (Charms, Inventory and Saves City of Tears' lavender;
   Progress and Map green; the Journal turquoise; Combat pink; Godhome gold), all but Your game's,
-  which follows your bench (below). The Map lies on that black with no box of its own (the large
-  map, over the page, keeps a plate).
+  which follows your bench (below). The Map lies on that black with no box of its own, and closer
+  up its drawing fades into the frame at the four edges instead of ending in a cut (the large map
+  and full screen, over the page, keep a plate and the cut; `design/52`, 3 A, the sister's #60).
   What went under the title (the Inventory's starting points, the import's lead) opens the screen
   under the plaque (`.screen-lead`). A band that runs edge to edge (the Charms' band, Your game's
   title card) stops at the line (`--bleed`). A card inside a screen (the Hall's plaque, the arena's
@@ -1651,7 +1653,7 @@ on Cornifer's map). It's the tablet chosen among three variants in
 - **Only what's missing** («Solo lo que falta», 8 Oct 2026): a switch over the rows, on both tabs,
   remembered (`pgMissing`) and off to begin with. On, the full rows go away and, in the row that's
   open, so do the plates you have and the groups all had (a mask's *Sly* pieces, the nail's
-  upgrades); the *See all on the map* line stays. With nothing missing the list says so (*Nothing
+  upgrades); the *See all on the map* pin stays. With nothing missing the list says so (*Nothing
   missing*). The row that was open stays remembered: switching off brings everything back as it
   was. It's a preference, so it works on a save from the game too.
 - **The achievements** (8 Oct 2026, `js/achievements.js`) are the game's own list, read from its
@@ -1779,25 +1781,30 @@ on Cornifer's map). It's the tablet chosen among three variants in
   and it overrides the large map, whose button isn't there meanwhile.
   The same button (its corners now closing in), Esc, or leaving the Map brings it back.
 - **Everything the map can show is a layer**, and the filter, **under the map**, lists them in
-  **seven sections, by what things are for** (30 Sep 2026). Each section **folds** by its caret
+  **six sections, by what things are for** (30 Sep 2026; the places as the game's map key, 21 Dec
+  2026, `design/52`, the sister's #208). Each section **folds** by its caret
   (all open at first, and which are open is remembered, `pgMapOpen`), and **its title is its
   switch** (1 Oct 2026: it was an *All / None* button): a tap shows the whole section, or hides it
-  when it's all shown; the title is in ink with all on, dimmer with some, muted with none, and
+  when it's all shown; the title is in ink with all on, dimmer with some, in `--ink-off` with none, and
   carries how many of its things you have. Each layer in it is its picture, its
-  name in the plural and its count: **the picture is the switch**, grey when the layer is off
-  (design/16, the sister site's look). Above the sections, the three choices as **switches**
+  name in the plural and its count: **the picture is the switch**; off, the picture is grey, darker
+  and half faded (`--layer-off-art`) and the name and count go to `--ink-off`, a step below muted
+  (design/16, the sister site's look; the off look `design/52`, 2 A, the sister's #193). The two
+  pictures too dark to read even on, the simple key and the lore tablet, are lit while on. Above the sections, the three choices as **switches**
   (always the whole map, also what you have, area names) and **Show all** / **Hide all**:
   **Towards 112%** (charms, equipment, spells, nail arts, Dream Nail, bosses, Colosseum trials,
   the Grimm Troupe —one layer per kind of thing since 1 Oct 2026, `design/24`: *Equipment, spells
   and arts* and *Bosses and trials* were two—, warriors' graves,
   Dreamers, mask shards, vessel fragments, pale ore: the masks, vessels and nail it counts) ·
-  **Collectibles** (grubs, charm notches, simple keys, key items, rancid eggs, **relics** —the four
-  in one layer—, maps) · **Quests** (whispering roots, Grimmkin flames, meetings with characters) ·
-  **Enemies and bosses** (enemies, other bosses) · **Secrets and geo** (walls and floors, hidden places, geo chests, geo
-  rocks) · **Places** (benches, stag stations, trams, lifts, shops and characters, hot springs,
-  cocoons, soul totems, lore tablets) · **Your game** (only with a save: your bench, shade,
-  Dreamgate, markers). The layers that are a set of one kind —key items, relics, other bosses,
-  meetings with characters, shops and characters, walls and floors, markers— carry a **caret**
+  **Collectibles** (grubs, charm notches, simple keys, key items, rancid eggs, **relics** (the four
+  in one layer), maps, and **Geo**, one switch for the geo chests and rocks, its caret opening the
+  two, each a switch) · **Quests** (whispering roots, Grimmkin flames, meetings with characters) ·
+  **Enemies and bosses** (enemies, other bosses) · **Secrets** (walls and floors, hidden places,
+  soul totems, lore tablets) · **Places**, the game's map key (`KEY_*`: benches, stag stations,
+  trams, shops and characters, hot springs, cocoons), then lifts, then yours, only with a save
+  (your bench, shade, Dreamgate, markers; in free mode their switches aren't there). The key's
+  other pins (grubs, roots, graves, Dreamers) stay where they count. The layers that are a set of one kind (key items, relics, other bosses,
+  meetings with characters, shops and characters, walls and floors, markers) carry a **caret**
   beside them: tapped, it opens what the layer holds, with pictures, read from its pins, **each a
   switch of its own** (`pgMapSubOff`, by a stable key: the item, the relic, the foe, the character,
   the wall's kind, the marker's colour): hide Sly and every other shop stays; with the layer hidden,
@@ -1918,13 +1925,17 @@ on Cornifer's map). It's the tablet chosen among three variants in
 - **See it on the map, from the other screens**: a pin (a small ring with the map's pin, beside
   what's already clickable, never inside it) on each **Progress** plate, on the **Inventory**'s
   equipment, key items, spells, arts, abilities, what you carry, masks, vessels, notches and the
-  nail, a *See on the map* link on each **Hunter's Journal** page, and on **Your game** the
+  nail, at the end of the area's line on each **Hunter's Journal** page, at the end of the first
+  group's line of an open Progress row that has every piece (*See all 16 on the map* is its label),
+  and on **Your game** the
   *Since last time* rows and the *Missing nearby* cells (the cell itself). What has no place on
   the map (a pantheon's door, geo, essence) has no pin. One place: the map centres on it and
-  opens its card, its layer shown if you'd hidden it. Several (a Mask Shard's sixteen, an
+  opens its card, shown even if you'd hidden its layer, your switches left as they were (the
+  sister's #215). Every way onto the Map is that round pin, never words (`design/52`, 4 A, the
+  sister's #86). Several (a Mask Shard's sixteen, an
   enemy's rooms): **focus** — only those on the map, fitted to them, and the search field over it
   saying what they are (its picture, its name, how many and how many you're missing; on a phone
-  the counts go to the row under it), with a × to leave (*Exit*), as a map app keeps your search in
+  the counts go to the row under it, and a long name wraps whole rather than being cut, the sister's #191), with a × to leave (*Exit*), as a map app keeps your search in
   its box. A tap on the field types a new search: picking a result replaces the focus, and leaving
   it empty (or Escape) brings the focus back. Beside it, ‹ i of n › steps through them (the missing
   first, the nearest to your bench first), reading «– of n» before the first step. Either way, the pins you came to see ring out three
@@ -1954,7 +1965,8 @@ on Cornifer's map). It's the tablet chosen among three variants in
 - **A search over the map**, above it: every thing it can show (the hidden layers'
   and what you have too) and the map's own titles, by name or place, whatever the case and the
   accents (*huevo negro*, *larva ciudad*). Up to eight results under the box, with the arrows and
-  Enter or a tap; picking one shows its layer if it was hidden, centres the map on it close up
+  Enter or a tap; picking one shows it even if its layer is hidden (the switches stay as they
+  were), centres the map on it close up
   and opens its card (a title only takes you there).
 - **Everything is in view, nothing behind a tap**: things on the very same spot (within 0.15 map
   units: a shop's stock, a house's door) are laid out around it in a small grid, in the pins' own

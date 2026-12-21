@@ -193,9 +193,10 @@
       // Each takes you to it on the Map; hovered, it lights its pin on the area's map (data-near).
       return `<button type="button" class="hm-near-cell" data-near="${it.id}" data-act="toMap" data-target="collect:${it.id}" data-name="${esc(pick(k))}" title="${esc(pick(k) + ' · ' + t('seeOnMap'))}"><img src="${D.art(k.art[0], k.art[1])}" alt="${esc(pick(k))}" loading="lazy">${esc(placeName(it.scene))}</button>`;
     }).join('');
-    return `<section class="hm-block"><h3 class="block-head">${esc(t('homeNear'))}<span class="block-note"${NT}>${esc(pick(R.AREAS[area]))} · ${num(left.length)}</span></h3>
-      ${left.length ? `<div class="hm-near">${cells}</div>` : App.emptyHtml(esc(t('homeNearNone')))}
-      <button type="button" class="text-btn" data-act="view" data-value="map">${esc(t('homeOnMap'))}</button></section>`;
+    // The way onto the Map: the lists' round pin after the area and its count (design/52, 4 A, the sister's #86).
+    const pin = `<button type="button" class="icon-btn map-pin" data-act="view" data-value="map" aria-label="${esc(t('homeOnMap'))}" title="${esc(t('homeOnMap'))}">${App.mapPin}</button>`;
+    return `<section class="hm-block"><h3 class="block-head">${esc(t('homeNear'))}<span class="block-note"><span${NT}>${esc(pick(R.AREAS[area]))}</span> · ${num(left.length)}${pin}</span></h3>
+      ${left.length ? `<div class="hm-near">${cells}</div>` : App.emptyHtml(esc(t('homeNearNone')))}</section>`;
   }
 
   /* ── The area's map (design/17-home-alive.html, B) ──

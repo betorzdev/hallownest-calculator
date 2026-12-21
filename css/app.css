@@ -1358,8 +1358,13 @@ button.plate.is-on:is(:hover, :focus-visible) .plate-art > img { filter: brightn
 }
 .field-row > .map-pin { align-self: center; }
 .map-pin.is-head { vertical-align: middle; margin-left: var(--sp-2); }
-.map-link { display: inline-flex; align-items: center; gap: var(--sp-1); }
-.hj-map { margin: var(--sp-2) 0 0; text-align: center; }
+/* The round pin at the end of the line it belongs to (design/52, 4 A, the sister's #86): the
+   Journal entry's area, both centred; the first of Progress's groups; Your game's block head. */
+.hj-zone.has-pin { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-1) var(--sp-3); }
+.hj-map { display: flex; justify-content: center; margin: var(--sp-2) 0 0; }
+.pg-sub.has-pin { display: flex; align-items: center; gap: var(--sp-3); }
+.pg-sub.has-pin > .map-pin { margin-left: auto; }
+.block-note > .map-pin { margin-left: var(--sp-2); vertical-align: middle; }
 .gplate-art { position: relative; isolation: isolate; width: 100%; height: 60px; display: grid; place-items: center; }
 .gplate-art::before { content: ''; position: absolute; z-index: -1; inset: -8% 2%; background: var(--halo-plate); opacity: 0; transition: opacity var(--dur) var(--ease), filter var(--dur) var(--ease); }
 .gplate-art img { width: auto; height: auto; max-width: min(100px, 92%); max-height: 50px; object-fit: contain; }
@@ -4320,7 +4325,6 @@ kbd {
    Inventory assembles them, a little bigger than the other pips so its shards read; open, the
    pieces in groups under a quiet label, and the link to see them all. */
 .pg-pip.is-pieces { width: 22px; height: 22px; }
-.pg-all { display: flex; justify-content: flex-end; margin: 0 0 var(--sp-2); font-size: var(--fs-sm); }
 .pg-group + .pg-group { margin-top: var(--sp-6); }
 .pg-sub { margin: 0 0 var(--sp-3); font-size: var(--fs-2xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--label); }
 .pg-sub span { margin-left: var(--sp-2); font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; color: var(--muted); }
@@ -4412,10 +4416,10 @@ kbd {
 .pgm-sec:last-child { border-bottom: 1px solid var(--inv-line); }
 .pgm-sec-h { display: flex; align-items: center; gap: var(--sp-3); }
 .pgm-fold { display: grid; place-items: center; flex: none; width: var(--ctl-sm); min-height: var(--ctl); padding: 0; }
-/* The group's title is its switch: all on in ink, some in ink-2, none muted (as an off chip). */
+/* The group's title is its switch: all on in ink, some in ink-2, none in --ink-off (as an off chip). */
 .pgm-sec-sw { display: flex; flex: 1; align-items: center; gap: var(--sp-3); min-height: var(--ctl); padding: 0; text-align: left; color: var(--ink-strong); }
 .pgm-sec-sw.is-some { color: var(--ink-2); }
-.pgm-sec-sw.is-none { color: var(--muted); }
+.pgm-sec-sw.is-none { color: var(--ink-off); }
 .pgm-sec-sw:is(:hover, :focus-visible) .pgm-sec-t, .pgm-fold:is(:hover, :focus-visible) + .pgm-sec-sw .pgm-sec-t { color: var(--accent); }
 .pgm-caret { flex: none; width: 10px; height: 10px; color: var(--lamp, var(--accent)); transition: rotate var(--dur) var(--ease); }
 .pgm-sec.is-open .pgm-caret { rotate: 90deg; }
@@ -4430,24 +4434,26 @@ kbd {
 .pgm-inside { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-2) var(--sp-8); padding: var(--sp-2) var(--sp-4); border-left: 1px solid var(--line); font-size: var(--fs-xs); color: var(--ink-2); }
 /* Each member a switch of its own: off, grey as an off layer. */
 .pgm-sub { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--ctl-sm); padding: 0; font-size: var(--fs-xs); color: var(--ink); }
-.pgm-sub:not(.is-on) { color: var(--muted); }
-.pgm-sub:not(.is-on) .pgm-inside-art > * { filter: var(--missing-art); }
+.pgm-sub:not(.is-on) { color: var(--ink-off); }
+.pgm-sub:not(.is-on) .pgm-inside-art > * { filter: var(--layer-off-art); }
 .pgm-sub:is(:hover, :focus-visible) { color: var(--accent); }
 /* A set with some members hidden: its picture half-lit. */
 .pgm-set.is-some .pgm-kind-art > * { filter: grayscale(0.5) brightness(0.75); }
 .pgm-inside-art { display: inline-grid; place-items: center; width: 20px; height: 20px; }
 .pgm-inside-art > :is(img, svg) { width: 20px; height: 20px; object-fit: contain; }
 @media (pointer: coarse) { .pgm-more { width: 32px; height: 32px; } }
-/* A layer: its picture is the switch; off, the picture in grey and the name muted. */
+/* A layer: its picture is the switch; off, its picture grey, darker and half faded and its name and
+   count in --ink-off (design/52, 2 A): no hue, as the game selects with white on grey. */
 .pgm-kind { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--ctl-sm); padding: 0; font-size: var(--fs-sm); color: var(--ink); }
 .pgm-kind-art { flex: none; display: inline-block; overflow: hidden; width: 28px; height: 28px; }
 .pgm-kind-art > :is(img, .pgm-ico) { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; transition: filter var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .pgm-kind:hover .pgm-kind-t { color: var(--accent); }
-.pgm-kind:not(.is-on) .pgm-kind-art > * { filter: var(--missing-art); }
+.pgm-kind:not(.is-on) .pgm-kind-art > * { filter: var(--layer-off-art); }
 /* A layer whose picture is dark by nature (D.DARK_ART: the tablet, the Simple Key): its rim (design/21). */
 .pgm-kind .pgm-kind-art.is-dark > * { filter: var(--dark-art-rim); }
-.pgm-kind:not(.is-on) .pgm-kind-art.is-dark > * { filter: var(--missing-art) var(--dark-art-rim-off); }
-.pgm-kind:not(.is-on) :is(.pgm-kind-t, .pgm-kind-n b) { color: var(--muted); }
+.pgm-kind:not(.is-on) .pgm-kind-art.is-dark > * { filter: var(--layer-off-art) var(--dark-art-rim-off); }
+.pgm-kind.is-on .pgm-kind-art.is-lit > * { filter: var(--lit-art); }
+.pgm-kind:not(.is-on) :is(.pgm-kind-t, .pgm-kind-n, .pgm-kind-n b) { color: var(--ink-off); }
 @media (max-width: 599px) {
   .pgm-filter-bar { flex-direction: column; align-items: flex-start; }
   .pgm-opts { flex-direction: column; }
@@ -4473,6 +4479,11 @@ kbd {
 /* The map lies on the screen's own light, with no box of its own (as the game's map on its black):
    only the large map, out of the frame over the page, keeps a plate. */
 .pgm-box { position: relative; height: min(72vh, 720px, 62vw + 120px); overflow: hidden; }
+/* Closer up, its drawing doesn't end in a cut at the box's edges: the four fade into the frame
+   (design/52, 3 A, the sister's #60). The large map and full screen, on a plate of their own, keep the cut. */
+.pg:not(.is-big, .is-full) .pgm-svg {
+  --fade: linear-gradient(to bottom, transparent, #000 var(--sp-12), #000 calc(100% - var(--sp-12)), transparent), linear-gradient(to right, transparent, #000 var(--sp-12), #000 calc(100% - var(--sp-12)), transparent);
+  -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in; mask-image: var(--fade); mask-composite: intersect; }
 .pg.is-big .pgm-box { background: var(--bg); border: 1px solid var(--inv-line); }
 /* Focus (js/app-map.js, showOnMap): several things from another screen, only them on the map. The
    search field says what they are, as a map app keeps your search in its box (a tap types a new
@@ -4494,6 +4505,8 @@ kbd {
   .pgm-bar:has(.is-focus) { column-gap: var(--sp-3); }
   .pgm-search.is-focus { flex-basis: 100%; max-width: none; }
   .pgm-fq-n { display: none; }
+  /* A long name wraps, whole, rather than being cut (the sister's #191). */
+  .pgm-fq b { overflow: visible; white-space: normal; text-overflow: clip; }
   .pgm-focus-n { display: block; flex: 1 1 0; white-space: normal; }
 }
 /* The large map, a choice (the zoom's third button, ⤢ / ⤡): on a computer it takes the window's whole
