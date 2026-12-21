@@ -10,6 +10,24 @@ needs `--allow-file-access-from-files` (without it the first `f.contentDocument`
 harness dies silently, leaving its placeholder). Screenshots go to the scratchpad; read the PNG
 to actually look at it.
 
+## With a real save: `npm run drive`
+
+For a screen with a save loaded (or Free mode), full-height, console errors counted, no
+`debug.html` iframe and no `--allow-file-access-from-files` (it runs over `file://` and crops
+nothing, phones included):
+
+```
+npm run drive -- --save "<folder>/user4.dat" --view home,map,inventory --width 1440,390 \
+  --lang en --port 9453 --out <scratchpad>
+```
+
+One line per screen (`view width lang errors screenshot`), exit 1 on a console error or a screen
+that isn't the one asked for. Views: home, inventory, progress, map, journal, godhome, charms,
+fight, saves. `--prev <older .dat>` fills "Since last time"; `--slot <json>` seeds an old slot's
+keys; `--eval <js>` runs a click before the shot; `--verbose` prints the errors. Give each agent
+its own `--port` (never 9333). It kills its Chrome at the end. The real saves are in
+`~/Downloads/112_GM_qofom/` (`112% (GM)/<n> - <bench>/user4.dat`).
+
 ## Smoke test
 
 ```
